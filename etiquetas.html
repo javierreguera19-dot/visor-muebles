@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etiquetas de piezas</title>
+<style>
+:root{--ink:#141414;--mute:#6b6b66;--line:#c4c4bf;--acc:#d81e1e;--bg:#eceae6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",sans-serif}
+.ui{max-width:1000px;margin:0 auto;padding:16px max(4vw,16px) 24px;display:grid;gap:14px}
+h1{font-size:28px;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:600}
+button.red{background:var(--acc);border-color:var(--acc);color:#fff}
+a{color:var(--ink)}
+.note{font-size:14px;color:var(--mute);margin:0}
+#sheets{display:grid;gap:18px;justify-content:center;padding-bottom:40px}
+.sheet{width:210mm;height:297mm;background:#fff;display:grid;grid-template-columns:repeat(3,70mm);grid-template-rows:repeat(8,37.125mm);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.lab{border:.2mm dashed #ddd;padding:2.2mm 2.5mm;display:grid;grid-template-columns:1fr 24mm;gap:1.5mm;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#000}
+.lab .t{display:grid;align-content:start;gap:.4mm;overflow:hidden}
+.lab .p{font-size:6.5pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab .n{font-size:10.5pt;font-weight:700;line-height:1.05;text-transform:uppercase;overflow:hidden;max-height:9mm}
+.lab .d{font-size:7.5pt}
+.lab .m{font-size:7pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab .dw{display:flex;align-items:center;gap:1.5mm;margin-top:.8mm}
+.lab .dw svg{flex:none}
+.lab .dw span{font-size:6pt;color:var(--acc);white-space:nowrap}
+.lab .q{display:grid;justify-items:center;align-content:center;gap:.6mm}
+.lab .q img,.lab .q canvas{width:23mm!important;height:23mm!important;image-rendering:pixelated}
+.lab .q small{font-size:5pt;color:#444;text-align:center;max-width:24mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.roll .sheet{width:100mm;height:50mm;grid-template-columns:100mm;grid-template-rows:50mm}
+body.roll .lab{grid-template-columns:1fr 34mm;padding:7mm 6mm 2mm 7mm;gap:2.5mm}
+body.roll .lab .p{font-size:8pt}
+body.roll .lab .n{font-size:15pt;max-height:13mm}
+body.roll .lab .d{font-size:10pt}
+body.roll .lab .m{font-size:9pt}
+body.roll .lab .dw span{font-size:8pt}
+body.roll .lab .q img,body.roll .lab .q canvas{width:30mm!important;height:30mm!important}
+@media print{
+  @page{margin:0}
+  body{background:#fff}
+  .ui{display:none}
+  #sheets{display:block;padding:0}
+  .sheet{box-shadow:none;break-after:page}
+  .lab{border:0}
+}
+.lab .q .logo{display:block;width:21mm;height:5.6mm}body.roll .lab .q .logo{width:28mm;height:7.5mm}.lab .q .qr{line-height:0}</style>
+</head>
+<body>
+<div class="ui">
+  <div class="row"><h1 style="margin-right:auto">Etiquetas de piezas</h1><a href="./">Volver al visor</a></div>
+  <div class="row">
+    <label>Lista de corte de PolyBoard (.csv)<input id="csv" type="file" accept=".csv,.txt"></label>
+    <label>Proyecto<input id="proj" type="text" placeholder="P2412 · Cocina García"></label>
+    <label>Mueble en el visor (para el QR)<select id="mueble"><option value="">Sin enlace: QR con la referencia</option></select></label>
+  </div>
+  <div class="row">
+    <label>Formato<select id="fmt"><option value="roll">Rollo Zebra 100 × 50 mm</option><option value="a4">Hoja A4 3 × 8 (70 × 37 mm)</option></select></label>
+    <label>Empezar en la etiqueta nº<input id="skip" type="number" min="1" max="24" value="1" style="width:90px"></label>
+    <button id="print" class="red" disabled>Imprimir</button>
+    <p class="note" id="msg">En PolyBoard: Listas de Corte → Exportar Archivo (CSV). Hoja A4, 3 × 8 etiquetas de 70 × 37 mm, sin márgenes.</p>
+  </div>
+</div>
+<div id="sheets"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let rows=[],models=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>parseFloat(String(v).replace(',','.'))||0;
+const fmt=v=>{const n=num(v);return Number.isInteger(n)?String(n):n.toFixed(1)};
+
+fetch('muebles/lista.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(l=>{models=l;
+  $('mueble').append(...l.map(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;return o;}));
+}).catch(()=>{});
+
+function parse(txt){
+  const out=[];
+  for(const line of txt.split(/\r?\n/)){
+    const c=line.split(';');if(c.length<12||!num(c[0]))continue;
+    const mat=(c[3]||'').trim(),th=(mat.match(/(\d+(?:[.,]\d+)?)/)||[])[1]||'';
+    out.push({L:c[0],W:c[1],q:Math.max(1,parseInt(c[2])||1),mat,ref:(c[5]||'').trim(),
+      e:{L1:c[9]==='1',L2:c[10]==='1',W1:c[6]==='1',W2:c[7]==='1'},eL:num(c[11]),eW:num(c[8]),th});
+  }
+  return out;
+}
+function drawing(r){
+  const roll=$('fmt').value==='roll',L=num(r.L),W=num(r.W),mx=roll?28:22,my=roll?14:11;let w=mx,h=mx*W/L;if(h>my){h=my;w=my*L/W;}
+  w=Math.max(w,6);h=Math.max(h,3);
+  const x=1.2,y=1.2,s=(on,x1,y1,x2,y2)=>on?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d81e1e" stroke-width="1.6"/>`:'';
+  return `<svg width="${(w+2.4).toFixed(1)}mm" height="${(h+2.4).toFixed(1)}mm" viewBox="0 0 ${w+2.4} ${h+2.4}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-width=".35"/>${s(r.e.L1,x,y,x+w,y)}${s(r.e.L2,x,y+h,x+w,y+h)}${s(r.e.W1,x,y,x,y+h)}${s(r.e.W2,x+w,y,x+w,y+h)}</svg>`;
+}
+function edgeText(r){
+  const n=[r.e.L1,r.e.L2,r.e.W1,r.e.W2].filter(Boolean).length;if(!n)return 'sin canto';
+  const nL=(r.e.L1?1:0)+(r.e.L2?1:0),nW=(r.e.W1?1:0)+(r.e.W2?1:0);
+  const t=Math.max(nL?r.eL/nL:0,nW?r.eW/nW:0);return 'canto '+(t?fmt(t)+' mm':'')+' · '+n+' lado'+(n>1?'s':'');
+}
+function qrText(r){
+  const id=$('mueble').value;
+  if(!id)return r.ref;
+  const base=new URLSearchParams(location.search).get('base')||location.origin+location.pathname.replace(/etiquetas\.html$/,'');
+  return base+'#m'+id+'-n'+encodeURIComponent(r.ref);
+}
+function render(){
+  const list=[];rows.forEach(r=>{for(let i=0;i<r.q;i++)list.push(r)});
+  const roll=$('fmt').value==='roll',per=roll?1:24;
+  document.body.classList.toggle('roll',roll);
+  let ps=document.getElementById('pagesize');if(!ps){ps=document.createElement('style');ps.id='pagesize';document.head.append(ps);}
+  ps.textContent='@page{size:'+(roll?'100mm 50mm':'A4')+';margin:0}';
+  const skip=roll?0:Math.min(23,Math.max(0,(parseInt($('skip').value)||1)-1));
+  const cells=Array(skip).fill(null).concat(list);
+  const proj=$('proj').value.trim();
+  const sheets=[];
+  for(let i=0;i<cells.length;i+=per)sheets.push(cells.slice(i,i+per));
+  $('sheets').innerHTML=sheets.map(sh=>'<div class="sheet">'+sh.map(r=>r?`<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`:'<div class="lab"></div>').join('')+'</div>').join('');
+  document.querySelectorAll('.qr[data-q]').forEach(el=>{try{new QRCode(el,{text:el.dataset.q,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR';}});
+  $('print').disabled=!list.length;
+  $('msg').textContent=roll?list.length+' etiquetas de 100 × 50 mm, una por página.':list.length+' etiquetas en '+sheets.length+' hoja'+(sheets.length>1?'s':'')+'.';
+}
+$('csv').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);
+  if(txt.includes('\ufffd'))txt=new TextDecoder('windows-1252').decode(buf);
+  rows=parse(txt);
+  if(!$('proj').value)$('proj').value=f.name.replace(/\.[^.]+$/,'').replace(/ - lista de corte$/i,'');
+  if(!rows.length){$('msg').textContent='No he encontrado piezas en ese archivo.';return;}
+  render();
+});
+['proj','mueble','skip','fmt'].forEach(id=>$(id).addEventListener('input',()=>rows.length&&render()));
+$('print').addEventListener('click',()=>window.print());
+}
+</script>
+</body>
+</html>
