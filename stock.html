@@ -41,6 +41,27 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
 <body>
 <div class="ui">
   <div class="row" style="align-items:center"><h1 style="margin-right:auto">Stock de materiales</h1><a href="./">Visor</a><a href="etiquetas.html">Etiquetas</a></div>
+  <p class="note" id="sync"></p>
+  <section class="card" id="lock">
+    <h2 id="lockT">Cargando…</h2>
+    <form id="unlock" class="row" hidden>
+      <label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label>
+      <label style="display:flex;gap:6px;align-items:center;min-height:44px"><input id="remember" type="checkbox" style="min-height:0"> Recordar en este equipo</label>
+      <button class="red">Entrar</button>
+    </form>
+    <form id="setup" class="row" hidden>
+      <label>Contraseña nueva<input id="pw1" type="password" autocomplete="new-password" minlength="6"></label>
+      <label>Repítela<input id="pw2" type="password" autocomplete="new-password"></label>
+      <label id="tokL" style="flex:1 1 260px">Clave de GitHub (la de Publicar)<input id="tok" type="password" autocomplete="off"></label>
+      <button class="red">Crear stock compartido</button>
+    </form>
+    <p class="note" id="lockMsg"></p>
+  </section>
+  <div id="app" hidden style="display:grid;gap:16px">
+  <form id="tokRow" class="card row" hidden>
+    <label style="flex:1 1 300px">Clave de GitHub (la de Publicar), solo para poder modificar desde este equipo<input id="tok2" type="password" autocomplete="off"></label>
+    <button>Guardar clave</button>
+  </form>
   <div id="alert" class="alert" hidden></div>
 
   <section class="card">
@@ -61,6 +82,7 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
       <label>Mínimo<input id="nMin" type="number" value="0" step="any"></label>
       <button id="add">Añadir</button>
     </div>
+    <div class="row"><button id="basicos" class="sm">Añadir herrajes habituales</button><span class="note" id="basNote">Tornillos, bisagras, bases de bisagra, patas, barras de colgar, soportes de barra, portaestantes, excéntricas y tornillos de excéntrica.</span></div>
     <div class="row">
       <label>Entrada de material<select id="eItem"></select></label>
       <label>Cantidad<input id="eCant" type="number" value="1" step="any"></label>
@@ -101,8 +123,15 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
       <label class="sm">Cargar copia<input id="imp" type="file" accept=".json"></label>
       <button id="csvOut" class="sm">Exportar a Excel (.csv)</button>
     </div>
-    <p class="note">El stock se guarda en este navegador. Para usarlo en otro equipo: “Guardar copia” aquí y “Cargar copia” allí.</p>
+    <p class="note">El stock se guarda cifrado en GitHub. Para verlo hace falta la contraseña; para modificarlo, además, la clave de GitHub en ese equipo. Los cambios se guardan solos.</p>
+    <form id="chpw" class="row">
+      <label>Cambiar contraseña<input id="pw3" type="password" autocomplete="new-password" minlength="6" placeholder="Nueva"></label>
+      <label>Repítela<input id="pw4" type="password" autocomplete="new-password"></label>
+      <button class="sm">Cambiar</button>
+      <button type="button" id="salir" class="sm">Salir en este equipo</button>
+    </form>
   </section>
+  </div>
 </div>
 <script>
 {
@@ -112,9 +141,32 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const num=v=>parseFloat(String(v).replace(',','.'))||0;
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const f2=n=>(Math.round(n*100)/100).toLocaleString('es-ES');
+const blank=d=>Object.assign({items:[],mov:[],alias:{},merma:15},d||{});
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-D=Object.assign({items:[],mov:[],alias:{},merma:15},D||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+D=blank(D);
+const LOCAL=D.items.length?JSON.parse(JSON.stringify(D)):null; // stock antiguo de este navegador, para pasarlo al compartido
+/* Cada cambio es una operación; si otra persona guardó antes, se aplican sobre su versión */
+function apply(D,op){const it=id=>D.items.find(i=>i.id===id),U=i=>i.tipo==='tablero'?'tab.':i.tipo==='canto'?'m':'ud',t=op.t||Date.now();
+  switch(op.o){
+  case 'set':{const i=it(op.id);if(!i)break;const old=i[op.k];i[op.k]=op.v;
+    if(op.k==='cant')D.mov.push({t,txt:'Ajuste '+i.nombre+': '+f2(old)+' → '+f2(op.v)+' '+U(i),c:[{id:i.id,d:op.v-old}]});break;}
+  case 'del':D.items=D.items.filter(i=>i.id!==op.id);for(const k in D.alias)if(D.alias[k]===op.id)delete D.alias[k];break;
+  case 'add':if(!it(op.item.id)){D.items.push(Object.assign({},op.item));D.mov.push({t,txt:'Alta '+op.item.nombre+': '+f2(op.item.cant)+' '+U(op.item),c:[]});}break;
+  case 'in':{const i=it(op.id);if(!i)break;i.cant+=op.q;D.mov.push({t,txt:'Entrada '+i.nombre+': +'+f2(op.q)+' '+U(i),c:[{id:i.id,d:op.q}]});break;}
+  case 'alias':if(op.id)D.alias[op.k]=op.id;else delete D.alias[op.k];break;
+  case 'merma':D.merma=op.v;break;
+  case 'out':{const c=[];for(const id in op.sum){const i=it(id);if(i){i.cant-=op.sum[id];c.push({id,d:-op.sum[id],n:i.nombre});}}
+    D.mov.push({t,txt:'Salida '+op.ref+': '+c.map(x=>x.n+' −'+f2(-x.d)).join(', '),c:c.map(({id,d})=>({id,d}))});break;}
+  case 'undo':for(let k=D.mov.length-1;k>=0;k--){const m=D.mov[k];if(!m.c||!m.c.length)continue;
+    m.c.forEach(x=>{const i=it(x.id);if(i)i.cant-=x.d;});D.mov.splice(k,1);D.mov.push({t,txt:'Deshecho: '+m.txt,c:[]});break;}break;
+  case 'replace':Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,blank(JSON.parse(JSON.stringify(op.D))));break;}
+  if(D.mov.length>2000)D.mov.splice(0,D.mov.length-2000);}
+let pending=[];
+function commit(...ops){if(SH.on&&!SH.tok){status('Solo lectura en este equipo: pega la clave de GitHub arriba para poder guardar cambios.');renderItems();renderOrder();$('tokRow').hidden=false;return;}
+  ops.forEach(op=>{op.t=Date.now();apply(D,op);pending.push(op);});
+  if(!SH.on)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+  renderItems();renderOrder();SH.schedule();}
+const save=()=>{};
 let filtro='',models=[],order=[];   // order: {kind:'mueble',id,name,uds,data} | {kind:'file',name,rows:[{tipo,nombre,m2|q}]}
 $('merma').value=D.merma;
 
@@ -139,27 +191,26 @@ function renderItems(){
   $('mov').innerHTML=D.mov.slice(-15).reverse().map(m=>`<li>${new Date(m.t).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})} · ${esc(m.txt)}</li>`).join('')||'<li>Sin movimientos.</li>';
   $('undo').disabled=!D.mov.some(m=>m.c&&m.c.length);
 }
-$('items').addEventListener('change',e=>{const t=e.target;if(!t.dataset.id)return;const i=item(t.dataset.id);if(!i)return;
-  const old=i[t.dataset.k];i[t.dataset.k]=num(t.value);
-  if(t.dataset.k==='cant')D.mov.push({t:Date.now(),txt:'Ajuste '+i.nombre+': '+f2(old)+' → '+f2(i.cant)+' '+unit(i),c:[{id:i.id,d:i.cant-old}]});
-  save();renderItems();renderOrder();});
+$('items').addEventListener('change',e=>{const t=e.target;if(!t.dataset.id)return;commit({o:'set',id:t.dataset.id,k:t.dataset.k,v:num(t.value)});});
 $('items').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
   if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='¿Seguro?';e.target.classList.add('red');return;}
-  D.items=D.items.filter(i=>i.id!==id);for(const k in D.alias)if(D.alias[k]===id)delete D.alias[k];save();renderItems();renderOrder();});
+  commit({o:'del',id});});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{filtro=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderItems();}));
 const tipoUI=()=>document.querySelectorAll('.tb').forEach(l=>l.hidden=$('nTipo').value!=='tablero');
 $('nTipo').addEventListener('change',tipoUI);tipoUI();
-function addItem(tipo,nombre,cant=0,min=0,L=2750,W=1830){
+function newItem(tipo,nombre,cant=0,min=0,L=2750,W=1830){
   const i={id:uid(),tipo,nombre:nombre.trim(),cant:num(cant),min:num(min)};if(tipo==='tablero'){i.L=num(L);i.W=num(W);}
-  D.items.push(i);return i;}
+  return i;}
 $('add').addEventListener('click',()=>{const n=$('nNombre').value.trim();if(!n)return $('nNombre').focus();
   if(D.items.some(i=>norm(i.nombre)===norm(n))){$('nNombre').setCustomValidity('Ya existe');$('nNombre').reportValidity();return;}
-  const i=addItem($('nTipo').value,n,$('nCant').value,$('nMin').value,$('nL').value,$('nW').value);
-  D.mov.push({t:Date.now(),txt:'Alta '+i.nombre+': '+f2(i.cant)+' '+unit(i),c:[]});
-  $('nNombre').value='';save();renderItems();renderOrder();});
+  $('nNombre').value='';commit({o:'add',item:newItem($('nTipo').value,n,$('nCant').value,$('nMin').value,$('nL').value,$('nW').value)});});
+const BASICOS=['Tornillos','Bisagras','Bases de bisagra','Patas','Barras de colgar','Soportes de barra','Portaestantes','Excéntricas','Tornillos de excéntrica'];
+$('basicos').addEventListener('click',()=>{const f=BASICOS.filter(n=>!D.items.some(i=>norm(i.nombre)===norm(n)));
+  if(!f.length){$('basNote').textContent='Ya están todos en la lista.';return;}
+  commit(...f.map(n=>({o:'add',item:newItem('herraje',n)})));$('basNote').textContent='Añadidos '+f.length+' herrajes con stock 0. Pon la cantidad que tienes de cada uno.';});
 $('nNombre').addEventListener('input',()=>$('nNombre').setCustomValidity(''));
 $('entrada').addEventListener('click',()=>{const i=item($('eItem').value),q=num($('eCant').value);if(!i||!q)return;
-  i.cant+=q;D.mov.push({t:Date.now(),txt:'Entrada '+i.nombre+': +'+f2(q)+' '+unit(i),c:[{id:i.id,d:q}]});save();renderItems();renderOrder();});
+  commit({o:'in',id:i.id,q});});
 
 /* ---------- pedido ---------- */
 fetch('muebles/lista.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(l=>{models=l;
@@ -224,32 +275,114 @@ function renderOrder(){
   const falta=L.filter(l=>l.item&&l.item.cant<l.need);
   $('resMsg').textContent=!L.length?'':!ok?'Asigna cada material a uno del stock para poder descontar.':falta.length?'Falta material en '+falta.length+(falta.length>1?' líneas.':' línea.'):'Hay material suficiente.';}
 $('res').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;
-  if(s.value==='+new'){const i=addItem(s.dataset.t,s.dataset.n);D.alias[s.dataset.k]=i.id;D.mov.push({t:Date.now(),txt:'Alta '+i.nombre+': 0 '+unit(i),c:[]});}
-  else if(s.value)D.alias[s.dataset.k]=s.value;else delete D.alias[s.dataset.k];
-  save();renderItems();renderOrder();});
-$('merma').addEventListener('input',()=>{D.merma=num($('merma').value);save();renderOrder();});
+  if(s.value==='+new'){const i=newItem(s.dataset.t,s.dataset.n);commit({o:'add',item:i},{o:'alias',k:s.dataset.k,id:i.id});}
+  else commit({o:'alias',k:s.dataset.k,id:s.value||null});});
+$('merma').addEventListener('change',()=>commit({o:'merma',v:num($('merma').value)}));
+$('merma').addEventListener('input',()=>{D.merma=num($('merma').value);renderOrder();});
 $('descontar').addEventListener('click',()=>{const L=lines();if(!L.every(l=>l.item))return;
-  const c=[];const sum={};L.forEach(l=>{sum[l.item.id]=(sum[l.item.id]||0)+l.need;});
-  for(const id in sum){item(id).cant-=sum[id];c.push({id,d:-sum[id]});}
-  D.mov.push({t:Date.now(),txt:'Salida '+($('ref').value.trim()||'pedido')+': '+c.map(x=>item(x.id).nombre+' −'+f2(-x.d)).join(', '),c});
-  save();order=[];$('ref').value='';renderItems();renderOrder();$('resMsg').textContent='Descontado. Puedes deshacerlo en Movimientos.';});
+  const sum={};L.forEach(l=>{sum[l.item.id]=(sum[l.item.id]||0)+l.need;});
+  order=[];commit({o:'out',sum,ref:$('ref').value.trim()||'pedido'});$('ref').value='';renderItems();renderOrder();$('resMsg').textContent='Descontado. Puedes deshacerlo en Movimientos.';});
 $('limpiar').addEventListener('click',()=>{order=[];$('ref').value='';renderOrder();});
-$('undo').addEventListener('click',()=>{for(let k=D.mov.length-1;k>=0;k--){const m=D.mov[k];if(!m.c||!m.c.length)continue;
-  m.c.forEach(x=>{const i=item(x.id);if(i)i.cant-=x.d;});D.mov.splice(k,1);D.mov.push({t:Date.now(),txt:'Deshecho: '+m.txt,c:[]});break;}
-  save();renderItems();renderOrder();});
+$('undo').addEventListener('click',()=>commit({o:'undo'}));
 
 /* ---------- copias ---------- */
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 const today=()=>new Date().toISOString().slice(0,10);
 $('exp').addEventListener('click',()=>dl(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),'stock-'+today()+'.json'));
 $('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;D=Object.assign({items:[],mov:[],alias:{},merma:15},d);save();$('merma').value=D.merma;renderItems();renderOrder();}
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;commit({o:'replace',D:d});$('merma').value=D.merma;}
   catch(err){$('resMsg').textContent='Ese archivo no es una copia del stock.';}e.target.value='';});
 $('csvOut').addEventListener('click',()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const rows=[['Material','Tipo','Largo','Ancho','Stock','Unidad','Mínimo']].concat(D.items.map(i=>[i.nombre,i.tipo,i.L||'',i.W||'',String(Math.round(i.cant*100)/100).replace('.',','),unit(i),i.min]));
   dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),'stock-'+today()+'.csv');});
 
-renderItems();renderOrder();
+/* ---------- stock compartido y cifrado (rama "stock" del repositorio) ---------- */
+const GH={api:'https://api.github.com/repos/javierreguera19-dot/visor-muebles',branch:'stock',path:'stock/stock.enc'};
+const te=new TextEncoder(),td=new TextDecoder();
+const b64e=u=>{u=new Uint8Array(u);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b);};
+const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function kdf(pass,salt,it){const k=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function seal(plain,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=250000;
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await kdf(pass,salt,it),te.encode(plain));
+  return JSON.stringify({v:1,alg:'PBKDF2-SHA256/AES-256-GCM',it,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)});}
+async function unseal(txt,pass){const f=JSON.parse(txt);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(f.iv)},await kdf(pass,b64d(f.salt),f.it),b64d(f.ct));return JSON.parse(td.decode(pt));}
+const hdr=tok=>Object.assign({Accept:'application/vnd.github+json'},tok?{Authorization:'Bearer '+tok}:{});
+async function ghGet(tok){const r=await fetch(GH.api+'/contents/'+GH.path+'?ref='+GH.branch+'&t='+Date.now(),{headers:hdr(tok),cache:'no-store'});
+  if(r.status===404)return null;if(r.status===403||r.status===429)throw new Error('GitHub no deja leer ahora mismo (límite de consultas). Prueba en unos minutos.');
+  if(!r.ok)throw new Error('GitHub respondió '+r.status);const j=await r.json();return{sha:j.sha,txt:td.decode(b64d(j.content.replace(/\n/g,'')))};}
+async function ghPut(tok,txt,sha){return fetch(GH.api+'/contents/'+GH.path,{method:'PUT',headers:hdr(tok),
+  body:JSON.stringify({message:'Stock',content:b64e(te.encode(txt)),branch:GH.branch,sha:sha||undefined})});}
+async function ensureBranch(tok){
+  const r=await fetch(GH.api+'/git/ref/heads/'+GH.branch,{headers:hdr(tok),cache:'no-store'});if(r.ok)return;
+  if(r.status===401||r.status===403)throw new Error('La clave de GitHub no vale.');
+  const m=await fetch(GH.api+'/git/ref/heads/main',{headers:hdr(tok),cache:'no-store'});if(!m.ok)throw new Error('La clave de GitHub no vale ('+m.status+').');
+  const c=await fetch(GH.api+'/git/refs',{method:'POST',headers:hdr(tok),body:JSON.stringify({ref:'refs/heads/'+GH.branch,sha:(await m.json()).object.sha})});
+  if(!c.ok&&c.status!==422)throw new Error('No he podido preparar GitHub ('+c.status+'). La clave necesita permiso de escritura en Contents.');}
+const ghTok=()=>{try{return localStorage.getItem('ghToken')||''}catch(e){return ''}};
+const hora=()=>new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const status=t=>$('sync').textContent=t;
+const SH={on:false,pass:null,old:null,tok:null,sha:null,timer:null,busy:false,again:false,
+  schedule(){if(!this.on)return;clearTimeout(this.timer);status('Guardando…');this.timer=setTimeout(()=>this.sync(),1000);},
+  async open(txt){try{return await unseal(txt,this.pass)}catch(e){if(this.old)try{return await unseal(txt,this.old)}catch(e2){}throw e;}},
+  async sync(){if(!this.on)return;if(this.busy){this.again=true;return;}this.busy=true;let err='';
+    try{for(let a=0;a<4;a++){
+      const cur=await ghGet(this.tok||null);
+      if(cur&&cur.sha!==this.sha){let p;try{p=await this.open(cur.txt)}catch(e){lockOut('La contraseña ha cambiado. Escribe la nueva.');return;}
+        const nd=blank(p.data);pending.forEach(op=>apply(nd,op));D=nd;this.sha=cur.sha;}
+      if(!pending.length)break;
+      const n=pending.length,plain=JSON.stringify({data:D});
+      const r=await ghPut(this.tok,await seal(plain,this.pass),this.sha);
+      if(r.status===409||r.status===422)continue; // otra persona guardó a la vez: se repite sobre su versión
+      if(!r.ok)throw new Error('GitHub respondió '+r.status);
+      this.sha=(await r.json()).content.sha;pending=pending.slice(n);this.old=null;if(!pending.length)break;}
+    }catch(e){err=e.message||String(e);}
+    this.busy=false;renderItems();renderOrder();$('merma').value=D.merma;
+    if(err){status('Sin guardar: '+err+' Reintento en 20 s.');clearTimeout(this.timer);this.timer=setTimeout(()=>this.sync(),20000);}
+    else if(pending.length||this.again){this.again=false;this.schedule();}
+    else status('Guardado en GitHub · '+hora()+' · '+D.items.length+' materiales');}};
+function lockOut(msg){SH.on=false;SH.busy=false;try{localStorage.removeItem('stockPass')}catch(e){}
+  $('app').hidden=true;$('lock').hidden=false;$('lockT').textContent='Stock de materiales';$('unlock').hidden=false;$('setup').hidden=true;$('lockMsg').textContent=msg||'';status('');$('pw').focus();}
+function enter(){SH.on=true;$('lock').hidden=true;$('app').hidden=false;$('tokRow').hidden=!!SH.tok;$('merma').value=D.merma;renderItems();renderOrder();
+  status('Guardado en GitHub · '+hora()+' · '+D.items.length+' materiales');}
+let remote=null;
+async function start(){
+  $('lockMsg').textContent='';
+  try{remote=await ghGet(null);}catch(e){$('lockT').textContent='No he podido leer el stock';$('lockMsg').textContent=e.message;return;}
+  if(!remote){$('lockT').textContent='Crear el stock compartido';$('setup').hidden=false;
+    let t='';try{t=localStorage.getItem('ghToken')||''}catch(e){}$('tokL').hidden=!!t;
+    $('lockMsg').textContent='Elige la contraseña que usaréis todos.'+(LOCAL?' Se pasarán los '+LOCAL.items.length+' materiales que ya tienes en este navegador.':'');return;}
+  let saved='';try{saved=localStorage.getItem('stockPass')||''}catch(e){}
+  lockOut('');if(saved){$('pw').value=saved;$('remember').checked=true;tryUnlock(saved,true);}}
+async function tryUnlock(pass,remember){$('lockMsg').textContent='Abriendo…';
+  try{SH.pass=pass;const p=await unseal(remote.txt,pass);D=blank(p.data);SH.tok=ghTok();SH.sha=remote.sha;
+    try{remember?localStorage.setItem('stockPass',pass):localStorage.removeItem('stockPass')}catch(e){}
+    $('pw').value='';enter();}
+  catch(e){SH.pass=null;$('lockMsg').textContent='Contraseña incorrecta.';try{localStorage.removeItem('stockPass')}catch(e2){}}}
+$('unlock').addEventListener('submit',e=>{e.preventDefault();const p=$('pw').value;if(p)tryUnlock(p,$('remember').checked);});
+$('setup').addEventListener('submit',async e=>{e.preventDefault();const p=$('pw1').value,msg=$('lockMsg');
+  if(p.length<6){msg.textContent='La contraseña debe tener al menos 6 caracteres.';return;}
+  if(p!==$('pw2').value){msg.textContent='Las dos contraseñas no coinciden.';return;}
+  let tok='';try{tok=localStorage.getItem('ghToken')||''}catch(x){}tok=tok||$('tok').value.trim();
+  if(!tok){msg.textContent='Falta la clave de GitHub.';$('tokL').hidden=false;return;}
+  msg.textContent='Creando…';
+  try{await ensureBranch(tok);D=blank(LOCAL);
+    const r=await ghPut(tok,await seal(JSON.stringify({data:D}),p));try{localStorage.setItem('ghToken',tok)}catch(x){}
+    if(!r.ok)throw new Error(r.status===422?'ya existe un stock compartido. Recarga la página.':'GitHub respondió '+r.status);
+    SH.sha=(await r.json()).content.sha;SH.pass=p;SH.tok=tok;$('pw1').value=$('pw2').value='';enter();}
+  catch(x){msg.textContent='No se pudo crear: '+(x.message||x);}});
+$('chpw').addEventListener('submit',e=>{e.preventDefault();const p=$('pw3').value;
+  if(p.length<6||p!==$('pw4').value){status('La contraseña nueva debe tener 6 caracteres o más y repetirse igual.');return;}
+  SH.old=SH.pass;SH.pass=p;$('pw3').value=$('pw4').value='';try{if(localStorage.getItem('stockPass'))localStorage.setItem('stockPass',p)}catch(x){}
+  commit({o:'pw'});});
+$('tokRow').addEventListener('submit',e=>{e.preventDefault();const t=$('tok2').value.trim();if(!t)return;
+  try{localStorage.setItem('ghToken',t)}catch(x){}SH.tok=t;$('tok2').value='';$('tokRow').hidden=true;status('Clave guardada en este equipo. Ya puedes modificar.');});
+$('salir').addEventListener('click',()=>{try{localStorage.removeItem('stockPass')}catch(e){}location.reload();});
+const refresh=()=>{if(SH.on&&!SH.busy&&!pending.length&&document.visibilityState==='visible')SH.sync();};
+document.addEventListener('visibilitychange',refresh);setInterval(refresh,60000);
+addEventListener('beforeunload',e=>{if(pending.length){e.preventDefault();e.returnValue='';}});
+start();
 }
 </script>
 </body>
