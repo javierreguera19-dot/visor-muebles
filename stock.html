@@ -45,7 +45,7 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
 
   <section class="card">
     <div class="row" style="align-items:center"><h2 style="margin-right:auto">Existencias</h2>
-      <div class="tabs" role="group" aria-label="Tipo"><button data-f="" aria-pressed="true">Todo</button><button data-f="tablero" aria-pressed="false">Tableros</button><button data-f="herraje" aria-pressed="false">Herrajes</button></div>
+      <div class="tabs" role="group" aria-label="Tipo"><button data-f="" aria-pressed="true">Todo</button><button data-f="tablero" aria-pressed="false">Tableros</button><button data-f="canto" aria-pressed="false">Cantos</button><button data-f="herraje" aria-pressed="false">Herrajes</button></div>
     </div>
     <div class="wrap"><table>
       <thead><tr><th>Material</th><th>Tipo</th><th class="n">Formato (mm)</th><th class="n">Stock</th><th class="n">Mínimo</th><th></th></tr></thead>
@@ -53,7 +53,7 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
     </table></div>
     <p class="note" id="empty">Aún no hay materiales. Añádelos abajo o carga una lista de corte y pulsa “Crear” en los que falten.</p>
     <div class="row">
-      <label>Tipo<select id="nTipo"><option value="tablero">Tablero</option><option value="herraje">Herraje</option></select></label>
+      <label>Tipo<select id="nTipo"><option value="tablero">Tablero</option><option value="canto">Canto (m)</option><option value="herraje">Herraje</option></select></label>
       <label style="flex:1 1 220px">Nombre (igual que en PolyBoard)<input id="nNombre" type="text" placeholder="Melamina blanco 19"></label>
       <label class="tb">Largo<input id="nL" type="number" value="2750"></label>
       <label class="tb">Ancho<input id="nW" type="number" value="1830"></label>
@@ -79,7 +79,7 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
       <label>Lista de corte o herrajes de PolyBoard (.csv / .txt)<input id="file" type="file" accept=".csv,.txt" multiple></label>
       <label>Merma tableros (%)<input id="merma" type="number" value="15" min="0"></label>
     </div>
-    <p class="note">PolyBoard: Listas de Corte → Exportar Archivo (CSV) para tableros, y Exportar Herrajes para herrajes. Se pueden cargar los dos.</p>
+    <p class="note">PolyBoard: Listas de Corte → Exportar Archivo (CSV) para tableros y cantos (metros por lado canteado + 5 cm), y Exportar Herrajes para herrajes. Se pueden cargar los dos.</p>
     <p class="note" id="srcs"></p>
     <div class="wrap" id="resWrap" hidden><table>
       <thead><tr><th>Material</th><th class="n">m²</th><th class="n">Necesario</th><th class="n">En stock</th><th class="n">Queda</th><th>Material del stock</th></tr></thead>
@@ -118,14 +118,16 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 let filtro='',models=[],order=[];   // order: {kind:'mueble',id,name,uds,data} | {kind:'file',name,rows:[{tipo,nombre,m2|q}]}
 $('merma').value=D.merma;
 
+const EXTRA=50; // mm de sobrante por lado canteado
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const item=id=>D.items.find(i=>i.id===id);
-const unit=i=>i.tipo==='tablero'?'tab.':'ud';
+const unit=i=>i.tipo==='tablero'?'tab.':i.tipo==='canto'?'m':'ud';
+const TIPOS={tablero:'Tablero',canto:'Canto',herraje:'Herraje'};
 const boardArea=i=>(num(i.L)||2750)*(num(i.W)||1830)/1e6;
 
 function renderItems(){
-  const list=D.items.filter(i=>!filtro||i.tipo===filtro).sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.nombre.localeCompare(b.nombre));
-  $('items').innerHTML=list.map(i=>`<tr class="${i.cant<0||(i.min>0&&i.cant<=i.min)?'low':''}"><td>${esc(i.nombre)}</td><td>${i.tipo==='tablero'?'Tablero':'Herraje'}</td><td class="n">${i.tipo==='tablero'?esc((i.L||'')+' × '+(i.W||'')):''}</td>`+
+  const list=D.items.filter(i=>!filtro||i.tipo===filtro).sort((a,b)=>'tch'.indexOf(a.tipo[0])-'tch'.indexOf(b.tipo[0])||a.nombre.localeCompare(b.nombre));
+  $('items').innerHTML=list.map(i=>`<tr class="${i.cant<0||(i.min>0&&i.cant<=i.min)?'low':''}"><td>${esc(i.nombre)}</td><td>${TIPOS[i.tipo]}</td><td class="n">${i.tipo==='tablero'?esc((i.L||'')+' × '+(i.W||'')):''}</td>`+
     `<td class="n"><input class="s" type="number" step="any" data-k="cant" data-id="${i.id}" value="${Math.round(i.cant*100)/100}"> ${unit(i)}</td>`+
     `<td class="n"><input class="s" type="number" step="any" data-k="min" data-id="${i.id}" value="${i.min}"></td>`+
     `<td><button class="sm" data-del="${i.id}">Quitar</button></td></tr>`).join('');
@@ -184,7 +186,10 @@ function parseFile(txt){
     if(!line.trim()||/^\s*\[/.test(line))continue;
     const c=line.split(';').map(s=>s.replace(/^"|"$/g,'').trim());
     if(!hw&&c.length>=12&&num(c[0])&&num(c[1])){ // lista de corte PolyBoard
-      const q=Math.max(1,parseInt(c[2])||1);rows.push({tipo:'tablero',nombre:c[3]||'Sin material',m2:num(c[0])*num(c[1])*q/1e6});}
+      const q=Math.max(1,parseInt(c[2])||1),L=num(c[0]),W=num(c[1]),mat=c[3]||'Sin material';rows.push({tipo:'tablero',nombre:mat,m2:L*W*q/1e6});
+      const nL=(c[9]==='1')+(c[10]==='1'),nW=(c[6]==='1')+(c[7]==='1'),eL=num(c[11])/(nL||1),eW=num(c[8])/(nW||1);
+      const ed=(n,len,t)=>{if(n)rows.push({tipo:'canto',nombre:'Canto '+mat+(t?' '+String(Math.round(t*10)/10).replace('.',',')+' mm':''),q:n*q*(len+EXTRA)/1000});};
+      ed(nL,L,eL);ed(nW,W,eW);}
     else if(c.length>=2&&c[0]&&!num(c[0])&&num(c[1])>0&&(hw||c.length<12)){ // herrajes
       rows.push({tipo:'herraje',nombre:c[0],q:num(c[1])});}
   }
@@ -208,7 +213,7 @@ function lines(){ // agrupa por material
 function renderOrder(){
   const L=lines();$('resWrap').hidden=!L.length;
   $('srcs').textContent=order.length?'Pedido: '+order.map(o=>o.name+(o.uds>1?' × '+o.uds:'')).join(' + '):'';
-  $('res').innerHTML=L.map(l=>{const it=l.item,u=l.tipo==='tablero'?'tab.':'ud';
+  $('res').innerHTML=L.map(l=>{const it=l.item,u=l.tipo==='tablero'?'tab.':l.tipo==='canto'?'m':'ud';
     const left=it?it.cant-l.need:null;
     const opts=D.items.filter(i=>i.tipo===l.tipo).map(i=>`<option value="${i.id}"${it&&it.id===i.id?' selected':''}>${esc(i.nombre)}</option>`).join('');
     return `<tr><td>${esc(l.nombre)}</td><td class="n">${l.tipo==='tablero'?f2(l.m2):''}</td><td class="n">${l.need==null?'—':f2(l.need)+' '+u}</td>`+
