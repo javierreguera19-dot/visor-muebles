@@ -127,14 +127,15 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
     </div>
 
     <div class="box">
-      <h3>2 · Publicar en Netlify</h3>
-      <div class="row"><button id="zip" class="red">Descargar sitio (.zip)</button></div>
-      <p class="note" id="zipNote">Los muebles nuevos solo se guardan al publicar. Descarga el .zip (lleva todos los muebles, el visor y las etiquetas) y en Netlify pulsa Drop new files y elige el zip.</p>
+      <h3>2 · Publicar en la web</h3>
+      <div class="row"><input id="ghTok" type="password" placeholder="Clave de GitHub (solo la primera vez)" autocomplete="off" hidden><button id="pub" class="red">Publicar</button><button id="zip">Descargar copia (.zip)</button><button id="ghForget" hidden>Cambiar clave</button></div>
+      <p class="note" id="pubNote">Los muebles nuevos solo se guardan al pulsar Publicar. La web se actualiza en 1 o 2 minutos.</p>
+      <p class="note" id="zipNote"></p>
     </div>
 
     <div class="box">
       <h3>3 · Piezas y enlaces del mueble <span id="curName"></span></h3>
-      <div class="row" style="margin-bottom:10px"><a href='/etiquetas' style='display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:var(--acc);color:#fff;font-weight:500;text-decoration:none'>Imprimir etiquetas</a><button id="csv" class="pri">Descargar CSV para OptiCut</button><button id="del">Borrar este mueble</button></div>
+      <div class="row" style="margin-bottom:10px"><a href='etiquetas.html' style='display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:var(--acc);color:#fff;font-weight:500;text-decoration:none'>Imprimir etiquetas</a><button id="csv" class="pri">Descargar CSV para OptiCut</button><button id="del">Borrar este mueble</button></div>
       <div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th>Medidas (mm)</th><th>Enlace</th><th></th></tr></thead><tbody id="ptab"></tbody></table></div>
       <p class="note" id="adminNote"></p>
     </div>
@@ -478,7 +479,7 @@ $('save').addEventListener('click',()=>{
   if(!S.pending)return;
   const name=$('mName').value.trim()||'Mueble',id=slug(name);
   S.models.unshift({id,name,file:id+'.json',pieces:S.pending.pieces.length,created:Date.now()});
-  S.cache[id]=S.pending;S.pending=null;S.dirty=true;
+  S.cache[id]=S.pending;S.pending=null;S.dirty=true;S.touched.add(id);
   $('upStatus').textContent='Añadido: '+name+'. Falta publicar (paso 2).';$('file').value='';$('mName').value='';$('save').disabled=true;
   fillSelect();open(id);
 });
@@ -501,8 +502,41 @@ $('zip').addEventListener('click',async()=>{
     }
     f.file('lista.json',JSON.stringify(S.models.map(({id,name,file,pieces,created})=>({id,name,file,pieces,created})),null,1));
     save(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'visor-muebles.zip');
-    note.textContent='Descargado visor-muebles.zip con '+S.models.length+' muebles y las etiquetas. En Netlify pulsa Drop new files y elige ese zip.';
+    note.textContent='Descargado visor-muebles.zip con '+S.models.length+' muebles y las etiquetas (copia de seguridad).';
   }catch(e){note.textContent='Error al preparar el zip: '+(e.message||e);}
+});
+// ---------- publicar en GitHub ----------
+S.touched=new Set();
+const GH={owner:'javierreguera19-dot',repo:'visor-muebles',branch:'main'};
+const ghTok=()=>{try{return localStorage.getItem('ghToken')||''}catch(e){return ''}};
+function ghUi(){const has=!!ghTok();$('ghTok').hidden=has;$('ghForget').hidden=!has;}
+ghUi();
+$('ghForget').addEventListener('click',()=>{try{localStorage.removeItem('ghToken')}catch(e){};ghUi();$('pubNote').textContent='Clave borrada. Pega la nueva y pulsa Publicar.';});
+const b64=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b);};
+async function ghPut(path,text,tok){
+  const url='https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+path;
+  const h={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  let sha;const g=await fetch(url+'?ref='+GH.branch,{headers:h,cache:'no-store'});
+  if(g.status===401||g.status===403)throw new Error('La clave de GitHub no vale o no tiene permiso de escritura.');
+  if(g.ok){const j=await g.json();sha=j.sha;if(j.content&&atob(j.content.replace(/\n/g,''))===atob(b64(text)))return false;}
+  const r=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify({message:'Visor: '+path,content:b64(text),branch:GH.branch,sha})});
+  if(!r.ok)throw new Error('GitHub respondió '+r.status+' al subir '+path);
+  return true;
+}
+$('pub').addEventListener('click',async()=>{
+  const note=$('pubNote');let tok=ghTok();
+  if(!tok){tok=$('ghTok').value.trim();if(!tok){note.textContent='Pega primero la clave de GitHub.';$('ghTok').focus();return;}}
+  $('pub').disabled=true;note.textContent='Publicando…';
+  try{
+    let up=0;
+    for(const m of S.models){if(S.touched.has(m.id)&&S.cache[m.id]){note.textContent='Subiendo '+m.name+'…';if(await ghPut('muebles/'+m.file,JSON.stringify(S.cache[m.id]),tok))up++;}}
+    note.textContent='Actualizando la lista…';
+    await ghPut('muebles/lista.json',JSON.stringify(S.models.map(({id,name,file,pieces,created})=>({id,name,file,pieces,created})),null,1),tok);
+    try{localStorage.setItem('ghToken',tok)}catch(e){};$('ghTok').value='';ghUi();
+    S.touched.clear();S.dirty=false;
+    note.textContent='Publicado ('+S.models.length+' muebles, '+up+' nuevos o cambiados). La web se actualiza en 1 o 2 minutos.';
+  }catch(e){note.textContent='No se pudo publicar: '+(e.message||e);}
+  $('pub').disabled=false;
 });
 addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
 
@@ -538,7 +572,7 @@ $('hwfile').addEventListener('change',async e=>{
   const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);
   const h=parseHw(t);
   if(!h.length){$('upStatus').textContent='No he encontrado herrajes en ese archivo.';return;}
-  S.data.herrajes=h;S.cache[S.cur]=S.data;S.dirty=true;hwButton();
+  S.data.herrajes=h;S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);hwButton();
   $('upStatus').textContent=h.length+' herrajes añadidos a este mueble. Falta publicar (paso 2).';e.target.value='';
 });
 
