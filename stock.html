@@ -82,6 +82,7 @@ ul.mov{margin:0;padding-left:18px;font-size:14px}
       <label>Mínimo<input id="nMin" type="number" value="0" step="any"></label>
       <button id="add">Añadir</button>
     </div>
+    <div class="row"><button id="basicos" class="sm">Añadir herrajes habituales</button><span class="note" id="basNote">Tornillos, bisagras, bases de bisagra, patas, barras de colgar, soportes de barra, portaestantes, excéntricas y tornillos de excéntrica.</span></div>
     <div class="row">
       <label>Entrada de material<select id="eItem"></select></label>
       <label>Cantidad<input id="eCant" type="number" value="1" step="any"></label>
@@ -203,6 +204,10 @@ function newItem(tipo,nombre,cant=0,min=0,L=2750,W=1830){
 $('add').addEventListener('click',()=>{const n=$('nNombre').value.trim();if(!n)return $('nNombre').focus();
   if(D.items.some(i=>norm(i.nombre)===norm(n))){$('nNombre').setCustomValidity('Ya existe');$('nNombre').reportValidity();return;}
   $('nNombre').value='';commit({o:'add',item:newItem($('nTipo').value,n,$('nCant').value,$('nMin').value,$('nL').value,$('nW').value)});});
+const BASICOS=['Tornillos','Bisagras','Bases de bisagra','Patas','Barras de colgar','Soportes de barra','Portaestantes','Excéntricas','Tornillos de excéntrica'];
+$('basicos').addEventListener('click',()=>{const f=BASICOS.filter(n=>!D.items.some(i=>norm(i.nombre)===norm(n)));
+  if(!f.length){$('basNote').textContent='Ya están todos en la lista.';return;}
+  commit(...f.map(n=>({o:'add',item:newItem('herraje',n)})));$('basNote').textContent='Añadidos '+f.length+' herrajes con stock 0. Pon la cantidad que tienes de cada uno.';});
 $('nNombre').addEventListener('input',()=>$('nNombre').setCustomValidity(''));
 $('entrada').addEventListener('click',()=>{const i=item($('eItem').value),q=num($('eCant').value);if(!i||!q)return;
   commit({o:'in',id:i.id,q});});
