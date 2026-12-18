@@ -41,6 +41,16 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .nav button{flex:1;font-size:18px}
 #info .nav #pIso{flex:2;font-size:16px}
 #pIso[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+#info .est button{min-height:46px;padding:0 4px;font-size:14px;line-height:1.1}
+#info .est button.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
+#info .est small{grid-column:1/-1;font-size:13px}
+#info .est .lk{grid-column:1/-1;display:flex;gap:6px}#info .est .lk input{flex:1;min-width:0}
+#avbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:7;display:grid;place-items:end center;padding:16px}
+#avbox .hwc{background:var(--bg);width:min(820px,100%);max-height:85vh;overflow:auto;border-radius:12px;padding:16px;display:grid;gap:10px}
+#avbox td,#avbox th{text-align:center;padding:6px 4px}#avbox td:first-child,#avbox th:first-child{text-align:left}
+#avbox td.ok{background:#1f8a4c;color:#fff;font-size:12px}#avbox tr.done td:first-child{color:#1f8a4c;font-weight:600}
+.avsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
 #pCount{align-self:center;color:var(--mute);font-size:14px;flex:none}
 #admin{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5}
 #admin .wrap{max-width:900px;margin:0 auto;display:grid;gap:28px}
@@ -95,6 +105,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
     <span class="sep"></span>
     <button id="pieces">Pieza a pieza</button>
     <button id="hw" hidden>Herrajes</button>
+    <button id="avance" hidden>Avance</button>
   </div>
   <div id="hint">Arrastra para girar · pellizca para zoom · toca una pieza</div>
   <div id="empty" hidden>
@@ -108,6 +119,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
   <small id="pDims"></small>
   <div class="act"><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
   <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><span id="pCount"></span><button id="pIso" aria-pressed="false">Ver sola</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
+  <div class="est" id="est" hidden></div>
 </section>
 
 <section id="admin" hidden>
@@ -141,8 +153,15 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
       <div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th>Medidas (mm)</th><th>Enlace</th><th></th></tr></thead><tbody id="ptab"></tbody></table></div>
       <p class="note" id="adminNote"></p>
     </div>
+
+    <div class="box">
+      <h3>4 · Estado de las piezas en el taller</h3>
+      <div class="row"><input id="estKey" type="password" placeholder="Clave del taller" autocomplete="off"><button id="estAct" class="red">Activar</button></div>
+      <p class="note" id="estNote">Se activa una vez. Para ver el estado basta la clave del taller. Para marcar Cortado, Canteado, Mecanizado o Montado, cada móvil necesita además la clave de GitHub (se pide una vez).</p>
+    </div>
   </div>
 </section>
+<section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div class="avsum" id="avSum"></div><div class="scroll"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
 
 <section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <div id="scanbox" hidden><video id="vid" playsinline muted></video><div class="aim"></div><div class="bot"><p id="scanMsg">Apunta al QR de la etiqueta</p><button id="scanClose" class="pri">Cerrar</button></div></div>
@@ -314,6 +333,7 @@ function select(k,fromHash){
   $('pCount').textContent=(k+1)+' / '+S.data.pieces.length;
   if(S.iso)view(S.lastView||'iso');
   $('info').hidden=false;
+  if(window.estRender)estRender();
   if(!fromHash&&S.cur)setHash('m'+S.cur+'-p'+k);
 }
 function setHash(h){try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}}
@@ -393,7 +413,7 @@ async function open(id,piece){
   }
   $('model').value=S.cur;
   S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
-  build(S.data);hwButton();
+  build(S.data);hwButton();if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
   setHash('m'+S.cur+(piece!=null&&S.data.pieces[piece]?'-p'+piece:''));
   renderAdmin();
@@ -608,6 +628,128 @@ function tick(){
 }
 $('scan').addEventListener('click',startScan);
 $('scanClose').addEventListener('click',stopScan);
+
+// ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del taller) ----------
+{
+const ETAPAS=[['c','Cortado'],['k','Canteado'],['m','Mecanizado'],['a','Montado']];
+const EG={api:'https://api.github.com/repos/javierreguera19-dot/visor-muebles',branch:'estado',path:'estado/estado.enc'};
+const te=new TextEncoder(),td=new TextDecoder();
+const be=u=>{u=new Uint8Array(u);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b);};
+const bd=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function kdf(pass,salt,it){const k=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function seal(o,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=250000;
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await kdf(pass,salt,it),te.encode(JSON.stringify(o)));
+  return JSON.stringify({v:1,alg:'PBKDF2-SHA256/AES-256-GCM',it,salt:be(salt),iv:be(iv),ct:be(ct)});}
+async function unseal(txt,pass){const f=JSON.parse(txt);
+  return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bd(f.iv)},await kdf(pass,bd(f.salt),f.it),bd(f.ct))));}
+const hdr=tok=>Object.assign({Accept:'application/vnd.github+json'},tok?{Authorization:'Bearer '+tok}:{});
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return ''}};
+async function ghGet(tok){const r=await fetch(EG.api+'/contents/'+EG.path+'?ref='+EG.branch+'&t='+Date.now(),{headers:hdr(tok),cache:'no-store'});
+  if(r.status===404)return null;if(r.status===401&&tok)return ghGet(null);
+  if(r.status===403||r.status===429)throw new Error('GitHub no deja leer ahora (límite). Prueba en unos minutos.');
+  if(!r.ok)throw new Error('GitHub respondió '+r.status);const j=await r.json();return{sha:j.sha,txt:td.decode(bd(j.content.replace(/\n/g,'')))};}
+const ghPut=(tok,txt,sha)=>fetch(EG.api+'/contents/'+EG.path,{method:'PUT',headers:hdr(tok),body:JSON.stringify({message:'Estado taller',content:be(te.encode(txt)),branch:EG.branch,sha:sha||undefined})});
+const E={pass:ls('tallerKey'),tok:ls('ghToken'),sha:null,data:null,state:'idle',msg:'',pending:[],busy:false};
+const fecha=ts=>{const d=new Date(ts);return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});};
+const rec=(mid,n)=>((E.data||{})[mid]||{})[n]||{};
+function apply(d,op){d[op.mid]=d[op.mid]||{};const p=d[op.mid][op.n]=d[op.mid][op.n]||{};if(op.v)p[op.s]=op.v;else delete p[op.s];}
+async function load(){
+  if(!E.pass){E.state='lock';E.msg='';render();return;}
+  E.state='loading';render();
+  try{const cur=await ghGet(E.tok);
+    if(!cur){E.state='off';render();return;}
+    let p;try{p=await unseal(cur.txt,E.pass);}catch(e){E.state='lock';E.msg='Clave del taller incorrecta.';ls('tallerKey',null);E.pass='';render();return;}
+    E.data=p.data||{};E.sha=cur.sha;E.state='ok';E.msg='';}
+  catch(e){E.state='err';E.msg=e.message||String(e);}
+  render();
+}
+async function sync(){
+  if(E.busy)return;E.busy=true;let err='';
+  try{for(let a=0;a<5&&E.pending.length;a++){
+    const cur=await ghGet(E.tok);
+    if(cur&&cur.sha!==E.sha){const p=await unseal(cur.txt,E.pass);const d=p.data||{};E.pending.forEach(op=>apply(d,op));E.data=d;E.sha=cur.sha;}
+    const n=E.pending.length;
+    const r=await ghPut(E.tok,await seal({data:E.data},E.pass),E.sha);
+    if(r.status===409||r.status===422)continue;
+    if(r.status===401||r.status===403){E.tok='';ls('ghToken',null);throw new Error('la clave de GitHub de este móvil no vale. Vuelve a ponerla.');}
+    if(!r.ok)throw new Error('GitHub respondió '+r.status);
+    E.sha=(await r.json()).content.sha;E.pending=E.pending.slice(n);}
+  }catch(e){err=e.message||String(e);}
+  E.busy=false;E.msg=err?'Sin guardar: '+err+' Reintento en 20 s.':'';
+  if(err)setTimeout(sync,20000);else if(E.pending.length)setTimeout(sync,500);
+  render();
+}
+function mark(s){
+  if(E.state!=='ok'||!S.data||S.sel<0||S.cur==='demo')return;
+  if(!E.tok){E.needTok=true;render();return;}
+  const n=S.data.pieces[S.sel].n,on=!rec(S.cur,n)[s];
+  let who=ls('operario');
+  if(on&&!who){who=(prompt('¿Quién eres? (se guarda en este móvil)')||'').trim().slice(0,20);if(who)ls('operario',who);}
+  const op={mid:S.cur,n,s,v:on?[Date.now(),who||'?']:null};
+  apply(E.data,op);E.pending.push(op);render();sync();
+}
+function render(){
+  const box=$('est');
+  $('avance').hidden=!(S.data&&S.cur&&S.cur!=='demo');
+  if(!box)return;
+  if(!S.data||S.sel<0||S.cur==='demo'){box.hidden=true;return;}
+  box.hidden=false;
+  if(E.state==='lock'){box.innerHTML='<form class="lk"><input type="password" placeholder="Clave del taller para marcar el estado" autocomplete="off"><button class="pri">Abrir</button></form>'+(E.msg?'<small>'+E.msg+'</small>':'');
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.querySelector('input').value.trim();if(!v)return;E.pass=v;ls('tallerKey',v);load();};return;}
+  if(E.state==='off'){box.innerHTML='<small>El estado del taller aún no está activado (Gestionar → 4).</small>';return;}
+  if(E.state==='loading'||E.state==='idle'){box.innerHTML='<small>Cargando estado…</small>';return;}
+  if(E.state==='err'){box.innerHTML='<small>'+E.msg+'</small>';return;}
+  if(E.needTok&&!E.tok){box.innerHTML='<form class="lk"><input type="password" placeholder="Clave de GitHub (una vez en este móvil)" autocomplete="off"><button class="pri">Guardar</button></form><small>Para marcar hace falta la clave de GitHub en este móvil. Pídesela a Javi.</small>';
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.querySelector('input').value.trim();if(!v)return;E.tok=v;ls('ghToken',v);E.needTok=false;render();};return;}
+  const r=rec(S.cur,S.data.pieces[S.sel].n);
+  box.innerHTML=ETAPAS.map(([s,l])=>'<button data-s="'+s+'" class="'+(r[s]?'on':'')+'" aria-pressed="'+!!r[s]+'">'+(r[s]?'✓ ':'')+l+'</button>').join('')+
+    '<small>'+(E.msg||ETAPAS.filter(([s])=>r[s]).map(([s,l])=>l+': '+r[s][1]+' '+fecha(r[s][0])).join(' · ')||'Sin marcar. Toca una etapa cuando la termines.')+(E.pending.length&&!E.msg?' · guardando…':'')+'</small>';
+  box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>mark(b.dataset.s));
+  if(!$('avbox').hidden)avance();
+}
+function avance(){
+  if(!S.data||!S.cur)return;
+  const name=(S.models.find(m=>m.id===S.cur)||{}).name||'';
+  $('avMue').textContent=name+(E.state==='ok'?'':' · '+(E.state==='lock'?'Abre una pieza y escribe la clave del taller para ver el estado.':E.state==='off'?'Estado no activado.':E.msg||'Cargando…'));
+  const seen=new Set(),ps=S.data.pieces.filter(p=>!seen.has(p.n)&&seen.add(p.n));
+  $('avHead').innerHTML='<th>Pieza</th>'+ETAPAS.map(([,l])=>'<th>'+l+'</th>').join('');
+  $('avSum').innerHTML=ETAPAS.map(([s,l])=>{const c=ps.filter(p=>rec(S.cur,p.n)[s]).length;return '<div>'+l+'<b>'+c+' / '+ps.length+'</b>'+Math.round(c/ps.length*100)+' %</div>';}).join('');
+  $('avTab').innerHTML=ps.map(p=>{const r=rec(S.cur,p.n),all=ETAPAS.every(([s])=>r[s]);
+    return '<tr class="'+(all?'done':'')+'"><td>'+p.n.replace(/[<&]/g,'')+'</td>'+ETAPAS.map(([s])=>r[s]?'<td class="ok">'+r[s][1]+'<br>'+fecha(r[s][0])+'</td>':'<td>·</td>').join('')+'</tr>';}).join('');
+  $('avNote').textContent='Se actualiza cada minuto. Toca una fila para ir a la pieza.';
+  [...$('avTab').rows].forEach((tr,i)=>tr.onclick=()=>{const k=S.data.pieces.findIndex(p=>p.n===ps[i].n);$('avbox').hidden=true;if(k>=0)select(k);});
+}
+$('avance').addEventListener('click',()=>{$('avbox').hidden=false;avance();if(E.state==='ok')refresh(true);});
+$('avClose').addEventListener('click',()=>$('avbox').hidden=true);
+$('avbox').addEventListener('click',e=>{if(e.target.id==='avbox')$('avbox').hidden=true;});
+async function refresh(force){
+  if(E.state!=='ok'||E.busy||E.pending.length||(!force&&document.visibilityState!=='visible'))return;
+  try{const cur=await ghGet(E.tok);if(cur&&cur.sha!==E.sha){const p=await unseal(cur.txt,E.pass);E.data=p.data||{};E.sha=cur.sha;render();}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>refresh());setInterval(refresh,60000);
+$('estKey').value=E.pass||'';
+$('estAct').addEventListener('click',async()=>{
+  const note=$('estNote'),pass=$('estKey').value.trim(),tok=ls('ghToken');
+  if(!pass){note.textContent='Escribe la clave del taller.';return;}
+  if(!tok){note.textContent='Primero pulsa Publicar una vez con tu clave de GitHub en este navegador.';return;}
+  note.textContent='Activando…';
+  try{
+    const ref=await fetch(EG.api+'/git/ref/heads/'+EG.branch,{headers:hdr(tok),cache:'no-store'});
+    if(!ref.ok){const m=await fetch(EG.api+'/git/ref/heads/main',{headers:hdr(tok),cache:'no-store'});if(!m.ok)throw new Error('la clave de GitHub no vale ('+m.status+').');
+      const c=await fetch(EG.api+'/git/refs',{method:'POST',headers:hdr(tok),body:JSON.stringify({ref:'refs/heads/'+EG.branch,sha:(await m.json()).object.sha})});
+      if(!c.ok&&c.status!==422)throw new Error('GitHub respondió '+c.status+' al crear la rama.');}
+    const cur=await ghGet(tok);let data={};
+    if(cur){try{data=(await unseal(cur.txt,pass)).data||{};}catch(e){throw new Error('ya está activado con otra clave del taller.');}}
+    const r=await ghPut(tok,await seal({data},pass),cur&&cur.sha);
+    if(!r.ok)throw new Error('GitHub respondió '+r.status);
+    E.pass=pass;ls('tallerKey',pass);E.tok=tok;
+    note.textContent='Activado. Ya se puede marcar el estado desde cualquier móvil con la clave del taller.';load();
+  }catch(e){note.textContent='No se pudo activar: '+(e.message||e);}
+});
+window.estRender=render;
+load();
+}
 
 // ---------- boot ----------
 size();
