@@ -60,6 +60,7 @@ button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
     <button data-v="top">Planta</button>
     <button data-v="in">Dentro</button>
     <button id="bLab" aria-pressed="true">Nombres</button>
+    <button id="bPeople" aria-pressed="true">Personas</button>
   </div>
   <div id="labels"></div>
   <div id="hint">Toca una máquina para ver sus medidas</div>
@@ -200,6 +201,63 @@ function build(D){
     const it={q:it0,g,bb,sp,top:V((bb.min.x+bb.max.x)/2,bb.max.y+0.25,(bb.min.z+bb.max.z)/2)};items.push(it);
     const o=document.createElement('option');o.value=it0.id;o.textContent=it0.n+(it0.m?' · '+it0.m:'');$('sel').append(o);
   });
+  // ---- Personas ----
+  const people=new THREE.Group();S.add(people);const workers=[];const AZ=D.pasillo||5.1;
+  const skin=new THREE.MeshStandardMaterial({color:'#d6a27c',roughness:.7,envMapIntensity:.25}),
+    pants=new THREE.MeshStandardMaterial({color:'#3a4048',roughness:.85,envMapIntensity:.2}),
+    boot=new THREE.MeshStandardMaterial({color:'#2e241c',roughness:.8,envMapIntensity:.2}),
+    hairM=new THREE.MeshStandardMaterial({color:'#2b211b',roughness:.9,envMapIntensity:.2}),
+    boardM=MT('#d9c8a8','wood');
+  const cap=(r,l,m)=>{const x=sh(new THREE.Mesh(new THREE.CapsuleGeometry(r,l,4,10),m));return x;};
+  function limb(r1,l1,r2,l2,m1,m2,endM,endG){const a=new THREE.Group(),u=cap(r1,l1,m1);u.position.y=-l1/2-r1*0.3;a.add(u);
+    const b=new THREE.Group();b.position.y=-l1-r1*0.6;a.add(b);const lo=cap(r2,l2,m2);lo.position.y=-l2/2-r2*0.3;b.add(lo);
+    const e=sh(new THREE.Mesh(endG,endM));e.position.y=-l2-r2*0.8;b.add(e);return{a,b,e};}
+  function person(color){const shirt=new THREE.MeshStandardMaterial({color,roughness:.8,envMapIntensity:.2});
+    const root=new THREE.Group(),hip=new THREE.Group();hip.position.y=0.93;root.add(hip);
+    const pel=sh(new THREE.Mesh(new THREE.BoxGeometry(0.3,0.16,0.18),pants));pel.position.y=0.02;hip.add(pel);
+    const legs=[-1,1].map(sd=>{const l=limb(0.068,0.36,0.055,0.36,pants,pants,boot,new THREE.BoxGeometry(0.11,0.08,0.26));l.a.position.set(sd*0.09,0,0);l.e.position.z=0.05;hip.add(l.a);return l;});
+    const torso=new THREE.Group();torso.position.y=0.06;hip.add(torso);
+    const ch=cap(0.16,0.3,shirt);ch.scale.set(1.15,1,0.72);ch.position.y=0.28;torso.add(ch);
+    const neck=cap(0.045,0.06,skin);neck.position.y=0.58;torso.add(neck);
+    const head=new THREE.Group();head.position.y=0.7;torso.add(head);
+    const hd=sh(new THREE.Mesh(new THREE.SphereGeometry(0.105,20,14),skin));hd.scale.set(0.9,1.08,1);head.add(hd);
+    const hr=sh(new THREE.Mesh(new THREE.SphereGeometry(0.11,20,10,0,Math.PI*2,0,Math.PI*0.55),hairM));hr.position.set(0,0.015,-0.01);head.add(hr);
+    const nose=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.04,0.03),skin);nose.position.set(0,-0.01,0.1);head.add(nose);
+    const arms=[-1,1].map(sd=>{const l=limb(0.05,0.24,0.043,0.22,shirt,skin,skin,new THREE.SphereGeometry(0.045,10,8));l.a.position.set(sd*0.22,0.47,0);torso.add(l.a);return l;});
+    const board=sh(new THREE.Mesh(new THREE.BoxGeometry(1.1,0.02,0.55),boardM));board.position.set(0,1.12,0.42);board.visible=false;root.add(board);
+    const ham=new THREE.Group();const hh=sh(new THREE.Mesh(new THREE.BoxGeometry(0.025,0.25,0.025),MT('#8b5a2b','wood')));hh.position.y=-0.08;ham.add(hh);
+    const hm=sh(new THREE.Mesh(new THREE.BoxGeometry(0.11,0.04,0.04),MT('#555','metal')));hm.position.set(0,-0.2,0);hm.rotation.y=Math.PI/2;ham.add(hm);
+    ham.rotation.x=Math.PI/2;ham.visible=false;arms[1].e.add(ham);
+    people.add(root);return{root,hip,torso,head,legs,arms,board,ham};}
+  D.gente.forEach((g,i)=>{const f=person(g.c);const t0=g.tasks[0];f.root.position.set(t0.p[0],0,t0.p[1]);f.root.rotation.y=Math.atan2(t0.f[0],t0.f[1]);
+    workers.push({g,f,ti:0,phase:'work',tt:Math.random()*t0.d,path:[],wp:Math.random()*6,carry:false,seed:Math.random()*10});});
+  const lerpA=(a,b,k)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*k;};
+  function pose(f,P){[['legs',0],['legs',1],['arms',0],['arms',1]].forEach(([k,i])=>{const l=f[k][i],p=P[k][i];l.a.rotation.x=p[0];l.b.rotation.x=p[1];l.a.rotation.z=p[2]||0;});
+    f.torso.rotation.x=P.lean||0;f.head.rotation.x=P.head||0;f.hip.position.y=0.93+(P.bob||0);f.torso.rotation.y=P.twist||0;}
+  function animate(w,dt,now){const f=w.f,t=now/1000+w.seed,task=w.g.tasks[w.ti];
+    if(w.phase==='walk'){const tg=w.path[0],p=f.root.position,dx=tg.x-p.x,dz=tg.y-p.z,dist=Math.hypot(dx,dz),sp=1.15*dt;
+      if(dist<=sp){p.x=tg.x;p.z=tg.y;w.path.shift();if(!w.path.length){w.phase='work';w.tt=0;}}
+      else{p.x+=dx/dist*sp;p.z+=dz/dist*sp;f.root.rotation.y=lerpA(f.root.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*8));}
+      w.wp+=dt*7;const s=Math.sin(w.wp),c=Math.cos(w.wp),car=w.carry;
+      pose(f,{legs:[[s*0.5,Math.max(0,c)*0.9+0.1],[-s*0.5,Math.max(0,-c)*0.9+0.1]],
+        arms:car?[[-1.0,-0.6,0.12],[-1.0,-0.6,-0.12]]:[[-s*0.4,-0.25-Math.max(0,s)*0.2,0.06],[s*0.4,-0.25-Math.max(0,-s)*0.2,-0.06]],
+        bob:Math.abs(c)*0.03-0.015,lean:0.05,twist:s*0.06});
+      f.board.visible=car;f.ham.visible=false;return;}
+    // trabajando
+    w.tt+=dt;f.root.rotation.y=lerpA(f.root.rotation.y,Math.atan2(task.f[0],task.f[1]),Math.min(1,dt*5));
+    const a=task.a,k=Math.sin(t*1.6);f.ham.visible=a==='hammer';f.board.visible=w.carry&&a!=='push';
+    if(a==='push'){pose(f,{legs:[[-0.25-k*0.12,0.35],[0.25+k*0.12,0.25]],arms:[[-1.15-k*0.25,-0.35+k*0.15,0.08],[-1.15-k*0.25,-0.35+k*0.15,-0.08]],lean:0.22+k*0.08,head:0.25,bob:-0.02});
+      if(w.carry){f.board.visible=true;f.board.position.set(0,1.0,0.6+k*0.12);}}
+    else if(a==='type'){const j=Math.sin(t*14)*0.05;pose(f,{legs:[[0,0.02],[0,0.02]],arms:[[-0.75+j,-0.85,0.15],[-0.75-j,-0.85,-0.15]],lean:0.18,head:0.35});}
+    else if(a==='hammer'){const h=Math.max(0,Math.sin(t*5));pose(f,{legs:[[-0.1,0.1],[0.1,0.1]],arms:[[-0.9,-0.7,0.2],[-1.0-h*1.0,-0.5-h*0.6,-0.1]],lean:0.3,head:0.4});}
+    else if(a==='lift'){const q=Math.min(1,w.tt/task.d),bend=Math.sin(q*Math.PI);pose(f,{legs:[[-bend*0.9,bend*1.4],[-bend*0.9,bend*1.4]],arms:[[-0.6-bend*0.4,-0.4,0.12],[-0.6-bend*0.4,-0.4,-0.12]],lean:bend*0.7,head:0.2,bob:-bend*0.18});}
+    else pose(f,{legs:[[0,0.02],[0,0.02]],arms:[[Math.sin(t)*0.05,-0.15,0.08],[-Math.sin(t)*0.05,-0.15,-0.08]],lean:0.02,head:Math.sin(t*0.5)*0.1});
+    if(a!=='push')f.board.position.set(0,1.12,0.42);
+    if(w.tt>=task.d){if(task.take)w.carry=true;if(task.drop)w.carry=false;
+      w.ti=(w.ti+1)%w.g.tasks.length;const n=w.g.tasks[w.ti],p=f.root.position,az=AZ+((w.seed*7)%1-0.5)*0.3;
+      const V2=(x,y)=>new THREE.Vector2(x,y);
+      w.path=Math.hypot(n.p[0]-p.x,n.p[1]-p.z)<2.5?[V2(n.p[0],n.p[1])]:[V2(p.x,az),V2(n.p[0],az),V2(n.p[0],n.p[1])];w.phase='walk';}}
+  $('bPeople').onclick=e=>{people.visible=!people.visible;e.target.setAttribute('aria-pressed',people.visible)};
   let cur=null;const hl=new THREE.Box3Helper(new THREE.Box3(),0xd81e1e);hl.visible=false;S.add(hl);
   function pick(it,fly){cur=it;items.forEach(i=>i.sp.classList.toggle('on',i===it));
     if(!it){hl.visible=false;$('iN').textContent='Nave';$('iD').textContent=`${L} × ${A} m · altura ${H} m en pared, ${Hc} m en cumbrera (medidas estimadas)`;$('sel').value='';return;}
@@ -207,7 +265,7 @@ function build(D){
     $('iN').textContent=it.q.n+(it.q.m?' · '+it.q.m:'');$('iD').textContent='Largo × fondo × alto: '+fmt(it.q.dim)+' (estimadas)';
     if(fly){const c=it.bb.getCenter(V()),s=Math.min(it.bb.getSize(V()).length(),9);
       const sg=c.z<A/2?1:-1,pz=Math.min(A-0.6,Math.max(0.6,c.z+sg*(s*0.8+2)));
-      tween(c,V(c.x+s*0.5+1,Math.min(c.y+s*0.6+1.8,4),pz));}}
+      const px=Math.min(L-0.6,Math.max(0.6,c.x+(c.x>L/2?-1:1)*(s*0.5+1)));tween(c,V(px,Math.min(c.y+s*0.6+1.8,4),pz));}}
   $('sel').onchange=e=>pick(items.find(i=>i.q.id===e.target.value)||null,true);
   let anim=null;function tween(tg,pos){anim={t0:performance.now(),a:ctl.target.clone(),b:tg,pa:cam.position.clone(),pb:pos};}
   const C=V(L/2,0,A/2);
@@ -225,7 +283,8 @@ function build(D){
   addEventListener('resize',size);size();
   cam.position.set(L*0.95,L*0.55,A+L*0.55);ctl.target.copy(C);pick(null);
   const v=V();
-  (function loop(now){requestAnimationFrame(loop);
+  let last=0;(function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000||0);last=now;
+    if(people.visible)for(const w of workers)animate(w,dt,now);
     if(anim){let k=Math.min(1,(now-anim.t0)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ctl.target.lerpVectors(anim.a,anim.b,k);cam.position.lerpVectors(anim.pa,anim.pb,k);if(k===1)anim=null;}
     ctl.update();const p=cam.position;walls.s.visible=p.z>0;walls.n.visible=p.z<A;walls.w.visible=p.x>0;walls.e.visible=p.x<L;
     const inside=p.x>0&&p.x<L&&p.z>0&&p.z<A&&p.y<arcY(Math.min(A,Math.max(0,p.z)));roof.visible=inside;
