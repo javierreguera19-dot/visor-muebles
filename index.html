@@ -51,6 +51,8 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #avbox td,#avbox th{text-align:center;padding:6px 4px}#avbox td:first-child,#avbox th:first-child{text-align:left}
 #avbox td.ok{background:#1f8a4c;color:#fff;font-size:12px}#avbox tr.done td:first-child{color:#1f8a4c;font-weight:600}
 .avsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
+#info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:6px;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+#info .ficha span{color:var(--mute)}#info .ficha svg{grid-row:1/5;grid-column:2;align-self:center}
 #pCount{align-self:center;color:var(--mute);font-size:14px;flex:none}
 #admin{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5}
 #admin .wrap{max-width:900px;margin:0 auto;display:grid;gap:28px}
@@ -119,6 +121,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
   <small id="pDims"></small>
   <div class="act"><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
   <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><span id="pCount"></span><button id="pIso" aria-pressed="false">Ver sola</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
+  <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
 </section>
 
@@ -136,6 +139,10 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
       <div class="row" style="margin-top:12px">
         <label class="note" style="margin:0">Herrajes del mueble seleccionado (Listas de Corte → Exportar Herrajes, .csv)</label>
         <input id="hwfile" type="file" accept=".csv,.txt">
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="note" style="margin:0">Lista de corte del mueble seleccionado (.csv): medida, material y cantos de cada pieza</label>
+        <input id="cutfile" type="file" accept=".csv,.txt">
       </div>
       <p class="note" id="upStatus">En PolyBoard: Archivo → Exportar 3DS. Cada pieza debe salir con su nombre. Para entrar aquí: añade ?editar al final de la dirección.</p>
     </div>
@@ -333,6 +340,7 @@ function select(k,fromHash){
   $('pCount').textContent=(k+1)+' / '+S.data.pieces.length;
   if(S.iso)view(S.lastView||'iso');
   $('info').hidden=false;
+  ficha(pc);
   if(window.estRender)estRender();
   if(!fromHash&&S.cur)setHash('m'+S.cur+'-p'+k);
 }
@@ -628,6 +636,40 @@ function tick(){
 }
 $('scan').addEventListener('click',startScan);
 $('scanClose').addEventListener('click',stopScan);
+
+// ---------- ficha de pieza (lista de corte de PolyBoard) ----------
+const keyN=n=>base(n).replace(/\[.*?\]|\(.*?\)/g,' ').replace(/[_\s]*\d+\s*$/,'').replace(/\s+/g,' ').trim();
+const nnum=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:0;};
+function parseCut(txt){const out=[];for(const line of txt.split(/\r?\n/)){const c=line.split(';');if(c.length<12||!nnum(c[0]))continue;
+  const mat=(c[3]||'').trim(),th=(mat.match(/(\d+(?:[.,]\d+)?)/)||[])[1]||'';
+  out.push({ref:(c[5]||'').trim(),L:nnum(c[0]),W:nnum(c[1]),th,mat,e:[c[9]==='1',c[10]==='1',c[6]==='1',c[7]==='1'],
+    cn:[...new Set(c.slice(12,16).map(x=>(x||'').trim()).filter(Boolean))]});}return out;}
+function applyCut(data,rows){
+  const by={};rows.forEach(r=>{const k=keyN(r.ref);(by[k]=by[k]||[]).push(r);});const used={};let hit=0;
+  data.pieces.forEach(pc=>{const k=keyN(pc.n);let key=by[k]?k:Object.keys(by).find(x=>x&&(x.startsWith(k)||k.startsWith(x)));
+    if(!key){delete pc.cut;return;}const list=by[key],i=(used[key]||0)%list.length;used[key]=(used[key]||0)+1;const r=list[i];
+    pc.cut={L:r.L,W:r.W,th:r.th,mat:r.mat,e:r.e,cn:r.cn};hit++;});
+  return {hit,total:data.pieces.length};
+}
+function ficha(pc){
+  const box=$('ficha'),c=pc&&pc.cut;if(!c){box.hidden=true;box.replaceChildren();return;}
+  const f=v=>(Math.round(v*10)/10).toLocaleString('es-ES'),n=c.e.filter(Boolean).length;
+  const lados=n?[c.e[0]||c.e[1]?((c.e[0]&&c.e[1])?'2 largos':'1 largo'):'',c.e[2]||c.e[3]?((c.e[2]&&c.e[3])?'2 cortos':'1 corto'):''].filter(Boolean).join(' + '):'sin canto';
+  let w=70,h=70*c.W/c.L;if(h>40){h=40;w=40*c.L/c.W;}w=Math.max(w,12);h=Math.max(h,6);
+  const ln=(on,x1,y1,x2,y2)=>on?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d81e1e" stroke-width="3"/>`:'';
+  const esc=s=>String(s).replace(/[<&"]/g,'');
+  box.innerHTML=`<div><span>Material</span> ${esc(c.mat)}</div><div><span>Corte</span> ${f(c.L)} × ${f(c.W)}${c.th?' × '+esc(c.th):''} mm</div><div><span>Canto</span> ${lados}</div>${c.cn.length?`<div><span>Tipo</span> ${c.cn.map(esc).join(', ')}</div>`:''}`+
+    `<svg width="${w+6}" height="${h+6}" viewBox="0 0 ${w+6} ${h+6}"><rect x="3" y="3" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="1"/>${ln(c.e[0],3,3,3+w,3)}${ln(c.e[1],3,3+h,3+w,3+h)}${ln(c.e[2],3,3,3,3+h)}${ln(c.e[3],3+w,3,3+w,3+h)}</svg>`;
+  box.hidden=false;
+}
+$('cutfile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!S.cur||S.cur==='demo'){$('upStatus').textContent='Elige primero el mueble en la lista de arriba.';return;}
+  const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);
+  const rows=parseCut(t);if(!rows.length){$('upStatus').textContent='No he encontrado piezas en esa lista de corte.';return;}
+  const r=applyCut(S.data,rows);S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);if(S.sel>=0)ficha(S.data.pieces[S.sel]);
+  $('upStatus').textContent='Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. Falta publicar (paso 2).';e.target.value='';
+});
 
 // ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del taller) ----------
 {
