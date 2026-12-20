@@ -106,7 +106,6 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
     <button id="pieces">Pieza a pieza</button>
     <button id="hw" hidden>Herrajes</button>
     <button id="avance" hidden>Avance</button>
-    <button id="amb" aria-pressed="true">Ambiente</button>
   </div>
   <div id="hint">Arrastra para girar · pellizca para zoom · toca una pieza</div>
   <div id="empty" hidden>
@@ -138,11 +137,6 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
         <label class="note" style="margin:0">Herrajes del mueble seleccionado (Listas de Corte → Exportar Herrajes, .csv)</label>
         <input id="hwfile" type="file" accept=".csv,.txt">
       </div>
-      <div class="row" style="margin-top:12px">
-        <label class="note" style="margin:0">Colores del mueble seleccionado (Listas de Corte → lista de corte, .csv)</label>
-        <input id="matfile" type="file" accept=".csv,.txt">
-      </div>
-      <div id="matEd" class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"></div>
       <p class="note" id="upStatus">En PolyBoard: Archivo → Exportar 3DS. Cada pieza debe salir con su nombre. Para entrar aquí: añade ?editar al final de la dirección.</p>
     </div>
 
@@ -266,7 +260,7 @@ function build(data){
     g.setAttribute('position',new THREE.Float32BufferAttribute(pc.p,3));
     if(pc.i&&pc.i.length)g.setIndex(pc.i);
     g.computeVertexNormals();g.computeBoundingBox();
-    const m=new THREE.Mesh(g,matBase());m.userData.k=k;m.userData.col=pieceCol(data,pc);
+    const m=new THREE.Mesh(g,matBase());m.userData.k=k;
     const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:0x55554f}));
     m.add(e);m.userData.e=e;
     group.add(m);meshes.push(m);
@@ -275,7 +269,6 @@ function build(data){
   scene.add(group);
   const box=new THREE.Box3().setFromObject(group),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   S.fit={c,r:Math.max(s.x,s.y,s.z)};
-  buildRoom(data,box);
   view('iso');
   $('empty').hidden=true;
 }
@@ -305,15 +298,14 @@ function paint(){
   const k=S.sel,wire=S.mode==='wire';
   $('stage').classList.toggle('wire',wire);
   if(hw3d)hw3d.visible=!(S.iso&&k>=0);
-  if(room)room.visible=S.amb&&!wire&&!(S.iso&&k>=0);
   meshes.forEach(m=>{
     const on=k>=0&&(m.userData.k===k||base(S.data.pieces[m.userData.k].n)===base(S.data.pieces[k].n)),dim=k>=0&&!on,mt=m.material;
     m.visible=!(S.iso&&k>=0&&!on);
-    const pc=m.userData.col;mt.color.set(on?0xd81e1e:pc.c);
+    mt.color.set(on?0xd81e1e:0xf2f1ec);
     if(wire){mt.transparent=true;mt.opacity=on?.55:0;mt.depthWrite=false;}
-    else{const op=dim?.35:pc.o;mt.transparent=op<1;mt.opacity=op;mt.depthWrite=op>=1;}
+    else{mt.transparent=dim;mt.opacity=dim?.35:1;mt.depthWrite=!dim;}
     mt.needsUpdate=true;
-    m.userData.e.material.color.set(on?0xd81e1e:(wire?0xffffff:pc.e));
+    m.userData.e.material.color.set(on?0xd81e1e:(wire?0xffffff:0x55554f));
     m.renderOrder=on?2:1;
   });
 }
@@ -421,7 +413,7 @@ async function open(id,piece){
   }
   $('model').value=S.cur;
   S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
-  build(S.data);hwButton();if(window.estRender)estRender();if(typeof matEditor==='function')matEditor();
+  build(S.data);hwButton();if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
   setHash('m'+S.cur+(piece!=null&&S.data.pieces[piece]?'-p'+piece:''));
   renderAdmin();
@@ -636,68 +628,6 @@ function tick(){
 }
 $('scan').addEventListener('click',startScan);
 $('scanClose').addEventListener('click',stopScan);
-
-// ---------- colores de materiales y ambiente ----------
-const MATCOL=[[/cristal|vidrio/,'#bcd3d8',.35],[/espejo/,'#cfd8dc',1],[/antracita|grafito|gris oscuro|gris marengo|marengo/,'#4a4b4d',1],[/negro/,'#26262a',1],
-  [/gris claro|perla|aluminio/,'#c4c3be',1],[/gris|cemento|piedra/,'#9b9a95',1],[/wengue|wenge/,'#3f2a1e',1],[/nogal/,'#6e4c33',1],[/cerezo/,'#9c5a3c',1],
-  [/roble|oak|natural|cambrian|madera/,'#c29a6b',1],[/haya/,'#d4a57a',1],[/pino|abedul|birch/,'#dcc095',1],[/vison|topo|moka/,'#8b7d70',1],
-  [/beige|arena|crema|marfil|cashmere|cachemir/,'#e3d6bf',1],[/verde|salvia/,'#6f8a6b',1],[/azul/,'#4d6a8a',1],[/rojo|burdeos/,'#9b2f2f',1],
-  [/\bdm\b|mdf|tablero crudo/,'#c8b493',1],[/textil|lino/,'#dcd6ca',1],[/lacado blanco|laca blanc/,'#fafaf7',1],[/blanco|white/,'#f1f0eb',1]];
-function guessCol(name){const n=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(const [re,c,o] of MATCOL)if(re.test(n))return {c,o};return {c:'#e6e4de',o:1};}
-function darker(hex,f){const c=new THREE.Color(hex);c.multiplyScalar(f);return '#'+c.getHexString();}
-function pieceCol(data,pc){
-  const mat=pc.mat,set=data.mats&&mat&&data.mats[mat];
-  if(!mat)return {c:'#f2f1ec',o:1,e:'#55554f'};
-  const g=guessCol(mat),c=set||g.c,o=g.o;const l=new THREE.Color(c).getHSL({}).l;
-  return {c,o,e:l<.3?'#111':darker(c,.55)};
-}
-const keyN=n=>base(n).replace(/\[.*?\]|\(.*?\)/g,' ').replace(/[_\s]*\d+\s*$/,'').replace(/\s+/g,' ').trim();
-function parseCut(txt){const out=[];for(const line of txt.split(/\r?\n/)){const c=line.split(';');if(c.length<6||!parseFloat(String(c[0]).replace(',','.')))continue;const mat=(c[3]||'').trim(),ref=(c[5]||'').trim();if(mat&&ref)out.push({mat,ref});}return out;}
-function applyCut(data,rows){
-  const cnt={};rows.forEach(r=>cnt[r.mat]=(cnt[r.mat]||0)+1);const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-  const by={};rows.forEach(r=>{const k=keyN(r.ref);(by[k]=by[k]||[]).push(r.mat);});
-  let hit=0;data.pieces.forEach(pc=>{const k=keyN(pc.n);let m=by[k]&&by[k][0];
-    if(!m){const kk=Object.keys(by).find(x=>x&&(x.startsWith(k)||k.startsWith(x)));m=kk&&by[kk][0];}
-    if(m)hit++;pc.mat=m||main;});
-  data.mats=data.mats||{};Object.keys(cnt).forEach(m=>{if(!data.mats[m])data.mats[m]=guessCol(m).c;});
-  return {hit,total:data.pieces.length,mats:Object.keys(cnt)};
-}
-let room=null;
-S.amb=(()=>{try{return localStorage.getItem('visorAmb')!=='0'}catch(e){return true}})();
-$('amb').setAttribute('aria-pressed',String(S.amb));
-function buildRoom(data,box){
-  if(room){scene.remove(room);room=null;}
-  const r=data.room||{},mm=1/(data.scale||1),s=box.getSize(new THREE.Vector3());
-  const pad=600*mm,W=s.x+2*pad+800*mm,D=s.z+pad+1200*mm,H=Math.max(2600*mm,s.y+300*mm);
-  const fy=box.min.y-.5*mm,bz=box.min.z-5*mm,lx=box.min.x-pad;
-  room=new THREE.Group();
-  const mk=(w,h,col)=>{const m=new THREE.MeshStandardMaterial({color:col,roughness:1});m.color.multiplyScalar(.72);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);};
-  const f=mk(W,D,r.suelo||'#b8a58a');f.rotation.x=-Math.PI/2;f.position.set(lx+W/2,fy,bz+D/2);
-  const bw=mk(W,H,r.pared||'#ecebe6');bw.position.set(lx+W/2,fy+H/2,bz);
-  const sw=mk(D,H,r.pared||'#ecebe6');sw.rotation.y=Math.PI/2;sw.position.set(lx,fy+H/2,bz+D/2);sw.material=bw.material.clone();sw.material.color.multiplyScalar(.93);
-  room.add(f,bw,sw);room.visible=S.amb&&S.mode!=='wire';scene.add(room);
-}
-$('amb').addEventListener('click',()=>{S.amb=!S.amb;$('amb').setAttribute('aria-pressed',String(S.amb));try{localStorage.setItem('visorAmb',S.amb?'1':'0')}catch(e){}paint();});
-function matEditor(){
-  const box=$('matEd');if(!box)return;box.replaceChildren();
-  if(!S.data||!S.cur||S.cur==='demo')return;
-  const mats=S.data.mats||{},room=S.data.room||{};
-  const add=(label,val,set)=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:6px;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px';
-    const i=document.createElement('input');i.type='color';i.value=val;i.style.cssText='width:44px;height:32px;padding:0;border:0;min-height:0';
-    i.addEventListener('input',()=>{set(i.value);S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);build(S.data);paint();});
-    l.append(i,document.createTextNode(label));box.append(l);};
-  Object.keys(mats).forEach(m=>add(m,mats[m],v=>S.data.mats[m]=v));
-  add('Suelo',room.suelo||'#b8a58a',v=>{S.data.room=Object.assign({},S.data.room,{suelo:v});});
-  add('Paredes',room.pared||'#ecebe6',v=>{S.data.room=Object.assign({},S.data.room,{pared:v});});
-}
-$('matfile').addEventListener('change',async e=>{
-  const f=e.target.files[0];if(!f)return;
-  if(!S.cur||S.cur==='demo'){$('upStatus').textContent='Elige primero el mueble en la lista de arriba.';return;}
-  const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);
-  const rows=parseCut(t);if(!rows.length){$('upStatus').textContent='No he encontrado piezas en esa lista de corte.';return;}
-  const r=applyCut(S.data,rows);S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);build(S.data);paint();matEditor();
-  $('upStatus').textContent='Colores puestos: '+r.mats.length+' materiales, '+r.hit+' de '+r.total+' piezas emparejadas por nombre (el resto toma el material principal). Retoca los colores abajo y publica (paso 2).';e.target.value='';
-});
 
 // ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del taller) ----------
 {
