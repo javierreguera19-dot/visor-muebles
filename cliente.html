@@ -21,16 +21,7 @@ header{display:flex;gap:10px;align-items:center;padding:10px 16px;padding-top:ca
 h1{font-size:20px;line-height:1.1;margin:0 auto 0 0}
 #stage{flex:1;min-height:0;position:relative;background:var(--plane);touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-#hint{position:absolute;left:0;right:0;bottom:12px;margin:0;padding:0 16px;text-align:center;text-wrap:balance;font-size:14px;pointer-events:none;transition:opacity .4s}
-#pan{padding:10px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
-.tabs,.sw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:none;min-height:44px;font-size:14px;padding:0 10px}
-.tabs [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.sw{padding:3px;gap:6px}
-.sw button{flex:1 0 52px;max-width:90px;display:grid;justify-items:center;gap:4px;border:0;padding:0;font-size:11.5px;line-height:1.15;align-content:start}
-.sw i{display:block;width:100%;height:44px;border-radius:8px;border:1px solid var(--line)}
-.sw [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:-1px;border-color:#fff}
-.sw [aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+#hint{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;padding:0 16px;text-align:center;text-wrap:balance;font-size:14px;pointer-events:none;transition:opacity .4s}
 #lock{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;padding:16px}
 #lock form{display:grid;gap:10px;width:min(320px,100%)}
 #lock h2,#lock p{margin:0}#lock p{min-height:1.4em;color:var(--mute);font-size:14px}
@@ -40,7 +31,6 @@ h1{font-size:20px;line-height:1.1;margin:0 auto 0 0}
 <div id="lock"><form><h2>Tu proyecto en 3D</h2><input id="k" type="text" placeholder="Clave del proyecto" aria-label="Clave del proyecto" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">Entrar</button><p id="msg" aria-live="polite"></p></form></div>
 <header><h1 id="tit"></h1><button id="todo">Abrir todo</button></header>
 <div id="stage"><p id="hint">Arrastra para girar. Toca una puerta o un cajón para abrirlo.</p></div>
-<div id="pan"><div class="tabs" id="tabs"></div><div class="sw" id="sw"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -117,12 +107,6 @@ function monta(d){
   let down=null;R.domElement.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null;});
   R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const r=R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();
     rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);const h=rc.intersectObjects(toca,false)[0];if(h&&h.object.userData.u){mueve(h.object.userData.u,!h.object.userData.u.on);$('hint').style.opacity=0;}});
-  // acabados
-  let gs=0;const ui=()=>{
-    $('tabs').hidden=d.g.length<2;$('tabs').replaceChildren(...d.g.map((g,i)=>{const b=document.createElement('button');b.textContent=g.n;b.setAttribute('aria-pressed',String(i===gs));b.onclick=()=>{gs=i;ui();};return b;}));
-    const g=d.g[gs];$('pan').hidden=!g;if(!g)return;
-    $('sw').replaceChildren(...g.f.map(x=>{const a=d.ac[x],b=document.createElement('button'),i=document.createElement('i');i.style.background=a.c;if(a.w)i.style.backgroundImage='repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 1px,transparent 1px 5px,rgba(255,255,255,.1) 5px 6px,transparent 6px 11px)';b.append(i,a.n);b.setAttribute('aria-pressed',String(x===g.x));b.onclick=()=>{g.x=x;const M=MT['g'+gs];if(M)pinta(M.m,M.ln,a);pide();ui();};return b;}));};
-  ui();
   let ant=performance.now();(function bucle(t){requestAnimationFrame(bucle);const dt=Math.min(.05,Math.max(0,(t-ant)/1000||0));ant=t||ant;ctl.update();
     for(const u of mv){const f=u.on?1:0;if(u.v!==f){u.v=f>u.v?Math.min(1,u.v+dt/.6):Math.max(0,u.v-dt/.6);pon(u);pide(true);}}
     if(!sucio)return;sucio=false;pared.forEach(q=>{if(q.ax){const v=(cam.position[q.ax]-q.li)*q.sg<0;if(v!==q.m.visible)q.m.visible=v;}});
