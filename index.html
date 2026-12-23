@@ -129,7 +129,7 @@ body:not(.ed) #galG .dl{display:none}
   v.addEventListener('ended',end);v.addEventListener('error',end);
   box.querySelector('.skip').addEventListener('click',end);
   addEventListener('keydown',e=>{if(e.key==='Escape')end();});
-  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.src=cual+'.mp4?v=2';
+  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.src=cual+'.mp4?v=3';
   box.hidden=false;
   try{navigator.audioSession.type='playback';}catch(e){} // iPhone: que suene aunque esté en silencio
   // Arranca solo y con música. Si el navegador no la deja sonar sin tocar la pantalla, la música entra al primer toque.
@@ -804,6 +804,14 @@ function grano(){if(rGrano)return rGrano;const c=document.createElement('canvas'
   g.fillStyle='#f2f2f2';g.fillRect(0,0,512,1024);
   for(let i=0;i<1500;i++){const x=r()*512,y=r()*1200-150,l=80+r()*450,a=(r()-.5)*6;g.strokeStyle=r()<.6?`rgba(60,40,25,${.05+r()*.17})`:`rgba(255,255,255,${.1+r()*.25})`;g.lineWidth=.5+r();g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+a,y+l*.3,x-a,y+l*.6,x+a*.4,y+l);g.stroke();}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return rGrano=t;}
+let rMarmol=null;
+function marmol(){if(rMarmol)return rMarmol;const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
+  g.fillStyle='#fff';g.fillRect(0,0,1024,1024);
+  const veta=(x,y,a,n,w,o)=>{for(let i=0;i<n;i++){const b=a+(r()-.5)*1.5,l=12+r()*30,x2=x+Math.cos(b)*l,y2=y+Math.sin(b)*l;
+    for(const dx of [-1024,0,1024])for(const dy of [-1024,0,1024]){g.strokeStyle=`rgba(${r()<.7?'139,104,72':'120,116,112'},${o*(.5+r()*.5)})`;g.lineWidth=w*(.4+r());g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x2+dx,y2+dy);g.stroke();}
+    x=x2;y=y2;a+=(r()-.5)*.35;if(w>1.6&&r()<.13)veta(x,y,a+(r()<.5?-1:1)*(.5+r()*.6),8+r()*16|0,w*.45,o*.8);}};
+  g.lineCap='round';for(let i=0;i<9;i++)veta(r()*1024,r()*1024,-.7+(r()-.5)*.8,26+r()*24|0,2+r()*3,.55);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.4,.8);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return rMarmol=t;}
 let rAudio=null,rNow=null,rSal=null;
 function rSonido(){try{rAudio=rAudio||new (window.AudioContext||window.webkitAudioContext)();if(rAudio.state!=='running')rAudio.resume().catch(()=>{});rMusCarga(rCfg().mus);}catch(e){}}
 // Si el navegador aún no deja sonar (render de una pegatina), la música entra al primer toque, y ese toque no cierra el render.
@@ -823,7 +831,7 @@ function musica(dur){ // empieza con el render y se apaga al terminar; devuelve 
 function rAjusta(R){R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.8;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;}
 function rEscena(data,sc,todo){ // piezas, sala, luz y encuadre: la usan el render y la vista 3D. todo: también techos y aristas de todas las piezas
   const mm=1/(data.scale||1),basura=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h).convertSRGBToLinear();
-  const mats={},mat=(k,wall)=>mats[k]||(()=>{const q=rColor(k),m=new THREE.MeshStandardMaterial({color:C(q.c),roughness:wall?.95:.68,side:THREE.DoubleSide,map:q.w?grano():null,transparent:q.o<1,opacity:q.o,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});basura.push(m);
+  const mats={},mat=(k,wall)=>mats[k]||(()=>{const q=rColor(k),m=new THREE.MeshStandardMaterial({color:C(q.c),roughness:wall?.95:.68,side:THREE.DoubleSide,map:q.w?grano():/marmol/.test(plano(k))?marmol():null,transparent:q.o<1,opacity:q.o,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});basura.push(m);
     const ln=new THREE.LineBasicMaterial({color:C(q.c).multiplyScalar(.42),transparent:true,opacity:.6});basura.push(ln);return mats[k]={m,ln,o:q.o};})();
   const bb=new THREE.Box3(),U=[],muros=[],fijos=[];let hayS=false,hayP=false,izq=-1e9,der=-1e9;
   const info=data.pieces.map((pc,k)=>{const b=bbx(pc),t=rTipo(pc,b);return {pc,k,b,t};});

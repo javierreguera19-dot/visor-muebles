@@ -1,5 +1,12 @@
 [
  {
+  "id": "VESTIDORCRISTALLED",
+  "name": "VESTIDOR CRISTAL LED",
+  "file": "VESTIDORCRISTALLED.json",
+  "pieces": 226,
+  "created": 1798065917047
+ },
+ {
   "id": "COCINA1NOGAL",
   "name": "COCINA 1 NOGAL",
   "file": "COCINA1NOGAL.json",
