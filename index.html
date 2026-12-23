@@ -44,6 +44,7 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 #info .est button{min-height:46px;padding:0 4px;font-size:14px;line-height:1.1}
 #info .est button.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
+#info .est p{grid-column:1/-1;font-size:15px}#info .est>button.pri{grid-column:1/-1}
 #info .est small{grid-column:1/-1;font-size:13px}
 #info .est .lk{grid-column:1/-1;display:flex;gap:6px}#info .est .lk input{flex:1;min-width:0}
 #avbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:7;display:grid;place-items:end center;padding:16px}
@@ -115,10 +116,18 @@ body:not(.ed) #galG .dl{display:none}
 <body>
 <div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="skip">Saltar</button></div>
 <script>
+// Móvil activado con el QR de Gestionar: guarda la clave del repositorio del avance (solo vale para eso) y la quita de la dirección.
+{const lee=()=>{const m=/^#activar=([\w-]+)$/.exec(location.hash);if(!m)return false;
+  let k='';try{k=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!/^(github_pat_|gh[a-z]_)\w+$/.test(k))return false;
+  try{localStorage.setItem('avanceToken',k);}catch(e){return false;}return true;};
+ window.activado=lee();addEventListener('hashchange',e=>{if(/^#activar=/.test(location.hash)&&lee()){try{sessionStorage.setItem('activado','1');}catch(x){}location.reload();}});
+ try{if(sessionStorage.getItem('activado')){sessionStorage.removeItem('activado');window.activado=true;}}catch(e){}}
 // Vídeo de lanzamiento. No sale al entrar por el QR de una pieza (#m…-p… / #m…-n…).
 (()=>{
   const box=document.getElementById('intro'),v=box.querySelector('video');
-  if(/^#m[A-Za-z0-9]+-[pn]/.test(location.hash)){box.remove();return;}
+  if(window.activado||/^#m[A-Za-z0-9]+-[pn]/.test(location.hash)){box.remove();return;}
   let done=false;
   const end=()=>{if(done)return;done=true;v.muted=true;clearTimeout(guard);box.classList.add('off');setTimeout(()=>box.remove(),550);};
   let guard=setTimeout(end,4000); // si no arranca en 4 s, directo al visor
@@ -230,6 +239,12 @@ body:not(.ed) #galG .dl{display:none}
       <div class="row" style="margin-bottom:10px"><a href='etiquetas.html' style='display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:var(--acc);color:#fff;font-weight:500;text-decoration:none'>Imprimir etiquetas</a><button id="csv" class="pri">Descargar CSV para OptiCut</button><button id="del">Borrar este mueble</button></div>
       <div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th>Medidas (mm)</th><th>Enlace</th><th></th></tr></thead><tbody id="ptab"></tbody></table></div>
       <p class="note" id="adminNote"></p>
+    </div>
+
+    <div class="box">
+      <h3>Activar móviles para el avance</h3>
+      <div class="row"><input id="avTok" type="password" placeholder="Clave del avance de GitHub (solo la primera vez)" aria-label="Clave del avance de GitHub" autocomplete="off"><button id="actB" class="red">Activar móvil</button><button id="avTokX">Cambiar clave</button></div>
+      <p class="note" id="actNote">Sale un QR. Cada móvil lo escanea una vez y ya puede marcar en Avance. Con esa clave solo se cambia el avance, no la web ni los muebles.</p>
     </div>
 
     <div class="box">
@@ -534,12 +549,26 @@ $('pieces').addEventListener('click',()=>{if(!S.data)return;if(S.sel<0)select(0)
 // ---------- links, QR, CSV ----------
 S.base=location.origin+location.pathname;
 const link=k=>S.base+'#m'+S.cur+'-p'+k;
-function showQr(title,url){
-  $('qrT').textContent=title;$('qrU').textContent=url;$('qr').replaceChildren();
-  try{new QRCode($('qr'),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});}catch(e){$('qr').textContent='QR no disponible';}
+function showQr(title,url,nota){
+  $('qrT').textContent=title;$('qrU').textContent=nota||url;$('qrU').style.wordBreak=nota?'normal':'';$('qr').replaceChildren();if(nota&&!url)return void($('qrbox').hidden=false);
+  try{new QRCode($('qr'),{text:url,width:240,height:240,correctLevel:nota?QRCode.CorrectLevel.L:QRCode.CorrectLevel.M});}catch(e){$('qr').textContent='QR no disponible';}
   $('qrbox').hidden=false;
 }
 $('pQr').addEventListener('click',()=>{if(S.sel>=0)showQr(S.data.pieces[S.sel].n,link(S.sel));});
+if(window.activado)showQr('Móvil activado','','Ya puedes marcar y apuntar horas en Avance desde este aparato.');
+const avTok=v=>{try{if(v===undefined)return localStorage.getItem('avanceToken')||'';if(v)localStorage.setItem('avanceToken',v);else localStorage.removeItem('avanceToken');}catch(e){}return '';};
+const actUi=()=>{const t=!!avTok();$('avTok').hidden=t;$('avTokX').hidden=!t;};actUi();
+$('avTokX').addEventListener('click',()=>{avTok('');actUi();});
+$('actB').addEventListener('click',async()=>{const nota=$('actNote');let t=avTok();
+  if(!t){t=$('avTok').value.trim();if(!t){nota.textContent='Pega primero la clave del avance de GitHub.';return;}
+    // tiene que abrir el avance y no poder tocar la web
+    const v=async(repo,h)=>fetch('https://api.github.com/repos/'+GH.owner+'/'+repo,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'});
+    try{const a=await v('avance-taller');if(!a.ok){nota.textContent='Esa clave no abre el repositorio avance-taller.';return;}
+      const w=await v(GH.repo),j=w.ok?await w.json():{};if(j.permissions&&j.permissions.push&&!/^github_pat_/.test(t)){nota.textContent='Esa clave vale para toda tu cuenta. Crea una solo para avance-taller.';return;}
+      if(t===ghTok()){nota.textContent='Esa es la clave de la web. Crea una solo para avance-taller.';return;}
+    }catch(e){nota.textContent='No se pudo comprobar la clave. Mira la conexión.';return;}
+    avTok(t);$('avTok').value='';nota.textContent='Clave guardada en este aparato.';actUi();if(window.estToken)estToken(t);}
+  showQr('Activar móvil',S.base+'#activar='+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),'Escanéalo una vez con la cámara de cada móvil. Solo da permiso para el avance.');});
 $('qrClose').addEventListener('click',()=>$('qrbox').hidden=true);
 $('qrbox').addEventListener('click',e=>{if(e.target.id==='qrbox')$('qrbox').hidden=true;});
 
@@ -1012,6 +1041,7 @@ function tick(){
     cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
     const r=window.jsQR&&jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
     if(r&&r.data){
+      const ac=/#activar=[\w-]+$/.exec(r.data);if(ac){stopScan();location.hash=ac[0];return;}
       const k=findRef(r.data);
       if(k&&k.hash){stopScan();if(location.hash===k.hash)deEnlace(fromHash());else location.hash=k.hash;return;}
       if(k>=0){stopScan();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){};pegatina(k);return;}
@@ -1057,10 +1087,10 @@ $('cutfile').addEventListener('change',async e=>{
   $('upStatus').textContent='Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. Falta publicar (paso 2).';e.target.value='';
 });
 
-// ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del avance; avance.enc es el archivo vacío de partida) ----------
+// ---------- estado de las piezas en el taller (repositorio privado avance-taller, cifrado con la clave del avance) ----------
 {
 const ETAPAS=[['c','Cortado'],['k','Canteado'],['m','Mecanizado'],['l','Lacado'],['t','Montaje taller'],['a','Montado']];
-const EG={api:'https://api.github.com/repos/javierreguera19-dot/visor-muebles',branch:'estado',path:'estado/avance.enc'};
+const EG={api:'https://api.github.com/repos/javierreguera19-dot/avance-taller',branch:'main',path:'avance.enc'};
 const te=new TextEncoder(),td=new TextDecoder();
 const be=u=>{u=new Uint8Array(u);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b);};
 const bd=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
@@ -1074,23 +1104,25 @@ async function unseal(txt,pass){const f=JSON.parse(txt);
 const hdr=tok=>Object.assign({Accept:'application/vnd.github+json'},tok?{Authorization:'Bearer '+tok}:{});
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return ''}};
 async function ghGet(tok){const r=await fetch(EG.api+'/contents/'+EG.path+'?ref='+EG.branch+'&t='+Date.now(),{headers:hdr(tok),cache:'no-store'});
-  if(r.status===404){const v=await fetch('avance.enc',{cache:'no-store'});if(!v.ok)throw new Error('No se pudo cargar el avance.');return{sha:null,txt:await v.text()};}if(r.status===401&&tok)return ghGet(null);
+  if(r.status===401||r.status===404)throw Object.assign(new Error('este aparato ha dejado de estar activado.'),{act:true});
   if(r.status===403||r.status===429)throw new Error('GitHub no deja leer ahora (límite). Prueba en unos minutos.');
   if(!r.ok)throw new Error('GitHub respondió '+r.status);const j=await r.json();return{sha:j.sha,txt:td.decode(bd(j.content.replace(/\n/g,'')))};}
 const ghPut=(tok,txt,sha)=>fetch(EG.api+'/contents/'+EG.path,{method:'PUT',headers:hdr(tok),body:JSON.stringify({message:'Estado taller',content:be(te.encode(txt)),branch:EG.branch,sha:sha||undefined})});
-const E={pass:ls('avanceKey'),tok:ls('ghToken'),who:ls('operario'),sha:null,data:null,state:'idle',msg:'',pending:[],busy:false};
+const E={pass:ls('avanceKey'),tok:ls('avanceToken'),who:ls('operario'),sha:null,data:null,state:'idle',msg:'',pending:[],busy:false};
 const fecha=ts=>{const d=new Date(ts);return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});};
 const rec=(mid,n)=>((E.data||{})[mid]||{})[n]||{};
 function apply(d,op){d[op.mid]=d[op.mid]||{};const p=d[op.mid][op.n]=d[op.mid][op.n]||{};if(op.v)p[op.s]=op.v;else delete p[op.s];}
 async function load(){
+  if(!E.tok){E.state='act';render();return;}
   if(!E.pass){E.state='lock';E.msg='';render();return;}
   E.state='loading';render();
   try{const cur=await ghGet(E.tok);
     let p;try{p=await unseal(cur.txt,E.pass);}catch(e){E.state='lock';E.msg='Clave incorrecta.';ls('avanceKey',null);E.pass='';render();return;}
     E.data=p.data||{};E.sha=cur.sha;E.state='ok';E.msg='';}
-  catch(e){E.state='err';E.msg=e.message||String(e);}
+  catch(e){if(e.act){noAct();return;}E.state='err';E.msg=e.message||String(e);}
   render();
 }
+const noAct=()=>{E.tok='';ls('avanceToken',null);E.state='act';render();};
 async function sync(){
   if(E.busy)return;E.busy=true;let err='';
   try{for(let a=0;a<5&&E.pending.length;a++){
@@ -1099,17 +1131,16 @@ async function sync(){
     const n=E.pending.length;
     const r=await ghPut(E.tok,await seal({data:E.data},E.pass),E.sha);
     if(r.status===409||r.status===422)continue;
-    if(r.status===401||r.status===403){E.tok='';ls('ghToken',null);throw new Error('la clave de GitHub de este móvil no vale. Vuelve a ponerla.');}
+    if(r.status===401||r.status===403||r.status===404)throw Object.assign(new Error('este aparato ha dejado de estar activado.'),{act:true});
     if(!r.ok)throw new Error('GitHub respondió '+r.status);
     E.sha=(await r.json()).content.sha;E.pending=E.pending.slice(n);}
-  }catch(e){err=e.message||String(e);}
+  }catch(e){if(e.act){E.busy=false;noAct();return;}err=e.message||String(e);}
   E.busy=false;E.msg=err?'Sin guardar: '+err+' Reintento en 20 s.':'';
   if(err)setTimeout(sync,20000);else if(E.pending.length)setTimeout(sync,500);
   render();
 }
 function mark(n,s){
   if(E.state!=='ok'||!S.data||S.cur==='demo')return;
-  if(!E.tok){E.needTok=true;render();$('avLock').scrollIntoView({block:'nearest'});return;}
   const on=!rec(S.cur,n)[s];
   guarda({mid:S.cur,n,s,v:on?[Date.now(),E.who]:null});
 }
@@ -1117,12 +1148,13 @@ const guarda=op=>{apply(E.data,op);E.pending.push(op);render();sync();};
 // horas: data._h[mueble][id]=[fecha, persona, horas]
 function horas(){return Object.entries(rec('_h',S.cur)).sort((a,b)=>b[1][0]-a[1][0]);}
 const num=h=>(Math.round(h*100)/100).toLocaleString('es-ES')+' h';
-function pideClave(box){ // clave del avance, o la de GitHub la primera vez que se marca; true si la pide
+function pideClave(box){ // clave del avance, nombre o activación del aparato; true si falta algo
   const f=(ph,bt,nota,fn,tipo='password')=>{box.innerHTML='<form class="lk"><input type="'+tipo+'" maxlength="'+(tipo==='text'?20:300)+'" autocomplete="off" aria-label="'+ph+'" placeholder="'+ph+'"><button class="pri">'+bt+'</button></form><small>'+nota+'</small>';
     box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.querySelector('input').value.trim();if(v)fn(v);};return true;};
   if(E.state==='lock')return f('Clave del avance','Abrir',E.msg,v=>{E.pass=v;ls('avanceKey',v);load();});
   if(E.state==='ok'&&!E.who)return f('Tu nombre','Entrar','Tu nombre sale en lo que marques y en las horas que apuntes.',v=>{v=v.replace(/[<>&"]/g,'').trim();if(!v)return;E.who=v;ls('operario',v);render();},'text');
-  if(E.state==='ok'&&E.needTok&&!E.tok)return f('Clave de GitHub','Guardar','Para marcar hace falta la clave de GitHub, una sola vez en este aparato.',v=>{E.tok=v;ls('ghToken',v);E.needTok=false;render();});
+  if(E.state==='act'){box.innerHTML='<p style="margin:0 0 8px">Este aparato aún no está activado para marcar. Pide a Javi el QR de Gestionar → Activar móvil y escanéalo una vez.</p><button type="button" class="pri">Escanear QR</button>';
+    box.querySelector('button').onclick=()=>$('scan').click();return true;}
   return false;
 }
 function render(){
@@ -1143,7 +1175,7 @@ function render(){
 function avance(){
   if(!S.data||!S.cur)return;
   const name=(S.models.find(m=>m.id===S.cur)||{}).name||'';
-  $('avMue').textContent=name+(E.state==='ok'||E.state==='lock'?'':' · '+(E.msg||'Cargando…'));
+  $('avMue').textContent=name+(E.state==='ok'||E.state==='lock'||E.state==='act'?'':' · '+(E.msg||'Cargando…'));
   const ok=E.state==='ok'&&!!E.who,pide=pideClave($('avLock'));$('avLock').hidden=!pide;$('avSum').hidden=$('avCaja').hidden=$('avHoras').hidden=$('avQuien').hidden=!ok;
   $('avNote').textContent=!ok?'':E.msg||(E.pending.length?'Guardando…':'Toca una casilla para marcarla o quitarla. Toca el nombre para ver la pieza.');
   if(!ok)return;
@@ -1153,7 +1185,7 @@ function avance(){
   $('avPer').textContent=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([q,h])=>q+' '+num(h)).join(' · ')||'Sin horas apuntadas.';
   $('avLis').hidden=!hs.length;
   $('avReg').replaceChildren(...hs.map(([id,[t,q,h]])=>{const d=document.createElement('div'),x=document.createElement('span'),b=document.createElement('button');x.textContent=q+' · '+num(h)+' · '+fecha(t);b.textContent='Quitar';
-    b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';return;}if(!E.tok){E.needTok=true;render();return;}guarda({mid:'_h',n:S.cur,s:id,v:null});};d.append(x,b);return d;}));
+    b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';return;}guarda({mid:'_h',n:S.cur,s:id,v:null});};d.append(x,b);return d;}));
   const seen=new Set(),ps=S.data.pieces.filter(p=>!seen.has(p.n)&&seen.add(p.n)),lim=t=>String(t).replace(/[<&"]/g,'');
   $('avHead').innerHTML='<th>Pieza</th>'+ETAPAS.map(([,l])=>'<th><span>'+l+'</span></th>').join('');
   $('avSum').innerHTML=ETAPAS.map(([s,l])=>{const c=ps.filter(p=>rec(S.cur,p.n)[s]).length;return '<div>'+l+'<b>'+c+' / '+ps.length+'</b>'+Math.round(c/ps.length*100)+' %</div>';}).join('');
@@ -1166,17 +1198,16 @@ $('avCambia').addEventListener('click',()=>{E.who='';ls('operario',null);render(
 $('avHf').addEventListener('submit',e=>{e.preventDefault();const h=parseFloat($('avH').value.trim().replace(',','.'));
   if(E.state!=='ok'||!E.who)return;
   if(!(h>0&&h<=24)){$('avPer').textContent='Escribe las horas en número, hasta 24. Por ejemplo: 1,5.';return;}
-  if(!E.tok){E.needTok=true;render();$('avLock').scrollIntoView({block:'nearest'});return;}
   $('avH').value='';const t=Date.now();guarda({mid:'_h',n:S.cur,s:t.toString(36)+Math.random().toString(36).slice(2,6),v:[t,E.who,h]});});
 $('avance').addEventListener('click',()=>{$('avbox').hidden=false;avance();if(E.state==='ok')refresh(true);});
 $('avClose').addEventListener('click',()=>$('avbox').hidden=true);
 $('avbox').addEventListener('click',e=>{if(e.target.id==='avbox')$('avbox').hidden=true;});
 async function refresh(force){
-  if(E.state!=='ok'||E.needTok||E.busy||E.pending.length||(!force&&document.visibilityState!=='visible'))return;
+  if(E.state!=='ok'||E.busy||E.pending.length||(!force&&document.visibilityState!=='visible'))return;
   try{const cur=await ghGet(E.tok);if(cur&&cur.sha!==E.sha){const p=await unseal(cur.txt,E.pass);E.data=p.data||{};E.sha=cur.sha;render();}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>refresh());setInterval(refresh,60000);
-window.estRender=render;
+window.estRender=render;window.estToken=t=>{E.tok=t;load();};
 load();
 }
 
