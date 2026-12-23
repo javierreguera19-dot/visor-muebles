@@ -92,10 +92,10 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 #galG .dl{flex:none;border-top:1px solid var(--line);align-items:center;justify-content:center;font-size:15px}
 #galG button:focus-visible{outline-offset:-3px}
 #rend.rec{display:grid;place-items:center;background:#111}#rend.rec canvas{object-fit:contain}
-body:not(.ed) #galG .dl{display:none}
-#dlbox{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
-#dlbox .card{background:var(--bg);border-radius:12px;padding:20px;width:min(360px,100%);display:grid;gap:10px}
-#dlbox h2{margin:0 0 4px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}#dlbox button:disabled{opacity:.55}
+body:not(.dlok) #galG .dl{display:none}
+#dlbox,#pinbox{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+#dlbox .card,#pinbox .card{background:var(--bg);border-radius:12px;padding:20px;width:min(360px,100%);display:grid;gap:10px}
+#dlbox h2,#pinbox h2{margin:0 0 4px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}#dlbox button:disabled{opacity:.55}
 #galG img{width:100%;aspect-ratio:1;object-fit:cover;background:#c8c6be;display:block;font-size:13px;color:#444}
 #galG span{padding:8px 10px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
 @media(min-width:800px){#galG{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
@@ -227,7 +227,7 @@ body:not(.ed) #galG .dl{display:none}
 
     <div class="box">
       <h3>5 · Render de montaje <span id="rNom"></span></h3>
-      <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl">Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label><label class="row" style="min-height:44px">Música <select id="rMus"></select></label></div>
+      <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl" hidden>Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label><label class="row" style="min-height:44px">Música <select id="rMus"></select></label></div>
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
     </div>
@@ -237,6 +237,7 @@ body:not(.ed) #galG .dl{display:none}
 
 <section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
+<div id="pinbox" hidden><form id="pinF" class="card" role="dialog" aria-labelledby="pinT"><h2 id="pinT">Gestionar</h2><input id="pinK" type="password" inputmode="numeric" placeholder="Clave" aria-label="Clave" autocomplete="off"><button id="pinOk" class="pri">Entrar</button><p class="note" id="pinN" aria-live="polite"></p><button id="pinX" type="button">Cancelar</button></form></div>
 <div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
 <div id="rend" hidden><p id="rendT"></p><button id="rendX">Saltar</button></div>
 <div id="scanbox" hidden><video id="vid" playsinline muted></video><div class="aim"></div><div class="bot"><p id="scanMsg">Apunta al QR de la etiqueta</p><button id="scanClose" class="pri">Cerrar</button></div></div>
@@ -565,7 +566,7 @@ $('csv').addEventListener('click',async()=>{
 
 // ---------- admin: upload ----------
 function abreGestion(){renderAdmin();$('admin').hidden=false;}
-$('manage').addEventListener('click',abreGestion);
+$('manage').addEventListener('click',async()=>{await pinListo;if(dlOk)return abreGestion();$('pinN').textContent='';$('pinbox').hidden=false;$('pinK').focus();});
 $('closeAdmin').addEventListener('click',()=>$('admin').hidden=true);
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -923,6 +924,18 @@ async function galeria(){
 }
 // descargar: imagen JPG de 2000 × 2000 y vídeo del montaje en Full HD
 const RMIME=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+// Gestionar y Descargar piden una clave, una vez por aparato. Aquí solo está su huella (PBKDF2), no la clave.
+const clave=(()=>{const K={s:'fce3UIvNLhbq6D+6wY0a+g==',h:'RBX2oQP6JVTbLVOLsOkg+1oFEc0Mc+j0W0cPAZdI6Do=',it:600000},u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),a64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+  const vale=async d=>{try{return a64(await crypto.subtle.digest('SHA-256',u8(d)))===K.h;}catch(e){return false;}};
+  const prueba=async p=>{try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),d=a64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:u8(K.s),iterations:K.it,hash:'SHA-256'},k,256));return await vale(d)?d:'';}catch(e){return '';}};
+  return {vale,prueba};})();
+let dlOk=false;
+function pinUi(){document.body.classList.toggle('dlok',dlOk);$('rDl').hidden=!dlOk;}
+const pinListo=(async()=>{let g='';try{g=localStorage.getItem('gestKey')||'';localStorage.removeItem('dlAqui');}catch(e){}dlOk=!!g&&await clave.vale(g);pinUi();})();
+$('pinF').addEventListener('submit',async e=>{e.preventDefault();const p=$('pinK').value.trim();if(!p)return;$('pinOk').disabled=true;$('pinN').textContent='Comprobando…';let ok=false;
+  const d=await clave.prueba(p);if(d){ok=true;try{localStorage.setItem('gestKey',d);}catch(e){}}
+  $('pinOk').disabled=false;$('pinK').value='';dlOk=ok;pinUi();$('pinN').textContent=ok?'':'Clave incorrecta.';if(ok){$('pinbox').hidden=true;abreGestion();}});
+$('pinX').addEventListener('click',()=>{$('pinbox').hidden=true;});
 let dId=null,dImg=null,dVid=null,dN=0;
 async function datosDe(id){const m=S.models.find(x=>x.id===id);if(!m)throw new Error('mueble');if(!S.cache[id]){const q=await fetch('muebles/'+m.file);if(!q.ok)throw new Error('mueble');const d=await q.json();S.cache[id]=S.cache[id]||d;}return S.cache[id];}
 async function guardaArchivo(f){ // en el móvil, el menú de compartir (Guardar en Fotos); en el ordenador, descarga
@@ -930,7 +943,7 @@ async function guardaArchivo(f){ // en el móvil, el menú de compartir (Guardar
   save(f,f.name);
 }
 async function descargar(id){
-  const m=S.models.find(x=>x.id===id);if(!m)return;const n=++dN;dId=id;dImg=dVid=null;const nom=m.name.replace(/_/g,' ');
+  const m=S.models.find(x=>x.id===id);if(!m||!dlOk)return;const n=++dN;dId=id;dImg=dVid=null;const nom=m.name.replace(/_/g,' ');
   $('dlT').textContent=nom;$('dlI').disabled=true;$('dlI').textContent='Preparando imagen…';$('dlV').disabled=typeof MediaRecorder==='undefined';$('dlV').textContent='Crear vídeo';$('dlV').classList.remove('red');$('dlN').textContent=$('dlV').disabled?'Este navegador no puede crear el vídeo.':'El vídeo se graba mientras se ve el montaje, unos 7 segundos.';$('dlbox').hidden=false;
   try{
     const d=await datosDe(id);await new Promise(o=>setTimeout(o,40));if(n!==dN)return;
@@ -1178,7 +1191,7 @@ load();
 
 // ---------- boot ----------
 size();
-$('manage').hidden=!/[?&]editar\b/.test(location.search);document.body.classList.toggle('ed',!$('manage').hidden); // Gestionar y Descargar solo salen con ?editar
+$('manage').hidden=!/[?&]editar\b/.test(location.search);// Gestionar solo sale con ?editar
 (async()=>{
   try{const r=await fetch('muebles/lista.json',{cache:'no-store'});S.models=r.ok?await r.json():[];}catch(e){S.models=[];}
   S.models.sort((a,b)=>(b.created||0)-(a.created||0));
