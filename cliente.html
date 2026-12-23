@@ -45,7 +45,7 @@ h1{font-size:20px;line-height:1.1;margin:0 auto 0 0}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),slug=(/^#([a-z0-9]{6,20})$/.exec(location.hash)||[])[1],msg=t=>$('msg').textContent=t;
+const $=id=>document.getElementById(id),slug=(/[?&]p=([a-z0-9]{6,20})/i.exec(location.search)||/^#([a-z0-9]{6,20})/i.exec(location.hash)||[])[1]?.toLowerCase(),msg=t=>$('msg').textContent=t;
 addEventListener('hashchange',()=>location.reload());
 // ---------- clave: el proyecto está cifrado con ella (AES-GCM) ----------
 const u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));

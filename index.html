@@ -201,7 +201,7 @@ visorAbierto.then(()=>{
       <div class="row"><input id="cTit" type="text" placeholder="Título que verá el cliente" aria-label="Título que verá el cliente"></div>
       <p class="note">Acabados que puede elegir:</p>
       <div id="cAc" class="row"></div>
-      <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cCopia" hidden>Copiar mensaje</button></div>
+      <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cVer" hidden>Ver como cliente</button><button id="cCopia" hidden>Copiar mensaje</button></div>
       <p class="note" id="cNote">El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.</p>
     </div>
 
@@ -730,10 +730,11 @@ async function cifra(txt,k){
 }
 const azar=n=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let o='';while(o.length<n)for(const v of crypto.getRandomValues(new Uint8Array(n)))if(v<248&&o.length<n)o+=A[v%31];return o;};
 const cliGuarda=()=>{try{return JSON.parse(localStorage.getItem('clientes')||'{}')}catch(e){return {}}};
-const cliTexto=c=>c.t+' en 3D\n'+location.origin+location.pathname.replace(/[^/]*$/,'')+'cliente.html#'+c.slug+'\nClave: '+c.k.slice(0,4)+'-'+c.k.slice(4);
+const cliUrl=c=>location.origin+location.pathname.replace(/[^/]*$/,'')+'cliente.html?p='+c.slug;
+const cliTexto=c=>c.t+' en 3D\n'+cliUrl(c)+'\nClave: '+c.k.slice(0,4)+'-'+c.k.slice(4);
 CAC.forEach(([n])=>{const l=document.createElement('label'),i=document.createElement('input');l.className='row';l.style.minHeight='44px';i.type='checkbox';i.checked=true;i.value=n;i.style.cssText='min-height:0;width:20px;height:20px';l.append(i,n);$('cAc').append(l);});
 function cAdmin(){const ok=S.data&&S.cur&&S.cur!=='demo',c=ok&&cliGuarda()[S.cur];$('cCrea').disabled=!ok;if($('cTit').dataset.id!==S.cur){$('cTit').dataset.id=S.cur||'';$('cTit').value=c?c.t:ok?((S.models.find(m=>m.id===S.cur)||{}).name||'').replace(/_/g,' '):'';}
-  $('cNom').textContent=$('curName').textContent;$('cCopia').hidden=!c;$('cCrea').textContent=c?'Actualizar enlace':'Crear enlace';$('cNote').style.whiteSpace='pre-line';$('cNote').textContent=c?cliTexto(c):'El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.';}
+  $('cNom').textContent=$('curName').textContent;$('cVer').hidden=$('cCopia').hidden=!c;$('cCrea').textContent=c?'Actualizar enlace':'Crear enlace';$('cNote').style.whiteSpace='pre-line';$('cNote').textContent=c?cliTexto(c):'El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.';}
 $('cCrea').addEventListener('click',async()=>{
   const tok=ghTok()||$('ghTok').value.trim(),n=$('cNote'),id=S.cur,t=$('cTit').value.trim();if(!t){n.textContent='Escribe el título.';return;}
   if(!tok){n.textContent='Pega antes la clave de GitHub en el paso 2.';return;}
@@ -743,6 +744,7 @@ $('cCrea').addEventListener('click',async()=>{
   }catch(e){n.textContent='No se pudo crear: '+(e.message||e);}
   $('cCrea').disabled=false;
 });
+$('cVer').addEventListener('click',()=>{const c=cliGuarda()[S.cur];if(!c)return;try{localStorage.setItem('cli-'+c.slug,c.k);}catch(e){}location.href=cliUrl(c);});
 $('cCopia').addEventListener('click',async()=>{const c=cliGuarda()[S.cur];if(!c)return;const t=cliTexto(c);if(matchMedia('(pointer:coarse)').matches&&navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(t);$('cCopia').textContent='Copiado';setTimeout(()=>$('cCopia').textContent='Copiar mensaje',1500);}catch(e){}});
 
