@@ -89,6 +89,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 #galG{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44vw),1fr));gap:12px;margin-top:14px}
 #galG>div{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #galG button{display:flex;flex-direction:column;padding:0;text-align:left;border:0;border-radius:0;flex:1}
+body:not(.dlok) #galG .dl{display:none}
 #galG .dl{flex:none;border-top:1px solid var(--line);align-items:center;justify-content:center;font-size:15px}
 #galG button:focus-visible{outline-offset:-3px}
 #rend.rec{display:grid;place-items:center;background:#111}#rend.rec canvas{object-fit:contain}
@@ -218,9 +219,11 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 
     <div class="box">
       <h3>5 · Render de montaje <span id="rNom"></span></h3>
-      <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl">Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label></div>
+      <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl" hidden>Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label></div>
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
+      <form id="dlF" class="row" style="margin-top:12px"><input id="dlKey" type="password" placeholder="Clave de descarga" autocomplete="off" autocapitalize="none"><button id="dlAct" class="pri">Activar descarga</button><button id="dlOff" type="button" hidden>Quitar descarga de este aparato</button></form>
+      <p class="note" id="dlMsg"></p>
     </div>
   </div>
 </section>
@@ -808,6 +811,17 @@ async function galeria(){
 }
 // descargar: imagen JPG de 2000 × 2000 y vídeo del montaje en Full HD
 const RMIME=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+// solo descarga quien tiene la clave (se pone una vez por aparato en Gestionar → 5). Aquí solo está su huella, no la clave.
+const DK={s:'ghgJ2PCaDVphU5Tm5UQFZg==',h:'vDYOTUrlGwaZ58f0oCXxQ0QzWDuqi/XcXKC37WAhboI=',it:600000};let dlOk=false;
+const u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),a64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function dlVale(dk){try{return a64(await crypto.subtle.digest('SHA-256',u8(dk)))===DK.h;}catch(e){return false;}}
+function dlUi(){document.body.classList.toggle('dlok',dlOk);$('rDl').hidden=!dlOk;$('dlKey').hidden=$('dlAct').hidden=dlOk;$('dlOff').hidden=!dlOk;$('dlMsg').textContent=dlOk?'Descarga activada en este aparato. En los demás no aparece el botón.':'Escribe tu clave para poder descargar en este aparato.';}
+(async()=>{let g='';try{g=localStorage.getItem('dlKey')||'';}catch(e){}dlOk=!!g&&await dlVale(g);dlUi();})();
+$('dlF').addEventListener('submit',async e=>{e.preventDefault();const p=$('dlKey').value.trim().toLowerCase();if(!p)return;$('dlAct').disabled=true;$('dlMsg').textContent='Comprobando…';let ok=false;
+  try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),d=a64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:u8(DK.s),iterations:DK.it,hash:'SHA-256'},k,256));
+    if(ok=await dlVale(d)){try{localStorage.setItem('dlKey',d);}catch(e){}}}catch(e){}
+  $('dlAct').disabled=false;dlOk=ok;if(ok)$('dlKey').value='';dlUi();if(!ok)$('dlMsg').textContent='Clave incorrecta.';});
+$('dlOff').addEventListener('click',()=>{try{localStorage.removeItem('dlKey');}catch(e){}dlOk=false;dlUi();});
 let dId=null,dImg=null,dVid=null,dN=0;
 async function datosDe(id){const m=S.models.find(x=>x.id===id);if(!m)throw new Error('mueble');if(!S.cache[id]){const q=await fetch('muebles/'+m.file);if(!q.ok)throw new Error('mueble');const d=await q.json();S.cache[id]=S.cache[id]||d;}return S.cache[id];}
 async function guardaArchivo(f){ // en el móvil, el menú de compartir (Guardar en Fotos); en el ordenador, descarga
@@ -815,7 +829,7 @@ async function guardaArchivo(f){ // en el móvil, el menú de compartir (Guardar
   save(f,f.name);
 }
 async function descargar(id){
-  const m=S.models.find(x=>x.id===id);if(!m)return;const n=++dN;dId=id;dImg=dVid=null;const nom=m.name.replace(/_/g,' ');
+  const m=S.models.find(x=>x.id===id);if(!m||!dlOk)return;const n=++dN;dId=id;dImg=dVid=null;const nom=m.name.replace(/_/g,' ');
   $('dlT').textContent=nom;$('dlI').disabled=true;$('dlI').textContent='Preparando imagen…';$('dlV').disabled=typeof MediaRecorder==='undefined';$('dlV').textContent='Crear vídeo';$('dlV').classList.remove('red');$('dlN').textContent=$('dlV').disabled?'Este navegador no puede crear el vídeo.':'El vídeo se graba mientras se ve el montaje, unos 7 segundos.';$('dlbox').hidden=false;
   try{
     const d=await datosDe(id);await new Promise(o=>setTimeout(o,40));if(n!==dN)return;
