@@ -41,6 +41,16 @@ body.roll .lab .d{font-size:10pt}
 body.roll .lab .m{font-size:9pt}
 body.roll .lab .dw span{font-size:8pt}
 body.roll .lab .q img,body.roll .lab .q canvas{width:30mm!important;height:30mm!important}
+
+.gwrap{margin:10px 0 4px}.gwrap b{font-size:15px}
+.gal{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.dcard{border:2px solid transparent;background:#fff;border-radius:8px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px Arial,sans-serif;color:#222;box-shadow:0 1px 3px #0002}
+.dcard.on{border-color:#d81e1e;box-shadow:0 0 0 2px #d81e1e33}
+.dcard .mini{width:42mm;height:21mm;overflow:hidden;position:relative;pointer-events:none}
+.dcard .mini .s1{width:100mm;height:50mm;display:grid;grid-template-columns:100mm;grid-template-rows:50mm;background:#fff;transform:scale(.42);transform-origin:0 0;position:absolute;left:0;top:0}
+.dcard .mini .s1 .lab{border:0}
+.dcard .gm{width:16mm;height:16mm}.dcard .gm .guy{width:100%;height:100%;display:block}
+body:not(.roll) #gwD,body:not(.roll) #gwS{display:none}
 @media print{
   @page{margin:0}
   body{background:#fff}
@@ -138,8 +148,12 @@ body.roll .lab.lN .q .qr,body.roll .lab.lP .q .qr{width:21mm}body.roll .lab.lO .
   </div>
   <div class="row">
     <label>Formato<select id="fmt"><option value="roll">Rollo Zebra 100 × 50 mm</option><option value="a4">Hoja A4 3 × 8 (70 × 37 mm)</option></select></label>
-    <label>Diseño (rollo)<select id="dis"><option value="mod">Moderno: cabecera negra, silueta y casillas</option><option value="J">J · Franja negra con nº de pieza</option><option value="K">K · Plano técnico con cotas</option><option value="L">L · Ticket con medida gigante</option><option value="M">M · Datos en casillas + silueta</option><option value="N">N · Ficha completa (máxima información)</option><option value="O">O · Cuadrícula de 14 datos + silueta</option><option value="P">P · Plano grande con tabla</option><option value="cla">Clásico: logo MILANO</option></select></label>
-    <label>Silueta<select id="sil"><option value="C">C · Clavando en el banco</option><option value="D">D · Serrando</option><option value="E">E · Tablero al hombro</option><option value="F">F · Midiendo</option><option value="G">G · Taladrando</option><option value="H">H · Cepillando en el banco</option><option value="I">I · Clavando de rodillas</option><option value="0">Sin silueta</option></select></label>
+    <label hidden>Diseño (rollo)<select id="dis"><option value="mod">Moderno: cabecera negra, silueta y casillas</option><option value="J">J · Franja negra con nº de pieza</option><option value="K">K · Plano técnico con cotas</option><option value="L">L · Ticket con medida gigante</option><option value="M">M · Datos en casillas + silueta</option><option value="N">N · Ficha completa (máxima información)</option><option value="O">O · Cuadrícula de 14 datos + silueta</option><option value="P">P · Plano grande con tabla</option><option value="cla">Clásico: logo MILANO</option></select></label>
+    <label hidden>Silueta<select id="sil"><option value="C">C · Clavando en el banco</option><option value="D">D · Serrando</option><option value="E">E · Tablero al hombro</option><option value="F">F · Midiendo</option><option value="G">G · Taladrando</option><option value="H">H · Cepillando en el banco</option><option value="I">I · Clavando de rodillas</option><option value="0">Sin silueta</option></select></label>
+  </div>
+  <div class="gwrap" id="gwD"><b>Diseño de la pegatina</b> <span class="note">toca uno para elegirlo</span><div class="gal" id="galD"></div></div>
+  <div class="gwrap" id="gwS"><b>Silueta</b><div class="gal" id="galS"></div></div>
+  <div class="row">
     <label>Empezar en la etiqueta nº<input id="skip" type="number" min="1" max="24" value="1" style="width:90px"></label>
     <button id="print" class="red" disabled>Imprimir</button>
     <p class="note" id="msg">En PolyBoard: Listas de Corte → Exportar Archivo (CSV). Hoja A4, 3 × 8 etiquetas de 70 × 37 mm, sin márgenes.</p>
@@ -255,6 +269,7 @@ function lab2(r,i,n,proj){
 }
 ['dis','sil'].forEach(id=>{const e=$(id),v=localStorage.getItem('et_'+id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.addEventListener('change',()=>{localStorage.setItem('et_'+id,e.value);$('sil').closest('label').style.display=['mod','M','O'].includes($('dis').value)?'':'none';rows.length&&render();});});
 $('sil').closest('label').style.display=['mod','M','O'].includes($('dis').value)?'':'none';
+function labC(r,proj){return `<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`;}
 function render(){
   const list=[];rows.forEach(r=>{for(let i=0;i<r.q;i++)list.push(r)});
   const roll=$('fmt').value==='roll',per=roll?1:24;
@@ -266,7 +281,7 @@ function render(){
   const proj=$('proj').value.trim();
   const sheets=[];
   for(let i=0;i<cells.length;i+=per)sheets.push(cells.slice(i,i+per));
-  $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r&&roll&&'JKLMNOP'.includes($('dis').value)&&$('dis').value.length===1?labX($('dis').value,r,si+1,list.length,proj):r?`<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`:'<div class="lab"></div>').join('')+'</div>').join('');
+  $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r&&roll&&'JKLMNOP'.includes($('dis').value)&&$('dis').value.length===1?labX($('dis').value,r,si+1,list.length,proj):r?labC(r,proj):'<div class="lab"></div>').join('')+'</div>').join('');
   document.querySelectorAll('.qr[data-q]').forEach(el=>{try{new QRCode(el,{text:el.dataset.q,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR';}});
   $('print').disabled=!list.length;
   $('msg').textContent=roll?list.length+' etiquetas de 100 × 50 mm, una por página.':list.length+' etiquetas en '+sheets.length+' hoja'+(sheets.length>1?'s':'')+'.';
@@ -278,9 +293,25 @@ $('csv').addEventListener('change',async e=>{
   rows=parse(txt);
   if(!$('proj').value)$('proj').value=f.name.replace(/\.[^.]+$/,'').replace(/ - lista de corte$/i,'');
   if(!rows.length){$('msg').textContent='No he encontrado piezas en ese archivo.';return;}
-  render();
+  render();gallery();
 });
 ['proj','mueble','skip','fmt'].forEach(id=>$(id).addEventListener('input',()=>rows.length&&render()));
+const DIS=[['mod','Moderno'],['J','J · Franja'],['K','K · Plano'],['L','L · Ticket'],['M','M · Casillas'],['N','N · Ficha completa'],['O','O · Cuadrícula'],['P','P · Plano + tabla'],['cla','Clásico MILANO']];
+const SAMPLE={L:'720',W:'541',q:1,mat:'MELA 16 BLANCO',ref:'Lateral izquierdo',e:{L1:true,L2:true,W1:false,W2:false},eL:1.4,eW:0,th:'16',en:{L1:'JAVI - PVC BLANCO 0.7',L2:'JAVI - PVC BLANCO 0.7',W1:'',W2:''},cn:['JAVI - PVC BLANCO 0.7']};
+function oneLab(d,r,proj){return d==='mod'?lab2(r,1,7,proj):d==='cla'?labC(r,proj):labX(d,r,1,7,proj);}
+function gallery(){
+  document.body.classList.toggle('roll',$('fmt').value==='roll');
+  const r=rows[0]||SAMPLE,proj=$('proj').value.trim()||'P000 · Proyecto';
+  $('galD').innerHTML=DIS.map(([v,n])=>`<button type="button" class="dcard${$('dis').value===v?' on':''}" data-d="${v}"><div class="mini"><div class="s1">${oneLab(v,r,proj).replace(/data-q=/g,'data-g=')}</div></div>${n}</button>`).join('');
+  $('galD').querySelectorAll('.qr[data-g]').forEach(el=>{try{new QRCode(el,{text:'https://javierreguera19-dot.github.io/visor-muebles/',width:96,height:96,correctLevel:QRCode.CorrectLevel.L});}catch(e){}});
+  $('galS').innerHTML=Object.entries(GUYS).map(([k,[n,s]])=>`<button type="button" class="dcard${$('sil').value===k?' on':''}" data-s="${k}"><div class="gm">${s||'<svg class="guy" viewBox="0 0 120 120"><path d="M20 20 L100 100 M100 20 L20 100" stroke="#bbb" stroke-width="6"/></svg>'}</div>${k==='0'?'Ninguna':k}</button>`).join('');
+  $('gwS').style.display=['mod','M','O'].includes($('dis').value)?'':'none';
+}
+$('galD').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;$('dis').value=b.dataset.d;$('dis').dispatchEvent(new Event('change'));});
+$('galS').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;$('sil').value=b.dataset.s;$('sil').dispatchEvent(new Event('change'));});
+
+['fmt','proj','dis','sil'].forEach(id=>$(id).addEventListener(id==='proj'?'change':id==='fmt'?'input':'change',gallery));
+gallery();
 $('print').addEventListener('click',()=>window.print());
 }
 </script>
