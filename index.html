@@ -41,7 +41,7 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .nav button{flex:1;font-size:18px}
 #info .nav #pIso{flex:2;font-size:16px}
 #pIso[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-#info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+#info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 #info .est button{min-height:46px;padding:0 4px;font-size:14px;line-height:1.1}
 #info .est button.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
 #info .est small{grid-column:1/-1;font-size:13px}
@@ -49,8 +49,13 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #avbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:7;display:grid;place-items:end center;padding:16px}
 #avbox .hwc{background:var(--bg);width:min(820px,100%);max-height:85vh;overflow:auto;border-radius:12px;padding:16px;display:grid;gap:10px}
 #avbox td,#avbox th{text-align:center;padding:6px 4px}#avbox td:first-child,#avbox th:first-child{text-align:left}
-#avbox td.ok{background:#1f8a4c;color:#fff;font-size:12px}#avbox tr.done td:first-child{color:#1f8a4c;font-weight:600}
-.avsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
+#avbox td{padding:3px 2px;width:42px}#avbox td:first-child{width:auto}#avbox td button{width:100%;min-height:42px;padding:0}
+#avbox td:first-child button{border:0;background:none;text-align:left;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+#avbox th{height:112px;vertical-align:bottom;padding:4px 0;font-size:13px;position:sticky;top:-16px;background:var(--bg);z-index:1}#avbox th span{writing-mode:vertical-rl;transform:rotate(180deg)}
+#avbox td button[aria-pressed=true]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}#avbox tr.done td:first-child button{color:#1f8a4c;font-weight:600}
+#avHoras{padding:12px}#avTot{font-size:24px;line-height:1.1}#avHf{margin-top:8px}#avH{flex:1;width:0}#avLis{margin-top:8px}#avLis summary{min-height:36px;cursor:pointer;color:var(--mute)}#avReg div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-top:1px solid var(--line);padding:4px 0}#avReg button{min-height:38px;font-size:14px}
+#avLock .lk{display:flex;gap:8px;margin-bottom:6px}#avLock .lk input{flex:1}#avLock small{color:var(--mute);font-size:14px}
+.avsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
 #info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:6px;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
 #info .ficha span{color:var(--mute)}#info .ficha svg{grid-row:1/5;grid-column:2;align-self:center}
 #pCount{align-self:center;color:var(--mute);font-size:14px;flex:none}
@@ -228,20 +233,14 @@ body:not(.ed) #galG .dl{display:none}
     </div>
 
     <div class="box">
-      <h3>4 · Estado de las piezas en el taller</h3>
-      <div class="row"><input id="estKey" type="password" placeholder="Clave del taller" autocomplete="off"><button id="estAct" class="red">Activar</button></div>
-      <p class="note" id="estNote">Se activa una vez. Para ver el estado basta la clave del taller. Para marcar Cortado, Canteado, Mecanizado o Montado, cada móvil necesita además la clave de GitHub (se pide una vez).</p>
-    </div>
-
-    <div class="box">
-      <h3>5 · Render de montaje <span id="rNom"></span></h3>
+      <h3>4 · Render de montaje <span id="rNom"></span></h3>
       <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl">Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label><label class="row" style="min-height:44px">Música <select id="rMus"></select></label></div>
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
     </div>
   </div>
 </section>
-<section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div class="avsum" id="avSum"></div><div class="scroll"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
+<section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div id="avLock" hidden></div><div class="row" id="avQuien" hidden><span style="margin-right:auto">Eres <b id="avYo"></b></span><button id="avCambia">Cambiar persona</button></div><div class="avsum" id="avSum"></div><div id="avHoras" class="box" hidden><div class="row"><span style="margin-right:auto">Horas del proyecto</span><b id="avTot"></b></div><p class="note" id="avPer"></p><form id="avHf" class="row"><input id="avH" type="text" inputmode="decimal" autocomplete="off" placeholder="Horas, p. ej. 1,5" aria-label="Horas"><button class="pri">Añadir horas</button></form><details id="avLis"><summary>Ver lo apuntado</summary><div id="avReg"></div></details></div><div id="avCaja"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
 
 <section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
@@ -1058,10 +1057,10 @@ $('cutfile').addEventListener('change',async e=>{
   $('upStatus').textContent='Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. Falta publicar (paso 2).';e.target.value='';
 });
 
-// ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del taller) ----------
+// ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del avance; avance.enc es el archivo vacío de partida) ----------
 {
-const ETAPAS=[['c','Cortado'],['k','Canteado'],['m','Mecanizado'],['a','Montado']];
-const EG={api:'https://api.github.com/repos/javierreguera19-dot/visor-muebles',branch:'estado',path:'estado/estado.enc'};
+const ETAPAS=[['c','Cortado'],['k','Canteado'],['m','Mecanizado'],['l','Lacado'],['t','Montaje taller'],['a','Montado']];
+const EG={api:'https://api.github.com/repos/javierreguera19-dot/visor-muebles',branch:'estado',path:'estado/avance.enc'};
 const te=new TextEncoder(),td=new TextDecoder();
 const be=u=>{u=new Uint8Array(u);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b);};
 const bd=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
@@ -1075,11 +1074,11 @@ async function unseal(txt,pass){const f=JSON.parse(txt);
 const hdr=tok=>Object.assign({Accept:'application/vnd.github+json'},tok?{Authorization:'Bearer '+tok}:{});
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return ''}};
 async function ghGet(tok){const r=await fetch(EG.api+'/contents/'+EG.path+'?ref='+EG.branch+'&t='+Date.now(),{headers:hdr(tok),cache:'no-store'});
-  if(r.status===404)return null;if(r.status===401&&tok)return ghGet(null);
+  if(r.status===404){const v=await fetch('avance.enc',{cache:'no-store'});if(!v.ok)throw new Error('No se pudo cargar el avance.');return{sha:null,txt:await v.text()};}if(r.status===401&&tok)return ghGet(null);
   if(r.status===403||r.status===429)throw new Error('GitHub no deja leer ahora (límite). Prueba en unos minutos.');
   if(!r.ok)throw new Error('GitHub respondió '+r.status);const j=await r.json();return{sha:j.sha,txt:td.decode(bd(j.content.replace(/\n/g,'')))};}
 const ghPut=(tok,txt,sha)=>fetch(EG.api+'/contents/'+EG.path,{method:'PUT',headers:hdr(tok),body:JSON.stringify({message:'Estado taller',content:be(te.encode(txt)),branch:EG.branch,sha:sha||undefined})});
-const E={pass:ls('tallerKey'),tok:ls('ghToken'),sha:null,data:null,state:'idle',msg:'',pending:[],busy:false};
+const E={pass:ls('avanceKey'),tok:ls('ghToken'),who:ls('operario'),sha:null,data:null,state:'idle',msg:'',pending:[],busy:false};
 const fecha=ts=>{const d=new Date(ts);return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});};
 const rec=(mid,n)=>((E.data||{})[mid]||{})[n]||{};
 function apply(d,op){d[op.mid]=d[op.mid]||{};const p=d[op.mid][op.n]=d[op.mid][op.n]||{};if(op.v)p[op.s]=op.v;else delete p[op.s];}
@@ -1087,8 +1086,7 @@ async function load(){
   if(!E.pass){E.state='lock';E.msg='';render();return;}
   E.state='loading';render();
   try{const cur=await ghGet(E.tok);
-    if(!cur){E.state='off';render();return;}
-    let p;try{p=await unseal(cur.txt,E.pass);}catch(e){E.state='lock';E.msg='Clave del taller incorrecta.';ls('tallerKey',null);E.pass='';render();return;}
+    let p;try{p=await unseal(cur.txt,E.pass);}catch(e){E.state='lock';E.msg='Clave incorrecta.';ls('avanceKey',null);E.pass='';render();return;}
     E.data=p.data||{};E.sha=cur.sha;E.state='ok';E.msg='';}
   catch(e){E.state='err';E.msg=e.message||String(e);}
   render();
@@ -1109,73 +1107,75 @@ async function sync(){
   if(err)setTimeout(sync,20000);else if(E.pending.length)setTimeout(sync,500);
   render();
 }
-function mark(s){
-  if(E.state!=='ok'||!S.data||S.sel<0||S.cur==='demo')return;
-  if(!E.tok){E.needTok=true;render();return;}
-  const n=S.data.pieces[S.sel].n,on=!rec(S.cur,n)[s];
-  let who=ls('operario');
-  if(on&&!who){who=(prompt('¿Quién eres? (se guarda en este móvil)')||'').trim().slice(0,20);if(who)ls('operario',who);}
-  const op={mid:S.cur,n,s,v:on?[Date.now(),who||'?']:null};
-  apply(E.data,op);E.pending.push(op);render();sync();
+function mark(n,s){
+  if(E.state!=='ok'||!S.data||S.cur==='demo')return;
+  if(!E.tok){E.needTok=true;render();$('avLock').scrollIntoView({block:'nearest'});return;}
+  const on=!rec(S.cur,n)[s];
+  guarda({mid:S.cur,n,s,v:on?[Date.now(),E.who]:null});
+}
+const guarda=op=>{apply(E.data,op);E.pending.push(op);render();sync();};
+// horas: data._h[mueble][id]=[fecha, persona, horas]
+function horas(){return Object.entries(rec('_h',S.cur)).sort((a,b)=>b[1][0]-a[1][0]);}
+const num=h=>(Math.round(h*100)/100).toLocaleString('es-ES')+' h';
+function pideClave(box){ // clave del avance, o la de GitHub la primera vez que se marca; true si la pide
+  const f=(ph,bt,nota,fn,tipo='password')=>{box.innerHTML='<form class="lk"><input type="'+tipo+'" maxlength="'+(tipo==='text'?20:300)+'" autocomplete="off" aria-label="'+ph+'" placeholder="'+ph+'"><button class="pri">'+bt+'</button></form><small>'+nota+'</small>';
+    box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.querySelector('input').value.trim();if(v)fn(v);};return true;};
+  if(E.state==='lock')return f('Clave del avance','Abrir',E.msg,v=>{E.pass=v;ls('avanceKey',v);load();});
+  if(E.state==='ok'&&!E.who)return f('Tu nombre','Entrar','Tu nombre sale en lo que marques y en las horas que apuntes.',v=>{v=v.replace(/[<>&"]/g,'').trim();if(!v)return;E.who=v;ls('operario',v);render();},'text');
+  if(E.state==='ok'&&E.needTok&&!E.tok)return f('Clave de GitHub','Guardar','Para marcar hace falta la clave de GitHub, una sola vez en este aparato.',v=>{E.tok=v;ls('ghToken',v);E.needTok=false;render();});
+  return false;
 }
 function render(){
   const box=$('est');
   $('avance').hidden=!(S.data&&S.cur&&S.cur!=='demo');
+  if(!$('avbox').hidden)avance();
   if(!box)return;
   if(!S.data||S.sel<0||S.cur==='demo'){box.hidden=true;return;}
   box.hidden=false;
-  if(E.state==='lock'){box.innerHTML='<form class="lk"><input type="password" placeholder="Clave del taller para marcar el estado" autocomplete="off"><button class="pri">Abrir</button></form>'+(E.msg?'<small>'+E.msg+'</small>':'');
-    box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.querySelector('input').value.trim();if(!v)return;E.pass=v;ls('tallerKey',v);load();};return;}
-  if(E.state==='off'){box.innerHTML='<small>El estado del taller aún no está activado (Gestionar → 4).</small>';return;}
+  if(pideClave(box))return;
   if(E.state==='loading'||E.state==='idle'){box.innerHTML='<small>Cargando estado…</small>';return;}
   if(E.state==='err'){box.innerHTML='<small>'+E.msg+'</small>';return;}
-  if(E.needTok&&!E.tok){box.innerHTML='<form class="lk"><input type="password" placeholder="Clave de GitHub (una vez en este móvil)" autocomplete="off"><button class="pri">Guardar</button></form><small>Para marcar hace falta la clave de GitHub en este móvil. Pídesela a Javi.</small>';
-    box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=box.querySelector('input').value.trim();if(!v)return;E.tok=v;ls('ghToken',v);E.needTok=false;render();};return;}
   const r=rec(S.cur,S.data.pieces[S.sel].n);
   box.innerHTML=ETAPAS.map(([s,l])=>'<button data-s="'+s+'" class="'+(r[s]?'on':'')+'" aria-pressed="'+!!r[s]+'">'+(r[s]?'✓ ':'')+l+'</button>').join('')+
-    '<small>'+(E.msg||ETAPAS.filter(([s])=>r[s]).map(([s,l])=>l+': '+r[s][1]+' '+fecha(r[s][0])).join(' · ')||'Sin marcar. Toca una etapa cuando la termines.')+(E.pending.length&&!E.msg?' · guardando…':'')+'</small>';
-  box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>mark(b.dataset.s));
-  if(!$('avbox').hidden)avance();
+    '<small>'+(E.msg||ETAPAS.filter(([s])=>r[s]).map(([s,l])=>l+': '+String(r[s][1]).replace(/[<&]/g,'')+' '+fecha(r[s][0])).join(' · ')||'Sin marcar. Toca una etapa cuando la termines.')+(E.pending.length&&!E.msg?' · guardando…':'')+'</small>';
+  box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>mark(S.data.pieces[S.sel].n,b.dataset.s));
 }
 function avance(){
   if(!S.data||!S.cur)return;
   const name=(S.models.find(m=>m.id===S.cur)||{}).name||'';
-  $('avMue').textContent=name+(E.state==='ok'?'':' · '+(E.state==='lock'?'Abre una pieza y escribe la clave del taller para ver el estado.':E.state==='off'?'Estado no activado.':E.msg||'Cargando…'));
-  const seen=new Set(),ps=S.data.pieces.filter(p=>!seen.has(p.n)&&seen.add(p.n));
-  $('avHead').innerHTML='<th>Pieza</th>'+ETAPAS.map(([,l])=>'<th>'+l+'</th>').join('');
+  $('avMue').textContent=name+(E.state==='ok'||E.state==='lock'?'':' · '+(E.msg||'Cargando…'));
+  const ok=E.state==='ok'&&!!E.who,pide=pideClave($('avLock'));$('avLock').hidden=!pide;$('avSum').hidden=$('avCaja').hidden=$('avHoras').hidden=$('avQuien').hidden=!ok;
+  $('avNote').textContent=!ok?'':E.msg||(E.pending.length?'Guardando…':'Toca una casilla para marcarla o quitarla. Toca el nombre para ver la pieza.');
+  if(!ok)return;
+  $('avYo').textContent=E.who;
+  const hs=horas(),tot={};hs.forEach(([,[,q,h]])=>tot[q]=(tot[q]||0)+h);
+  $('avTot').textContent=num(hs.reduce((a,x)=>a+x[1][2],0));
+  $('avPer').textContent=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([q,h])=>q+' '+num(h)).join(' · ')||'Sin horas apuntadas.';
+  $('avLis').hidden=!hs.length;
+  $('avReg').replaceChildren(...hs.map(([id,[t,q,h]])=>{const d=document.createElement('div'),x=document.createElement('span'),b=document.createElement('button');x.textContent=q+' · '+num(h)+' · '+fecha(t);b.textContent='Quitar';
+    b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';return;}if(!E.tok){E.needTok=true;render();return;}guarda({mid:'_h',n:S.cur,s:id,v:null});};d.append(x,b);return d;}));
+  const seen=new Set(),ps=S.data.pieces.filter(p=>!seen.has(p.n)&&seen.add(p.n)),lim=t=>String(t).replace(/[<&"]/g,'');
+  $('avHead').innerHTML='<th>Pieza</th>'+ETAPAS.map(([,l])=>'<th><span>'+l+'</span></th>').join('');
   $('avSum').innerHTML=ETAPAS.map(([s,l])=>{const c=ps.filter(p=>rec(S.cur,p.n)[s]).length;return '<div>'+l+'<b>'+c+' / '+ps.length+'</b>'+Math.round(c/ps.length*100)+' %</div>';}).join('');
-  $('avTab').innerHTML=ps.map(p=>{const r=rec(S.cur,p.n),all=ETAPAS.every(([s])=>r[s]);
-    return '<tr class="'+(all?'done':'')+'"><td>'+p.n.replace(/[<&]/g,'')+'</td>'+ETAPAS.map(([s])=>r[s]?'<td class="ok">'+r[s][1]+'<br>'+fecha(r[s][0])+'</td>':'<td>·</td>').join('')+'</tr>';}).join('');
-  $('avNote').textContent='Se actualiza cada minuto. Toca una fila para ir a la pieza.';
-  [...$('avTab').rows].forEach((tr,i)=>tr.onclick=()=>{const k=S.data.pieces.findIndex(p=>p.n===ps[i].n);$('avbox').hidden=true;if(k>=0)select(k);});
+  $('avTab').innerHTML=ps.map(p=>{const r=rec(S.cur,p.n),all=ETAPAS.every(([s])=>s==='l'||r[s]); // el lacado no cuenta: no todas las piezas se lacan
+    return '<tr class="'+(all?'done':'')+'"><td><button>'+lim(p.n)+'</button></td>'+ETAPAS.map(([s,l])=>'<td><button data-s="'+s+'" aria-pressed="'+!!r[s]+'" aria-label="'+lim(p.n)+': '+l+'"'+(r[s]?' title="'+lim(r[s][1])+' '+fecha(r[s][0])+'"':'')+'>'+(r[s]?'✓':'')+'</button></td>').join('')+'</tr>';}).join('');
+  $('avTab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=ps[b.closest('tr').rowIndex-1].n;
+    if(b.dataset.s)mark(n,b.dataset.s);else{$('avbox').hidden=true;select(S.data.pieces.findIndex(p=>p.n===n));}};
 }
+$('avCambia').addEventListener('click',()=>{E.who='';ls('operario',null);render();if(!$('avLock').hidden)$('avLock').querySelector('input').focus();});
+$('avHf').addEventListener('submit',e=>{e.preventDefault();const h=parseFloat($('avH').value.trim().replace(',','.'));
+  if(E.state!=='ok'||!E.who)return;
+  if(!(h>0&&h<=24)){$('avPer').textContent='Escribe las horas en número, hasta 24. Por ejemplo: 1,5.';return;}
+  if(!E.tok){E.needTok=true;render();$('avLock').scrollIntoView({block:'nearest'});return;}
+  $('avH').value='';const t=Date.now();guarda({mid:'_h',n:S.cur,s:t.toString(36)+Math.random().toString(36).slice(2,6),v:[t,E.who,h]});});
 $('avance').addEventListener('click',()=>{$('avbox').hidden=false;avance();if(E.state==='ok')refresh(true);});
 $('avClose').addEventListener('click',()=>$('avbox').hidden=true);
 $('avbox').addEventListener('click',e=>{if(e.target.id==='avbox')$('avbox').hidden=true;});
 async function refresh(force){
-  if(E.state!=='ok'||E.busy||E.pending.length||(!force&&document.visibilityState!=='visible'))return;
+  if(E.state!=='ok'||E.needTok||E.busy||E.pending.length||(!force&&document.visibilityState!=='visible'))return;
   try{const cur=await ghGet(E.tok);if(cur&&cur.sha!==E.sha){const p=await unseal(cur.txt,E.pass);E.data=p.data||{};E.sha=cur.sha;render();}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>refresh());setInterval(refresh,60000);
-$('estKey').value=E.pass||'';
-$('estAct').addEventListener('click',async()=>{
-  const note=$('estNote'),pass=$('estKey').value.trim(),tok=ls('ghToken');
-  if(!pass){note.textContent='Escribe la clave del taller.';return;}
-  if(!tok){note.textContent='Primero pulsa Publicar una vez con tu clave de GitHub en este navegador.';return;}
-  note.textContent='Activando…';
-  try{
-    const ref=await fetch(EG.api+'/git/ref/heads/'+EG.branch,{headers:hdr(tok),cache:'no-store'});
-    if(!ref.ok){const m=await fetch(EG.api+'/git/ref/heads/main',{headers:hdr(tok),cache:'no-store'});if(!m.ok)throw new Error('la clave de GitHub no vale ('+m.status+').');
-      const c=await fetch(EG.api+'/git/refs',{method:'POST',headers:hdr(tok),body:JSON.stringify({ref:'refs/heads/'+EG.branch,sha:(await m.json()).object.sha})});
-      if(!c.ok&&c.status!==422)throw new Error('GitHub respondió '+c.status+' al crear la rama.');}
-    const cur=await ghGet(tok);let data={};
-    if(cur){try{data=(await unseal(cur.txt,pass)).data||{};}catch(e){throw new Error('ya está activado con otra clave del taller.');}}
-    const r=await ghPut(tok,await seal({data},pass),cur&&cur.sha);
-    if(!r.ok)throw new Error('GitHub respondió '+r.status);
-    E.pass=pass;ls('tallerKey',pass);E.tok=tok;
-    note.textContent='Activado. Ya se puede marcar el estado desde cualquier móvil con la clave del taller.';load();
-  }catch(e){note.textContent='No se pudo activar: '+(e.message||e);}
-});
 window.estRender=render;
 load();
 }
