@@ -86,6 +86,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
 #rec{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));background:var(--sheet);border-top:3px solid var(--acc)}
 #rec div{flex:1}#rec b{display:block;font-size:20px;line-height:1.15;overflow-wrap:anywhere}#rec small{color:var(--mute);font-size:14px}
+@media (max-width:600px){#rec{flex-wrap:wrap}#rec div{flex:1 0 100%}#rec button{flex:1 1 auto}}
 #stage.rec #bar,#stage.rec #hint{display:none}
 #rend{position:fixed;inset:0;z-index:15;background:#c8c6be;transition:opacity .3s;overflow:hidden}
 #rend.off{opacity:0;pointer-events:none}
@@ -177,7 +178,7 @@ body:not(.ed) #galG .dl{display:none}
     <button id="avance" hidden>Avance</button>
   </div>
   <div id="hint">Arrastra para girar · pellizca para zoom · toca una pieza</div>
-  <div id="rec" hidden><div aria-live="polite"><b id="recT"></b><small id="recN"></small></div><button id="recX">Salir</button><button id="recS" class="pri">Siguiente</button></div>
+  <div id="rec" hidden><div aria-live="polite"><b id="recT"></b><small id="recN"></small></div><button id="recA" aria-pressed="false">Automático</button><button id="recX">Salir</button><button id="recS" class="pri">Siguiente</button></div>
   <div id="empty" hidden>
     <h2>Aún no hay muebles</h2>
     <p>Sube desde el ordenador un mueble exportado de PolyBoard (Archivo → Exportar 3DS).</p>
@@ -432,7 +433,7 @@ let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
-  if(tour)return tour.sigue();
+  if(tour)return tour.toca();
   const r=renderer.domElement.getBoundingClientRect();
   const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
@@ -1068,7 +1069,7 @@ function recorrido(){
   const extra=Q.lados.map(q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p.map(v=>v*u),3));g.computeVertexNormals();mio.push(g);const m=new THREE.Mesh(g,metal);m.castShadow=m.receiveShadow=true;group.add(m);mueve.push({m,i:q.m});return m;});
   const luz=new THREE.PointLight(0xfff4e6,0,0,0);group.add(luz);
   const val=def.map(()=>0),pon=()=>{mueve.forEach(({m,i})=>{const d=def[i],e=val[i];if(d.t==='c')m.position.set(...d.d.map(x=>x*e*u));else{m.rotation.set(0,0,0);m.rotation[d.ax]=d.a*e;const o=V(...d.o).multiplyScalar(u);m.position.copy(o).sub(o.clone().applyEuler(m.rotation));}});pide(true);};
-  let n=-1,ini=0,A=null,B=null,va=[],vb=[],volando=false;const DUR=quieto?1:1100;
+  let n=-1,ini=0,A=null,B=null,va=[],vb=[],volando=false,auto=false,quieta=0,parado=-1e9;const DUR=quieto?1:1100,PAUSA=1900; // PAUSA: lo que se queda en cada paso en automático
   const camara=z=>{ // desde dónde se mira cada paso
     if(!z.c){const c=cam.clone();esc.encuadra(c,...esc.final);return {p:c.position.clone(),c:esc.ce.clone(),f:c.fov,l:0};}
     const d=V(0,0,0);d.setComponent(z.ax,z.s);const r=V(0,1,0).cross(d),w=z.b[0]-z.a[0],h=z.b[1]-z.a[1];
@@ -1089,16 +1090,22 @@ function recorrido(){
   const ir=i=>{
     n=i;const z=pasos[n];va=val.slice();vb=def.map((_,k)=>z.abre[k]||0);
     A={p:cam.position.clone(),c:ctl.target.clone(),f:cam.fov,l:luz.intensity};ini=performance.now();volando=true;ctl.enabled=false;
-    $('recT').textContent=z.t;$('recN').textContent='Paso '+(n+1)+' de '+pasos.length+(z.vista?' · '+z.vista:n?'':' · toca la pantalla para seguir');$('recS').textContent=n<pasos.length-1?'Siguiente':'Terminar';
+    $('recT').textContent=z.t;$('recN').textContent='Paso '+(n+1)+' de '+pasos.length+(z.vista?' · '+z.vista:n||auto?'':' · toca la pantalla para seguir');$('recS').textContent=n<pasos.length-1?'Siguiente':'Terminar';
     size();}; // el texto cambia el alto de la vista: size() coloca la cámara
   const encaja=()=>{const v=val.slice();val.splice(0,val.length,...vb);pon();B=camara(pasos[n]);val.splice(0,val.length,...v);pon();if(!volando)aplica(1);};
-  const fin=()=>{if(!tour)return;tour=null;mueve.forEach(({m})=>{m.position.set(0,0,0);m.rotation.set(0,0,0);});group.remove(luz,...extra);mio.forEach(x=>x.dispose());
+  const pasa=v=>{auto=v;quieta=performance.now();$('recA').textContent=v?'Pausar':'Automático';$('recA').setAttribute('aria-pressed',v);};
+  const agarra=()=>{if(auto){pasa(false);parado=performance.now();}}; // al girar la vista con el dedo, el automático se para
+  const fin=()=>{if(!tour)return;tour=null;pasa(false);ctl.removeEventListener('start',agarra);mueve.forEach(({m})=>{m.position.set(0,0,0);m.rotation.set(0,0,0);});group.remove(luz,...extra);mio.forEach(x=>x.dispose());
     ctl.enabled=true;S.mode=modo;$('stage').classList.remove('rec');$('rec').hidden=true;size();paint();view('iso');if(gest)abreGestion();};
-  tour={fin,encaja,sigue(){if(volando)aplica(1);if(n<pasos.length-1)ir(n+1);else fin();},paso(){if(volando)aplica(Math.min(1,(performance.now()-ini)/DUR));},get n(){return n;},pasos,aplica};
-  $('stage').classList.add('rec');$('rec').hidden=false;ir(0);
+  tour={fin,encaja,sigue(){if(volando)aplica(1);if(n<pasos.length-1)ir(n+1);else fin();},
+    toca(){if(auto)return pasa(false);if(performance.now()-parado>800)tour.sigue();}, // un toque para el automático; si no está puesto, pasa al siguiente
+    auto(){pasa(!auto);if(auto&&!volando)tour.sigue();},
+    paso(){const t=performance.now();if(volando){aplica(Math.min(1,(t-ini)/DUR));quieta=t;}else if(auto&&t-quieta>PAUSA)tour.sigue();},get n(){return n;},pasos,aplica};
+  $('stage').classList.add('rec');$('rec').hidden=false;ctl.addEventListener('start',agarra);ir(0);
 }
 $('recB').addEventListener('click',recorrido);
 $('recS').addEventListener('click',()=>tour&&tour.sigue());
+$('recA').addEventListener('click',()=>tour&&tour.auto());
 $('recX').addEventListener('click',()=>tour&&tour.fin());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tour)tour.fin();});
 
