@@ -33,21 +33,21 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
 #empty h2{font-size:32px;line-height:1.05;margin:0}
 #empty p{margin:0 auto;max-width:34ch;color:var(--mute)}
-#info{background:var(--sheet);border-top:3px solid var(--acc);padding:12px max(4vw,16px,env(safe-area-inset-left,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-#info b{font-size:22px;line-height:1.1}
-#info small{color:var(--mute);font-size:15px}
+#info{background:var(--sheet);border-top:3px solid var(--acc);padding:8px max(4vw,16px,env(safe-area-inset-left,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+#info b{font-size:16px;line-height:1.15}
+#info small{color:var(--mute);font-size:13px}
 #info .act{grid-row:1/3;grid-column:2;display:flex;gap:8px}
 #info .nav{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
 #info .nav button{flex:1;font-size:18px}
 #info .nav #pIso{flex:2;font-size:16px}
 /* pieza tocada en la pantalla: solo una línea abajo y, en el móvil, sin cabecera. ▴ abre la ficha entera */
 body:not(.pz) #pMas,.pz #hint{display:none}
-.pz:not(.det) #info{grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;gap:0 6px;padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.pz:not(.det) #info{grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;gap:0 6px;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
 .pz:not(.det) #info :is(.act,.nav){display:contents}
 .pz:not(.det) #info :is(#pQr,#pIso,#pCount,.ficha,.est){display:none}
 .pz:not(.det) #info button{grid-row:1/3;padding:0;font-size:18px}
 .pz:not(.det) #pPrev{grid-column:2}.pz:not(.det) #pNext{grid-column:3}.pz:not(.det) #pMas{grid-column:4}.pz:not(.det) #pClear{grid-column:5}
-.pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:16px}.pz:not(.det) #info small{font-size:13px}
+.pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:14px;align-self:end}.pz:not(.det) #info small{font-size:12px;align-self:start}
 @media (max-width:600px),(max-height:500px){.pz header{display:none}.pz #bar{padding-top:calc(10px + env(safe-area-inset-top,0px))}}
 #pIso[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
@@ -65,7 +65,7 @@ body:not(.pz) #pMas,.pz #hint{display:none}
 #avHoras{padding:12px}#avTot{font-size:24px;line-height:1.1}#avHf{margin-top:8px}#avH{flex:1;width:0}#avLis{margin-top:8px}#avLis summary{min-height:36px;cursor:pointer;color:var(--mute)}#avReg div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-top:1px solid var(--line);padding:4px 0}#avReg button{min-height:38px;font-size:14px}
 #avLock .lk{display:flex;gap:8px;margin-bottom:6px}#avLock .lk input{flex:1}#avLock small{color:var(--mute);font-size:14px}
 .avsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
-#info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:6px;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+#info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:4px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
 #info .ficha span{color:var(--mute)}#info .ficha svg{grid-row:1/5;grid-column:2;align-self:center}
 #pCount{align-self:center;color:var(--mute);font-size:14px;flex:none}
 #admin{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5}
