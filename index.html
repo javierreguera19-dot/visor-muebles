@@ -240,6 +240,15 @@ visorAbierto.then(()=>{
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
     </div>
+
+    <div class="box">
+      <h3>6 · Enlace para el cliente</h3>
+      <div class="row"><input id="cTit" type="text" placeholder="Título que verá el cliente" aria-label="Título que verá el cliente"></div>
+      <p class="note">Acabados que puede elegir:</p>
+      <div id="cAc" class="row"></div>
+      <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cCopia" hidden>Copiar mensaje</button></div>
+      <p class="note" id="cNote">El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.</p>
+    </div>
   </div>
 </section>
 <section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div class="avsum" id="avSum"></div><div class="scroll"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
@@ -617,7 +626,7 @@ $('zip').addEventListener('click',async()=>{
   const z=new JSZip(),note=$('zipNote');note.textContent='Preparando…';
   try{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
-    for(const pg of ['index.html','etiquetas.html','stock.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
     const f=z.folder('muebles');
     for(const m of S.models){
       if(!S.cache[m.id]){const r=await fetch('muebles/'+m.file);S.cache[m.id]=await r.json();}
@@ -662,6 +671,80 @@ $('pub').addEventListener('click',async()=>{
   $('pub').disabled=false;
 });
 addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
+
+// ---------- enlace para el cliente ----------
+// Solo salen formas y colores, sin nombres, medidas ni despiece, y cifrado con la clave de ese proyecto (cliente.html).
+const CAC=[['Nogal','#553f2e',1],['Wengué','#40302a',1],['Roble','#b98d5c',1],['Cashmere','#b9ab9b'],['Antracita','#444c51'],['Blanco','#efeee9']],CEN=[['Clara','#dcd8d0'],['Negra','#232122']];
+function paraCliente(titulo,elegidos){
+  const D=S.data,mm=D.scale||1,out={v:1,t:titulo,m:[],mv:[],g:[],ac:[],c:[]},cI={},modulo=n=>(/^([^.]+)\./.exec(n)||[0,''])[1];
+  const P=D.pieces.map(pc=>{const b=bbx(pc),t=rTipo(pc,b),n=rNombre(base(pc.n));return {pc,t,n,mod:modulo(pc.n),b:{a:b.a.map(v=>v*mm),b:b.b.map(v=>v*mm),s:b.s.map(v=>v*mm)},key:rKey(pc,t)};});
+  const mid=(b,j)=>(b.a[j]+b.b[j])/2,puerta=q=>/puerta/.test(q.n)&&q.t.front,cajon=q=>q.t.front&&!puerta(q)&&/caj/.test(q.n);
+  const color=k=>{if(!(k in cI)){const q=rColor(k);cI[k]=out.c.length;out.c.push(Object.assign({c:q.c},q.w?{w:1}:{},q.o<1?{o:q.o}:{}));}return cI[k];};
+  // hacia dónde abre: del cuerpo del mueble hacia fuera
+  const fuera=q=>{const ax=q.b.s[0]<q.b.s[2]?0:2;let v=P.filter(o=>o.mod===q.mod&&!o.t.st&&!o.t.front&&o.t.od<8);if(!q.mod)v=v.filter(o=>o.b.a[1]<q.b.b[1]&&o.b.b[1]>q.b.a[1]&&o.b.a[2-ax]<q.b.b[2-ax]&&o.b.b[2-ax]>q.b.a[2-ax]);
+    const c=v.length?(Math.min(...v.map(o=>o.b.a[ax]))+Math.max(...v.map(o=>o.b.b[ax])))/2:null,d=[0,0,0];d[ax]=c==null?1:mid(q.b,ax)<c?-1:1;return {ax,d};};
+  P.forEach((q,k)=>{
+    const flap=/^frente/.test(q.n)&&/lavav/.test(q.n);if(q.t.st||!(puerta(q)||cajon(q)||flap))return;
+    const {ax,d}=fuera(q),w=2-ax,b=q.b,cara=d[ax]>0?b.b[ax]:b.a[ax],o=[0,0,0];o[ax]=cara;
+    if(cajon(q)){
+      const id=/caj\w* ?(\d*)(?: \[(\d+)\])?/.exec(q.n),mio=id&&id[2]?P.filter(x=>x!==q&&x.mod===q.mod&&/^(tras|fond|lat)/.test(x.n)&&(/caj\w* ?(\d*)(?: \[(\d+)\])?/.exec(x.n)||[]).slice(1).join()===id.slice(1).join()):[];
+      const F=mio.filter(x=>/^fond/.test(x.n)),lar=F.length?F[0].b.s[ax]:450;q.mv=out.mv.length;mio.forEach(x=>x.mv=q.mv);
+      q.cj=true;out.mv.push({t:'c',d:d.map(v=>Math.round(v*Math.min(400,lar*.8)))});
+      if(!mio.some(x=>/^lat/.test(x.n)))F.forEach(f=>{const T=mio.find(x=>/^tras/.test(x.n)&&Math.abs(x.b.a[1]-f.b.b[1])<5);if(!T)return; // costados metálicos del cajón, para que no se vea abierto
+        for(const lado of [f.b.a[w]-13,f.b.b[w]]){const g=new THREE.BoxGeometry(ax?13:lar,T.b.s[1]*.9,ax?lar:13).toNonIndexed(),c=[0,0,0];c[ax]=mid(f.b,ax);c[1]=T.b.a[1]+T.b.s[1]*.45;c[w]=lado+6.5;g.translate(...c);out.m.push({p:Array.from(g.attributes.position.array,v=>Math.round(v*10)/10),i:[],c:color('INOX'),m:q.mv,e:1});}});
+      return;}
+    const der=new THREE.Vector3(-d[0],0,-d[2]).cross(new THREE.Vector3(0,1,0)).getComponent(w); // derecha, visto de frente
+    let eje='y',hacia; // hacia: del eje de giro al otro canto
+    if(flap){eje=w?'z':'x';hacia=[0,1,0];}
+    else if(b.s[1]<b.s[w]*.6){eje=w?'z':'x';hacia=[0,-1,0];}
+    else{ // bisagra al lado contrario de su pareja o del tirador; si no se sabe, a la izquierda
+      const par=/doble/.test(q.n)&&P.find(x=>x!==q&&puerta(x)&&x.mod===q.mod&&x.b.a[1]<b.b[1]&&x.b.b[1]>b.a[1]&&Math.abs(mid(x.b,ax)-mid(b,ax))<5&&base(x.pc.n)===base(q.pc.n)&&Math.min(Math.abs(x.b.a[w]-b.b[w]),Math.abs(x.b.b[w]-b.a[w]))<8);
+      const tir=(D.deco||[]).filter(x=>x.a===k&&x.n==='Tirador').map(x=>bbx(x)).find(x=>x.s[1]>x.s[w]);let s=der;
+      if(tir&&Math.abs(mid(tir,w)*mm-mid(b,w))>b.s[w]*.2)s=Math.sign(mid(tir,w)*mm-mid(b,w));else if(par)s=Math.sign(mid(par.b,w)-mid(b,w));
+      hacia=[0,0,0];hacia[w]=s;}
+    const j=hacia[1]?1:w;o[j]=hacia[j]>0?b.a[j]:b.b[j];if(j===1)o[w]=mid(b,w);else o[1]=b.a[1];
+    const g=new THREE.Vector3(...hacia).applyAxisAngle(new THREE.Vector3(eje==='x'?1:0,eje==='y'?1:0,eje==='z'?1:0),1.5).dot(new THREE.Vector3(...d))>0?1:-1;
+    q.mv=out.mv.length;out.mv.push({t:'g',o:o.map(v=>Math.round(v*10)/10),ax:eje,a:+(g*(flap?1.45:1.53)).toFixed(3)});});
+  // cajón detrás de puertas: se abren y se cierran con él
+  P.filter(q=>q.cj).forEach(q=>{const w=q.b.s[0]<q.b.s[2]?2:0,D2=P.filter(x=>puerta(x)&&x.mod===q.mod&&x.mv!=null&&x.b.a[w]<q.b.b[w]-5&&x.b.b[w]>q.b.a[w]+5&&x.b.a[1]<q.b.b[1]-5&&x.b.b[1]>q.b.a[1]+5).map(x=>x.mv);if(D2.length)out.mv[q.mv].p=D2;});
+  // grupos con acabado a elegir: frentes y vistos del mismo material, y la encimera
+  const conPuertas=new Set(P.filter(puerta).map(q=>q.mod)),G=new Map();
+  P.forEach(q=>{if(q.t.st||!(q.t.front||q.t.od===8)||(cajon(q)&&q.mod&&conPuertas.has(q.mod)))return;(G.get(q.key)||G.set(q.key,[]).get(q.key)).push(q);});
+  const enc=k=>/encimera/.test(plano(k)),fr=[...G].filter(([k])=>!enc(k)),bajo=v=>Math.max(...v.map(q=>q.b.b[1]))<1100;
+  const ac=(n,c,w)=>{let i=out.ac.findIndex(a=>a.n===n&&a.c===c);if(i<0){i=out.ac.length;out.ac.push(Object.assign({n,c},w?{w:1}:{}));}return i;};
+  [...G].forEach(([k,v])=>{
+    const e=enc(k),q=rColor(k),L=e?CEN:CAC.filter(a=>elegidos.includes(a[0])),f=L.map(a=>ac(...a)),pk=plano(k),nom=(e?CEN:CAC).find(a=>pk.includes(plano(a[0])));
+    let x=nom?f.findIndex(i=>out.ac[i].n===nom[0]):-1;if(x<0){f.unshift(ac(nom?nom[0]:'Actual',q.c,q.w));x=0;}
+    const gi=out.g.length;v.forEach(p=>p.g=gi);out.g.push({n:e?'Encimera':fr.length<2?'Frentes':bajo(v)?'Muebles bajos':fr.filter(z=>!bajo(z[1])).length<2?'Columnas y altos':'Frentes '+(gi+1),f,x:f[x]});});
+  const mete=(pc,o)=>out.m.push(Object.assign({p:mm===1?pc.p:pc.p.map(v=>Math.round(v*mm*10)/10),i:pc.i||[]},o));
+  P.forEach(q=>{if(q.t.st==='techo')return;mete(q.pc,q.t.st?{c:color(q.t.st==='suelo'?'Suelo':'Paredes'),r:q.t.st}:Object.assign(q.g!=null?{g:q.g}:{c:color(q.key)},q.mv!=null?{m:q.mv}:{},{e:1}));});
+  (D.deco||[]).forEach(pc=>{const q=pc.a!=null&&P[pc.a];mete(pc,Object.assign({c:color(pc.mat)},q&&q.mv!=null?{m:q.mv}:{},pc.s?{s:1}:{}));});
+  (D.sala||[]).forEach(pc=>mete(pc,{c:color(pc.t==='obj'?pc.mat:pc.t==='suelo'?'Suelo':'Paredes'),r:pc.t}));
+  return out;
+}
+async function cifra(txt,k){
+  const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),b=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']),it=600000;
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:it,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt']),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(txt)));
+  const t=u=>{let q='';for(let i=0;i<u.length;i+=0x8000)q+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(q);};
+  return JSON.stringify({it,s:t(s),iv:t(iv),d:t(d)});
+}
+const azar=n=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let o='';while(o.length<n)for(const v of crypto.getRandomValues(new Uint8Array(n)))if(v<248&&o.length<n)o+=A[v%31];return o;};
+const cliGuarda=()=>{try{return JSON.parse(localStorage.getItem('clientes')||'{}')}catch(e){return {}}};
+const cliTexto=c=>c.t+' en 3D\n'+location.origin+location.pathname.replace(/[^/]*$/,'')+'cliente.html#'+c.slug+'\nClave: '+c.k.slice(0,4)+'-'+c.k.slice(4);
+CAC.forEach(([n])=>{const l=document.createElement('label'),i=document.createElement('input');l.className='row';l.style.minHeight='44px';i.type='checkbox';i.checked=true;i.value=n;i.style.cssText='min-height:0;width:20px;height:20px';l.append(i,n);$('cAc').append(l);});
+function cAdmin(){const ok=S.data&&S.cur&&S.cur!=='demo',c=ok&&cliGuarda()[S.cur];$('cCrea').disabled=!ok;if($('cTit').dataset.id!==S.cur){$('cTit').dataset.id=S.cur||'';$('cTit').value=c?c.t:ok?((S.models.find(m=>m.id===S.cur)||{}).name||'').replace(/_/g,' '):'';}
+  $('cCopia').hidden=!c;$('cCrea').textContent=c?'Actualizar enlace':'Crear enlace';$('cNote').style.whiteSpace='pre-line';$('cNote').textContent=c?cliTexto(c):'El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.';}
+$('cCrea').addEventListener('click',async()=>{
+  const tok=ghTok()||$('ghTok').value.trim(),n=$('cNote'),id=S.cur,t=$('cTit').value.trim();if(!t){n.textContent='Escribe el título.';return;}
+  if(!tok){n.textContent='Pega antes la clave de GitHub en el paso 2.';return;}
+  const el=[...$('cAc').querySelectorAll('input:checked')].map(i=>i.value);$('cCrea').disabled=true;n.textContent='Creando…';
+  try{const g=cliGuarda(),c={slug:(g[id]||{}).slug||azar(10),k:(g[id]||{}).k||azar(8),t};await ghPut('clientes/'+c.slug+'.enc',await cifra(JSON.stringify(paraCliente(t,el)),c.k),tok);
+    try{localStorage.setItem('ghToken',tok);localStorage.setItem('clientes',JSON.stringify(Object.assign(cliGuarda(),{[id]:c})));}catch(e){}ghUi();cAdmin();n.textContent=cliTexto(c)+'\n\nFunciona en 1 o 2 minutos.';
+  }catch(e){n.textContent='No se pudo crear: '+(e.message||e);}
+  $('cCrea').disabled=false;
+});
+$('cCopia').addEventListener('click',async()=>{const c=cliGuarda()[S.cur];if(!c)return;const t=cliTexto(c);if(matchMedia('(pointer:coarse)').matches&&navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(t);$('cCopia').textContent='Copiado';setTimeout(()=>$('cCopia').textContent='Copiar mensaje',1500);}catch(e){}});
 
 // ---------- herrajes ----------
 function parseHw(txt){
@@ -902,6 +985,7 @@ $('save').addEventListener('click',rSonido,true);
 // pegatina leída: primero el render del mueble y después la ficha de la pieza
 async function pegatina(k){select(-1,true);if(rCfg().scan!==false)await playRender(k);if(k>=0&&S.data&&S.data.pieces[k])select(k);}
 function rAdmin(){
+  cAdmin();
   const ok=S.data&&S.cur&&S.cur!=='demo',ed=$('rCols');$('rVer').disabled=!S.data;$('rScan').disabled=$('rReset').disabled=!ok;$('rScan').checked=rCfg().scan!==false;
   ed.replaceChildren();$('rNom').textContent=$('curName').textContent;if(!ok)return;
   const ks=new Set();let suelo=false;S.data.pieces.forEach(pc=>{const t=rTipo(pc,bbx(pc));if(!t.st)ks.add(rKey(pc,t));});
