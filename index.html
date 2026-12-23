@@ -39,21 +39,22 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .act{grid-row:1/3;grid-column:2;display:flex;gap:8px}
 #info .nav{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
 #info .nav button{flex:1;font-size:18px}
-#info .nav #pIso{flex:2;font-size:16px}
-/* pieza tocada en la pantalla: solo una línea abajo y, en el móvil, sin cabecera. ▴ abre la ficha entera */
-body:not(.pz) #pMas,.pz #hint{display:none}
+#info .nav :is(#pIso,#pScan){flex:2;font-size:15px;padding:0 6px}
+/* pieza seleccionada: solo una línea abajo y, en el móvil, sin cabecera. ▴ abre la ficha entera */
+.pz #hint{display:none}
 .pz:not(.det) #info{grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;gap:0 6px;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
 .pz:not(.det) #info :is(.act,.nav){display:contents}
-.pz:not(.det) #info :is(#pQr,#pIso,#pCount,.ficha,.est){display:none}
+.pz:not(.det) #info :is(#pQr,#pIso,#pScan,.ficha,.est){display:none}
 .pz:not(.det) #info button{grid-row:1/3;padding:0;font-size:18px}
 .pz:not(.det) #pPrev{grid-column:2}.pz:not(.det) #pNext{grid-column:3}.pz:not(.det) #pMas{grid-column:4}.pz:not(.det) #pClear{grid-column:5}
 .pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:14px;align-self:end}.pz:not(.det) #info small{font-size:12px;align-self:start}
+@media (min-width:601px) and (min-height:501px){#pScan{display:none}}
 @media (max-width:600px),(max-height:500px){.pz header{display:none}.pz #bar{padding-top:calc(10px + env(safe-area-inset-top,0px))}}
 #pIso[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-#info .est button{min-height:46px;padding:0 4px;font-size:14px;line-height:1.1}
+#info .est button{min-height:40px;padding:0 4px;font-size:14px;line-height:1.1}
 #info .est button.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}
-#info .est small{grid-column:1/-1;font-size:13px}
+#info .est small{grid-column:1/-1;font-size:12px}#info .est small:empty{display:none}
 #info .est .lk{grid-column:1/-1;display:flex;gap:6px}#info .est .lk input{flex:1;min-width:0}
 #avbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:7;display:grid;place-items:end center;padding:16px}
 #avbox .hwc{background:var(--bg);width:min(820px,100%);max-height:85vh;overflow:auto;border-radius:12px;padding:16px;display:grid;gap:10px}
@@ -67,7 +68,6 @@ body:not(.pz) #pMas,.pz #hint{display:none}
 .avsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
 #info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:4px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
 #info .ficha span{color:var(--mute)}#info .ficha svg{grid-row:1/5;grid-column:2;align-self:center}
-#pCount{align-self:center;color:var(--mute);font-size:14px;flex:none}
 #admin{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5}
 #admin .wrap{max-width:900px;margin:0 auto;display:grid;gap:28px}
 #admin h2{font-size:28px;margin:0;line-height:1.05}
@@ -211,7 +211,7 @@ body:not(.ed) #galG .dl{display:none}
   <b id="pName"></b>
   <small id="pDims"></small>
   <div class="act"><button id="pMas" aria-expanded="false" aria-label="Ver ficha de la pieza">▴</button><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
-  <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><span id="pCount"></span><button id="pIso" aria-pressed="false">Ver sola</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
+  <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><button id="pIso" aria-pressed="false">Ver sola</button><button id="pScan" class="red">Escanear</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
   <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
 </section>
@@ -310,7 +310,7 @@ function reajusta(cambio){ // cambia el alto de la vista y el mueble sigue ocupa
   const lejos=()=>{const c=cam.clone(),d=cam.position.clone().sub(ctl.target).normalize();esc.encuadra(c,Math.atan2(d.x,d.z),Math.asin(Math.max(-1,Math.min(1,d.y))),cam.fov,1.12,1.25);return c.position.distanceTo(esc.ce);};
   const a=esc&&!tour&&lejos();cambio();size();if(!a)return;const k=lejos()/a;if(Math.abs(k-1)>1e-6){cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ctl.update();}
 }
-const ro=new ResizeObserver(size);ro.observe(stage);
+const ro=new ResizeObserver(()=>reajusta(()=>{}));ro.observe(stage);
 (function loop(){requestAnimationFrame(loop);if(S.rend)return;if(tour)tour.paso();ctl.update();if(!sucio)return;sucio=false;
   if(esc)esc.muros.forEach(q=>{if(q.on)q.m.visible=q.ve(cam.position);}); // la pared que tapa el mueble se quita
   if(sombra){renderer.shadowMap.needsUpdate=true;sombra=false;}renderer.render(scene,cam);if(AJ.ao&&esc&&S.mode!=='wire'){(ao3d=ao3d||esquinas(renderer)).pinta(scene,cam,esc);}})();
@@ -448,9 +448,8 @@ function select(k,fromHash){
   if(k<0){if(S.iso){S.iso=false;$('pIso').setAttribute('aria-pressed','false');paint();view(S.lastView||'iso');}reajusta(()=>{$('info').hidden=true;document.body.classList.remove('pz');});if(!fromHash&&S.cur)setHash('m'+S.cur);return;}
   const pc=S.data.pieces[k];
   $('pName').textContent=pc.n;
-  $('pDims').textContent=dims(pc).join(' × ')+' mm';
-  $('pCount').textContent=(k+1)+' / '+S.data.pieces.length;
-  reajusta(()=>{$('info').hidden=false;ficha(pc);if(window.estRender)estRender();});
+  $('pDims').textContent=dims(pc).join(' × ')+' mm · '+(k+1)+'/'+S.data.pieces.length;
+  reajusta(()=>{if(!document.body.classList.contains('pz')){document.body.classList.add('pz');detalle(false);}$('info').hidden=false;ficha(pc);if(window.estRender)estRender();});
   if(S.iso)view(S.lastView||'iso');
   if(!fromHash&&S.cur)setHash('m'+S.cur+'-p'+k);
 }
@@ -467,7 +466,6 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
   const hit=rc.intersectObjects(meshes.filter(m=>m.visible),false)[0];
-  if(hit&&!document.body.classList.contains('pz'))reajusta(()=>{document.body.classList.add('pz');detalle(false);});
   select(hit?hit.object.userData.k:-1);
 });
 
@@ -563,6 +561,7 @@ addEventListener('hashchange',async()=>{const h=fromHash();if(h&&(h.id!==S.cur||
 $('model').addEventListener('change',e=>open(e.target.value));
 $('demoBtn').addEventListener('click',()=>open('demo'));
 $('pClear').addEventListener('click',()=>select(-1));
+$('pScan').addEventListener('click',()=>$('scan').click());
 const step=d=>{if(!S.data)return;const n=S.data.pieces.length;select(((S.sel<0?(d>0?-1:0):S.sel)+d+n)%n);};
 $('pPrev').addEventListener('click',()=>step(-1));
 $('pNext').addEventListener('click',()=>step(1));
@@ -1199,7 +1198,7 @@ $('recX').addEventListener('click',()=>tour&&tour.fin());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tour)tour.fin();});
 
 // pegatina leída: primero el render del mueble y después la ficha de la pieza
-async function pegatina(k){select(-1,true);if(rCfg().scan!==false)await playRender(k);if(k>=0&&S.data&&S.data.pieces[k])select(k);}
+async function pegatina(k){select(-1,true);if(rCfg().scan!==false)await playRender(k);if(k>=0&&S.data&&S.data.pieces[k]){select(k);reajusta(()=>detalle(true));}} // con la ficha abierta, para marcar el avance
 function rAdmin(){
   cAdmin();
   const ok=S.data&&S.cur&&S.cur!=='demo',ed=$('rCols');$('rVer').disabled=!S.data;$('rScan').disabled=$('rReset').disabled=!ok;$('rScan').checked=rCfg().scan!==false;$('rMus').disabled=!ok;$('rMus').value=rCfg().mus||'jazz';
@@ -1358,7 +1357,7 @@ function render(){
   if(E.state==='err'){box.innerHTML='<small>'+E.msg+'</small>';return;}
   const r=rec(S.cur,S.data.pieces[S.sel].n);
   box.innerHTML=ETAPAS.map(([s,l])=>'<button data-s="'+s+'" class="'+(r[s]?'on':'')+'" aria-pressed="'+!!r[s]+'">'+(r[s]?'✓ ':'')+l+'</button>').join('')+
-    '<small>'+(E.msg||ETAPAS.filter(([s])=>r[s]).map(([s,l])=>l+': '+String(r[s][1]).replace(/[<&]/g,'')+' '+fecha(r[s][0])).join(' · ')||'Sin marcar. Toca una etapa cuando la termines.')+(E.pending.length&&!E.msg?' · guardando…':'')+'</small>';
+    '<small>'+(E.msg||ETAPAS.filter(([s])=>r[s]).map(([s,l])=>l+': '+String(r[s][1]).replace(/[<&]/g,'')+' '+fecha(r[s][0])).join(' · ')||'')+(E.pending.length&&!E.msg?' · guardando…':'')+'</small>';
   box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>mark(S.data.pieces[S.sel].n,b.dataset.s));
 }
 function avance(){
