@@ -19,40 +19,5 @@
   "file": "P159ArmMayca.json",
   "pieces": 20,
   "created": 1797528004310
- },
- {
-  "id": "VESTIDOR2P1000x2400x600",
-  "name": "VESTIDOR 2P_1000x2400x600",
-  "file": "VESTIDOR2P1000x2400x600.json",
-  "pieces": 19,
-  "created": 1797524787265
- },
- {
-  "id": "COCINABAJOFREGADERO2P800",
-  "name": "COCINA BAJO FREGADERO 2P_800x720x560",
-  "file": "COCINABAJOFREGADERO2P800.json",
-  "pieces": 7,
-  "created": 1797524316722
- },
- {
-  "id": "COCINABAJO2P800x720x5603",
-  "name": "COCINA BAJO 2P_800x720x560",
-  "file": "COCINABAJO2P800x720x5603.json",
-  "pieces": 7,
-  "created": 1797460187544
- },
- {
-  "id": "ARMARIOABATIBLE1P500x240",
-  "name": "ARMARIO ABATIBLE 1P_500x2400x600",
-  "file": "ARMARIOABATIBLE1P500x240.json",
-  "pieces": 19,
-  "created": 1797455684514
- },
- {
-  "id": "Vestidorcristal6P4C2000x",
-  "name": "Vestidor cristal 6P 4C 2000x2400x600",
-  "file": "Vestidorcristal6P4C2000x.json",
-  "pieces": 32,
-  "created": 1797436979145
  }
 ]
