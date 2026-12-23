@@ -123,13 +123,18 @@ body:not(.ed) #galG .dl{display:none}
   addEventListener('keydown',e=>{if(e.key==='Escape')end();});
   const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.src=cual+'.mp4?v=2';
   box.hidden=false;
+  try{navigator.audioSession.type='playback';}catch(e){} // iPhone: que suene aunque esté en silencio
   // Arranca solo y con música. Si el navegador no la deja sonar sin tocar la pantalla, la música entra al primer toque.
-  const play=()=>Promise.resolve(v.play()),suena=()=>{if(!done)v.muted=false;};
+  const play=()=>Promise.resolve(v.play()),TOQUES=['touchend','click','keydown'],callar=()=>TOQUES.forEach(t=>removeEventListener(t,suena));
+  function suena(){ // si el gesto no vale para dar sonido (deslizar), sigue en silencio y espera al siguiente
+    if(done)return callar();
+    v.muted=false;play().then(()=>{if(!v.muted)callar();},()=>{if(!done){v.muted=true;play().catch(end);}});
+  }
   play().catch(e=>{
     if(done)return;
     if(e.name!=='NotAllowedError')throw e;
     v.muted=true;
-    for(const t of ['touchend','click','keydown'])addEventListener(t,suena,{once:true});
+    TOQUES.forEach(t=>addEventListener(t,suena));
     return play();
   }).catch(end);
 })();
@@ -792,14 +797,18 @@ function grano(){if(rGrano)return rGrano;const c=document.createElement('canvas'
   for(let i=0;i<1500;i++){const x=r()*512,y=r()*1200-150,l=80+r()*450,a=(r()-.5)*6;g.strokeStyle=r()<.6?`rgba(60,40,25,${.05+r()*.17})`:`rgba(255,255,255,${.1+r()*.25})`;g.lineWidth=.5+r();g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+a,y+l*.3,x-a,y+l*.6,x+a*.4,y+l);g.stroke();}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return rGrano=t;}
 let rAudio=null,rNow=null,rSal=null;
-function rSonido(){try{rAudio=rAudio||new (window.AudioContext||window.webkitAudioContext)();if(rAudio.state!=='running')rAudio.resume().catch(()=>{});rMusCarga(rCfg().mus);}catch(e){}} // solo suena si antes se ha tocado la pantalla
+function rSonido(){try{rAudio=rAudio||new (window.AudioContext||window.webkitAudioContext)();if(rAudio.state!=='running')rAudio.resume().catch(()=>{});rMusCarga(rCfg().mus);}catch(e){}}
+// Si el navegador aún no deja sonar (render de una pegatina), la música entra al primer toque, y ese toque no cierra el render.
+let rToque=0;
+for(const t of ['touchend','click'])addEventListener(t,()=>{if(!rAudio||rAudio.state==='running')return;rAudio.resume().catch(()=>{});if(rNow&&!rToque&&rCfg().mus!=='no')rToque=performance.now();},true);
+const rSuena=A=>new Promise(ok=>{const f=()=>{if(A.state!=='running')return;A.removeEventListener('statechange',f);ok();};A.addEventListener('statechange',f);f();});
 // música del render: jazz si el mueble no tiene otra elegida
 const RMUS=[['jazz','Jazz café'],['acustica','Acústica'],['elegante','Elegante'],['piano','Piano'],['moderna','Moderna'],['no','Sin música']],rMusB={};
 function rMusCarga(k='jazz'){if(!rAudio||k==='no'||!RMUS.some(m=>m[0]===k))return Promise.resolve(null);
   return rMusB[k]=rMusB[k]||fetch('musica/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,ko)=>rAudio.decodeAudioData(b,ok,ko))).catch(()=>{delete rMusB[k];return null;});}
 function musica(dur){ // empieza con el render y se apaga al terminar; devuelve cómo cortarla antes
-  const A=rAudio,ini=performance.now();let g=null,src=null,fuera=false;if(!A)return ()=>{};
-  Promise.all([rMusCarga(rCfg().mus),A.state==='running'||A.resume()]).then(([b])=>{const q=dur-(performance.now()-ini)/1000;if(fuera||!b||q<1)return;
+  rSonido();rToque=0;const A=rAudio,ini=performance.now();let g=null,src=null,fuera=false;if(!A)return ()=>{};
+  Promise.all([rMusCarga(rCfg().mus),rSuena(A)]).then(([b])=>{const q=dur-(performance.now()-ini)/1000;if(fuera||!b||q<1)return;
     const t=A.currentTime;g=A.createGain();g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+q-1);g.gain.linearRampToValueAtTime(0,t+q);
     src=A.createBufferSource();src.buffer=b;src.connect(g);g.connect(A.destination);if(rSal)g.connect(rSal);src.start(t);src.stop(t+q);}).catch(()=>{});
   return ()=>{fuera=true;if(!src)return;try{const t=A.currentTime,v=g.gain.value;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+.25);src.stop(t+.3);}catch(e){}src=null;};}
@@ -963,7 +972,7 @@ $('rDl').addEventListener('click',()=>S.cur&&S.cur!=='demo'&&descargar(S.cur));
 $('galB').addEventListener('click',galeria);
 $('galX').addEventListener('click',()=>$('gal').hidden=true);
 $('rendX').addEventListener('click',()=>rNow&&rNow());
-$('rend').addEventListener('click',()=>rNow&&rNow());
+$('rend').addEventListener('click',()=>{if(rNow&&!(rToque&&performance.now()-rToque<700))rNow();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&rNow)rNow();});
 $('rendB').addEventListener('click',()=>{rSonido();playRender();});
 $('rVer').addEventListener('click',()=>{rSonido();playRender();});
