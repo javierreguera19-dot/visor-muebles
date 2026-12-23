@@ -183,7 +183,6 @@ body:not(.ed) #galG .dl{display:none}
       <h3>Enlace para el cliente <span id="cNom"></span></h3>
       <div class="row"><input id="cTit" type="text" placeholder="Título que verá el cliente" aria-label="Título que verá el cliente"></div>
       <p class="note">Acabados que puede elegir:</p>
-      <div id="cAc" class="row"></div>
       <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cVer" hidden>Ver como cliente</button><button id="cCopia" hidden>Copiar mensaje</button></div>
       <p class="note" id="cNote">El cliente ve solo este proyecto en 3D. Lo abre quien tenga el enlace. Necesita la clave de GitHub del paso 2.</p>
     </div>
@@ -651,7 +650,7 @@ addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue
 // ---------- enlace para el cliente ----------
 // Solo salen formas y colores, sin nombres, medidas ni despiece, y cifrado con la clave de ese proyecto (cliente.html).
 const CAC=[['Nogal','#553f2e',1],['Wengué','#40302a',1],['Roble','#b98d5c',1],['Cashmere','#b9ab9b'],['Antracita','#444c51'],['Blanco','#efeee9']],CEN=[['Clara','#dcd8d0'],['Negra','#232122']];
-function paraCliente(titulo,elegidos){
+function paraCliente(titulo){
   const D=S.data,mm=D.scale||1,out={v:1,t:titulo,m:[],mv:[],g:[],ac:[],c:[]},cI={},modulo=n=>(/^([^.]+)\./.exec(n)||[0,''])[1];
   const P=D.pieces.map(pc=>{const b=bbx(pc),t=rTipo(pc,b),n=rNombre(base(pc.n));return {pc,t,n,mod:modulo(pc.n),b:{a:b.a.map(v=>v*mm),b:b.b.map(v=>v*mm),s:b.s.map(v=>v*mm)},key:rKey(pc,t)};});
   const mid=(b,j)=>(b.a[j]+b.b[j])/2,puerta=q=>/puerta/.test(q.n)&&q.t.front,cajon=q=>q.t.front&&!puerta(q)&&/caj/.test(q.n);
@@ -683,15 +682,15 @@ function paraCliente(titulo,elegidos){
     q.mv=out.mv.length;out.mv.push({t:'g',o:o.map(v=>Math.round(v*10)/10),ax:eje,a:+(g*(flap?1.45:1.53)).toFixed(3)});});
   // cajón detrás de puertas: se abren y se cierran con él
   P.filter(q=>q.cj).forEach(q=>{const w=q.b.s[0]<q.b.s[2]?2:0,D2=P.filter(x=>puerta(x)&&x.mod===q.mod&&x.mv!=null&&x.b.a[w]<q.b.b[w]-5&&x.b.b[w]>q.b.a[w]+5&&x.b.a[1]<q.b.b[1]-5&&x.b.b[1]>q.b.a[1]+5).map(x=>x.mv);if(D2.length)out.mv[q.mv].p=D2;});
-  // grupos con acabado a elegir: frentes y vistos del mismo material, y la encimera
+  // grupos con el mismo acabado: frentes y vistos del mismo material, y la encimera
   const conPuertas=new Set(P.filter(puerta).map(q=>q.mod)),G=new Map();
   P.forEach(q=>{if(q.t.st||!(q.t.front||q.t.od===8)||(cajon(q)&&q.mod&&conPuertas.has(q.mod)))return;(G.get(q.key)||G.set(q.key,[]).get(q.key)).push(q);});
   const enc=k=>/encimera/.test(plano(k)),fr=[...G].filter(([k])=>!enc(k)),bajo=v=>Math.max(...v.map(q=>q.b.b[1]))<1100;
   const ac=(n,c,w)=>{let i=out.ac.findIndex(a=>a.n===n&&a.c===c);if(i<0){i=out.ac.length;out.ac.push(Object.assign({n,c},w?{w:1}:{}));}return i;};
   [...G].forEach(([k,v])=>{
-    const e=enc(k),q=rColor(k),L=e?CEN:CAC.filter(a=>elegidos.includes(a[0])),f=L.map(a=>ac(...a)),pk=plano(k),nom=(e?CEN:CAC).find(a=>pk.includes(plano(a[0])));
-    let x=nom?f.findIndex(i=>out.ac[i].n===nom[0]):-1;if(x<0){f.unshift(ac(nom?nom[0]:'Actual',q.c,q.w));x=0;}
-    const gi=out.g.length;v.forEach(p=>p.g=gi);out.g.push({n:e?'Encimera':fr.length<2?'Frentes':bajo(v)?'Muebles bajos':fr.filter(z=>!bajo(z[1])).length<2?'Columnas y altos':'Frentes '+(gi+1),f,x:f[x]});});
+    const e=enc(k),q=rColor(k),pk=plano(k),nom=(e?CEN:CAC).find(a=>pk.includes(plano(a[0])));
+    const x=ac(nom?nom[0]:'Actual',q.c,q.w),f=[x];
+    const gi=out.g.length;v.forEach(p=>p.g=gi);out.g.push({n:e?'Encimera':fr.length<2?'Frentes':bajo(v)?'Muebles bajos':fr.filter(z=>!bajo(z[1])).length<2?'Columnas y altos':'Frentes '+(gi+1),f,x});});
   const mete=(pc,o)=>out.m.push(Object.assign({p:mm===1?pc.p:pc.p.map(v=>Math.round(v*mm*10)/10),i:pc.i||[]},o));
   P.forEach(q=>{if(q.t.st==='techo')return;mete(q.pc,q.t.st?{c:color(q.t.st==='suelo'?'Suelo':'Paredes'),r:q.t.st}:Object.assign(q.g!=null?{g:q.g}:{c:color(q.key)},q.mv!=null?{m:q.mv}:{},{e:1}));});
   (D.deco||[]).forEach(pc=>{const q=pc.a!=null&&P[pc.a];mete(pc,Object.assign({c:color(pc.mat)},q&&q.mv!=null?{m:q.mv}:{},pc.s?{s:1}:{}));});
@@ -708,14 +707,13 @@ const azar=n=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let o='';while(o.length
 const cliGuarda=()=>{try{return JSON.parse(localStorage.getItem('clientes')||'{}')}catch(e){return {}}};
 const cliUrl=c=>location.origin+location.pathname.replace(/[^/]*$/,'')+'cliente.html?p='+c.slug+'&k='+c.k; // la clave va en el enlace: el cliente no escribe nada
 const cliTexto=c=>c.t+' en 3D\n'+cliUrl(c);
-CAC.forEach(([n])=>{const l=document.createElement('label'),i=document.createElement('input');l.className='row';l.style.minHeight='44px';i.type='checkbox';i.checked=true;i.value=n;i.style.cssText='min-height:0;width:20px;height:20px';l.append(i,n);$('cAc').append(l);});
 function cAdmin(){const ok=S.data&&S.cur&&S.cur!=='demo',c=ok&&cliGuarda()[S.cur];$('cCrea').disabled=!ok;if($('cTit').dataset.id!==S.cur){$('cTit').dataset.id=S.cur||'';$('cTit').value=c?c.t:ok?((S.models.find(m=>m.id===S.cur)||{}).name||'').replace(/_/g,' '):'';}
   $('cNom').textContent=$('curName').textContent;$('cVer').hidden=$('cCopia').hidden=!c;$('cCrea').textContent=c?'Actualizar enlace':'Crear enlace';$('cNote').style.whiteSpace='pre-line';$('cNote').textContent=c?cliTexto(c):'El cliente ve solo este proyecto en 3D. Lo abre quien tenga el enlace. Necesita la clave de GitHub del paso 2.';}
 $('cCrea').addEventListener('click',async()=>{
   const tok=ghTok()||$('ghTok').value.trim(),n=$('cNote'),id=S.cur,t=$('cTit').value.trim();if(!t){n.textContent='Escribe el título.';return;}
   if(!tok){n.textContent='Pega antes la clave de GitHub en el paso 2.';return;}
-  const el=[...$('cAc').querySelectorAll('input:checked')].map(i=>i.value);$('cCrea').disabled=true;n.textContent='Creando…';
-  try{const g=cliGuarda(),c={slug:(g[id]||{}).slug||azar(10),k:(g[id]||{}).k||azar(8),t};await ghPut('clientes/'+c.slug+'.enc',await cifra(JSON.stringify(paraCliente(t,el)),c.k),tok);
+  $('cCrea').disabled=true;n.textContent='Creando…';
+  try{const g=cliGuarda(),c={slug:(g[id]||{}).slug||azar(10),k:(g[id]||{}).k||azar(8),t};await ghPut('clientes/'+c.slug+'.enc',await cifra(JSON.stringify(paraCliente(t)),c.k),tok);
     try{localStorage.setItem('ghToken',tok);localStorage.setItem('clientes',JSON.stringify(Object.assign(cliGuarda(),{[id]:c})));}catch(e){}ghUi();cAdmin();n.textContent=cliTexto(c)+'\n\nFunciona en 1 o 2 minutos.';
   }catch(e){n.textContent='No se pudo crear: '+(e.message||e);}
   $('cCrea').disabled=false;
