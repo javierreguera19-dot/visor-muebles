@@ -33,13 +33,22 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
 #empty h2{font-size:32px;line-height:1.05;margin:0}
 #empty p{margin:0 auto;max-width:34ch;color:var(--mute)}
-#info{background:var(--sheet);border-top:3px solid var(--acc);padding:12px max(4vw,16px,env(safe-area-inset-left,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-#info b{font-size:22px;line-height:1.1}
-#info small{color:var(--mute);font-size:15px}
+#info{background:var(--sheet);border-top:3px solid var(--acc);padding:8px max(4vw,16px,env(safe-area-inset-left,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+#info b{font-size:16px;line-height:1.15}
+#info small{color:var(--mute);font-size:13px}
 #info .act{grid-row:1/3;grid-column:2;display:flex;gap:8px}
 #info .nav{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
 #info .nav button{flex:1;font-size:18px}
 #info .nav #pIso{flex:2;font-size:16px}
+/* pieza tocada en la pantalla: solo una línea abajo y, en el móvil, sin cabecera. ▴ abre la ficha entera */
+body:not(.pz) #pMas,.pz #hint{display:none}
+.pz:not(.det) #info{grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;gap:0 6px;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+.pz:not(.det) #info :is(.act,.nav){display:contents}
+.pz:not(.det) #info :is(#pQr,#pIso,#pCount,.ficha,.est){display:none}
+.pz:not(.det) #info button{grid-row:1/3;padding:0;font-size:18px}
+.pz:not(.det) #pPrev{grid-column:2}.pz:not(.det) #pNext{grid-column:3}.pz:not(.det) #pMas{grid-column:4}.pz:not(.det) #pClear{grid-column:5}
+.pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:14px;align-self:end}.pz:not(.det) #info small{font-size:12px;align-self:start}
+@media (max-width:600px),(max-height:500px){.pz header{display:none}.pz #bar{padding-top:calc(10px + env(safe-area-inset-top,0px))}}
 #pIso[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .est{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 #info .est button{min-height:46px;padding:0 4px;font-size:14px;line-height:1.1}
@@ -56,7 +65,7 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #avHoras{padding:12px}#avTot{font-size:24px;line-height:1.1}#avHf{margin-top:8px}#avH{flex:1;width:0}#avLis{margin-top:8px}#avLis summary{min-height:36px;cursor:pointer;color:var(--mute)}#avReg div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-top:1px solid var(--line);padding:4px 0}#avReg button{min-height:38px;font-size:14px}
 #avLock .lk{display:flex;gap:8px;margin-bottom:6px}#avLock .lk input{flex:1}#avLock small{color:var(--mute);font-size:14px}
 .avsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.avsum div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.avsum b{display:block;font-size:20px}
-#info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:6px;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+#info .ficha{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:4px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
 #info .ficha span{color:var(--mute)}#info .ficha svg{grid-row:1/5;grid-column:2;align-self:center}
 #pCount{align-self:center;color:var(--mute);font-size:14px;flex:none}
 #admin{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5}
@@ -201,7 +210,7 @@ body:not(.ed) #galG .dl{display:none}
 <section id="info" hidden>
   <b id="pName"></b>
   <small id="pDims"></small>
-  <div class="act"><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
+  <div class="act"><button id="pMas" aria-expanded="false" aria-label="Ver ficha de la pieza">▴</button><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
   <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><span id="pCount"></span><button id="pIso" aria-pressed="false">Ver sola</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
   <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
@@ -297,6 +306,10 @@ let group=new THREE.Group();scene.add(group);
 let meshes=[],esc=null,tour=null,ao3d=null;
 const AJ={luz:'normal',ao:0,fov:34}; // botón Ajustes: valen para la vista 3D, el render y las descargas; al recargar vuelven a estos
 function size(){const w=stage.clientWidth,bajo=!$('aj').hidden&&innerWidth<=600?$('aj').offsetHeight:0,h=stage.clientHeight-bajo;renderer.domElement.style.height=bajo?h+'px':'';renderer.setSize(w,h,false);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix();if(tour)tour.encaja();pide();}
+function reajusta(cambio){ // cambia el alto de la vista y el mueble sigue ocupando lo mismo
+  const lejos=()=>{const c=cam.clone(),d=cam.position.clone().sub(ctl.target).normalize();esc.encuadra(c,Math.atan2(d.x,d.z),Math.asin(Math.max(-1,Math.min(1,d.y))),cam.fov,1.12,1.25);return c.position.distanceTo(esc.ce);};
+  const a=esc&&!tour&&lejos();cambio();size();if(!a)return;const k=lejos()/a;if(Math.abs(k-1)>1e-6){cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ctl.update();}
+}
 const ro=new ResizeObserver(size);ro.observe(stage);
 (function loop(){requestAnimationFrame(loop);if(S.rend)return;if(tour)tour.paso();ctl.update();if(!sucio)return;sucio=false;
   if(esc)esc.muros.forEach(q=>{if(q.on)q.m.visible=q.ve(cam.position);}); // la pared que tapa el mueble se quita
@@ -432,19 +445,19 @@ function select(k,fromHash){
   if(k>=0)ajustes(false);
   S.sel=k;
   paint();
-  if(k<0){if(S.iso){S.iso=false;$('pIso').setAttribute('aria-pressed','false');paint();view(S.lastView||'iso');}$('info').hidden=true;if(!fromHash&&S.cur)setHash('m'+S.cur);return;}
+  if(k<0){if(S.iso){S.iso=false;$('pIso').setAttribute('aria-pressed','false');paint();view(S.lastView||'iso');}reajusta(()=>{$('info').hidden=true;document.body.classList.remove('pz');});if(!fromHash&&S.cur)setHash('m'+S.cur);return;}
   const pc=S.data.pieces[k];
   $('pName').textContent=pc.n;
   $('pDims').textContent=dims(pc).join(' × ')+' mm';
   $('pCount').textContent=(k+1)+' / '+S.data.pieces.length;
+  reajusta(()=>{$('info').hidden=false;ficha(pc);if(window.estRender)estRender();});
   if(S.iso)view(S.lastView||'iso');
-  $('info').hidden=false;
-  ficha(pc);
-  if(window.estRender)estRender();
   if(!fromHash&&S.cur)setHash('m'+S.cur+'-p'+k);
 }
 function setHash(h){try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}}
 
+function detalle(v){document.body.classList.toggle('det',v);$('pMas').textContent=v?'▾':'▴';$('pMas').setAttribute('aria-expanded',v);$('pMas').setAttribute('aria-label',v?'Ocultar ficha de la pieza':'Ver ficha de la pieza');}
+$('pMas').addEventListener('click',()=>reajusta(()=>detalle(!document.body.classList.contains('det'))));
 let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{
@@ -454,6 +467,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
   const hit=rc.intersectObjects(meshes.filter(m=>m.visible),false)[0];
+  if(hit&&!document.body.classList.contains('pz'))reajusta(()=>{document.body.classList.add('pz');detalle(false);});
   select(hit?hit.object.userData.k:-1);
 });
 
@@ -1057,9 +1071,7 @@ $('rVer').addEventListener('click',()=>{rSonido();playRender();});
 $('scan').addEventListener('click',rSonido);
 $('save').addEventListener('click',rSonido,true);
 // ---------- ajustes: luz, sombras en las esquinas y campo de visión ----------
-function ajustes(ver){if($('aj').hidden===!ver)return;$('aj').hidden=!ver;$('ajB').setAttribute('aria-expanded',ver);
-  const lejos=()=>{const c=cam.clone(),d=cam.position.clone().sub(ctl.target).normalize();esc.encuadra(c,Math.atan2(d.x,d.z),Math.asin(Math.max(-1,Math.min(1,d.y))),cam.fov,1.12,1.25);return c.position.distanceTo(esc.ce);};
-  const a=esc&&lejos();size();if(a){const k=lejos()/a;if(Math.abs(k-1)>1e-6){cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ctl.update();}}} // en el móvil la vista cambia de alto: el mueble sigue ocupando lo mismo
+function ajustes(ver){if($('aj').hidden===!ver)return;reajusta(()=>{$('aj').hidden=!ver;$('ajB').setAttribute('aria-expanded',ver);});}
 function ajPon(q){
   Object.assign(AJ,q);
   document.querySelectorAll('#aj .op button').forEach(b=>b.setAttribute('aria-pressed',String(String(AJ[b.dataset.k])===b.dataset.v)));
