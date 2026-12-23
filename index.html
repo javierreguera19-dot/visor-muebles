@@ -84,9 +84,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 #qrbox .card{background:#fff;color:#111;border-radius:12px;padding:20px;display:grid;gap:10px;justify-items:center;max-width:340px}
 #qrbox .card p{margin:0;font-size:14px;word-break:break-all;text-align:center}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
-#rec{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));background:var(--sheet);border-top:3px solid var(--acc)}
-#rec div{flex:1}#rec b{display:block;font-size:20px;line-height:1.15;overflow-wrap:anywhere}#rec small{color:var(--mute);font-size:14px}
-@media (max-width:600px){#rec{flex-wrap:wrap}#rec div{flex:1 0 100%}#rec button{flex:1 1 auto}}
+#recX{position:absolute;top:12px;right:max(16px,env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;font-size:24px;line-height:1;background:var(--sheet)}
 #stage.rec #bar,#stage.rec #hint{display:none}
 #aj{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:66px;width:340px;max-height:calc(100% - 82px);overflow:auto;box-sizing:border-box;padding:16px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;display:grid;gap:14px;touch-action:pan-y}
 #aj[hidden]{display:none}
@@ -193,7 +191,7 @@ body:not(.ed) #galG .dl{display:none}
     <div><label for="ajFov"><b>Campo de visión</b> <output id="ajFovN" for="ajFov"></output></label><input id="ajFov" type="range" min="20" max="70" step="1"></div>
     <div class="pie"><button id="ajR">Restablecer</button><button id="ajX" class="pri">Cerrar</button></div>
   </div>
-  <div id="rec" hidden><div aria-live="polite"><b id="recT"></b><small id="recN"></small></div><button id="recA" aria-pressed="false">Automático</button><button id="recX">Salir</button><button id="recS" class="pri">Siguiente</button></div>
+  <button id="recX" aria-label="Salir del recorrido" hidden>×</button>
   <div id="empty" hidden>
     <h2>Aún no hay muebles</h2>
     <p>Sube desde el ordenador un mueble exportado de PolyBoard (Archivo → Exportar 3DS).</p>
@@ -298,7 +296,7 @@ ctl.addEventListener('change',()=>pide());renderer.domElement.addEventListener('
 let group=new THREE.Group();scene.add(group);
 let meshes=[],esc=null,tour=null,ao3d=null;
 const AJ={luz:'normal',ao:0,fov:34}; // botón Ajustes: valen para la vista 3D, el render y las descargas; al recargar vuelven a estos
-function size(){const w=stage.clientWidth,bajo=tour?$('rec').offsetHeight:!$('aj').hidden&&innerWidth<=600?$('aj').offsetHeight:0,h=stage.clientHeight-bajo;renderer.domElement.style.height=bajo?h+'px':'';renderer.setSize(w,h,false);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix();if(tour)tour.encaja();pide();}
+function size(){const w=stage.clientWidth,bajo=!$('aj').hidden&&innerWidth<=600?$('aj').offsetHeight:0,h=stage.clientHeight-bajo;renderer.domElement.style.height=bajo?h+'px':'';renderer.setSize(w,h,false);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix();if(tour)tour.encaja();pide();}
 const ro=new ResizeObserver(size);ro.observe(stage);
 (function loop(){requestAnimationFrame(loop);if(S.rend)return;if(tour)tour.paso();ctl.update();if(!sucio)return;sucio=false;
   if(esc)esc.muros.forEach(q=>{if(q.on)q.m.visible=q.ve(cam.position);}); // la pared que tapa el mueble se quita
@@ -451,7 +449,7 @@ let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
-  if(tour)return tour.toca();
+  if(tour)return tour.sigue(); // un toque adelanta al paso siguiente; el recorrido sigue solo
   const r=renderer.domElement.getBoundingClientRect();
   const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
@@ -1154,7 +1152,7 @@ function recorrido(){
   const extra=Q.lados.map(q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p.map(v=>v*u),3));g.computeVertexNormals();mio.push(g);const m=new THREE.Mesh(g,metal);m.castShadow=m.receiveShadow=true;group.add(m);mueve.push({m,i:q.m});return m;});
   const luz=new THREE.PointLight(0xfff4e6,0,0,0);group.add(luz);
   const val=def.map(()=>0),pon=()=>{mueve.forEach(({m,i})=>{const d=def[i],e=val[i];if(d.t==='c')m.position.set(...d.d.map(x=>x*e*u));else{m.rotation.set(0,0,0);m.rotation[d.ax]=d.a*e;const o=V(...d.o).multiplyScalar(u);m.position.copy(o).sub(o.clone().applyEuler(m.rotation));}});pide(true);};
-  let n=-1,ini=0,A=null,B=null,va=[],vb=[],volando=false,auto=false,quieta=0,parado=-1e9;const DUR=quieto?1:1100,PAUSA=1900; // PAUSA: lo que se queda en cada paso en automático
+  let n=-1,ini=0,A=null,B=null,va=[],vb=[],volando=false,gira=false,quieta=0;const DUR=quieto?1:1100,PAUSA=1900; // PAUSA: lo que se queda en cada paso
   const camara=z=>{ // desde dónde se mira cada paso
     if(!z.c){const c=cam.clone();esc.encuadra(c,...esc.final);return {p:c.position.clone(),c:esc.ce.clone(),f:c.fov,l:0};}
     const d=V(0,0,0);d.setComponent(z.ax,z.s);const r=V(0,1,0).cross(d),w=z.b[0]-z.a[0],h=z.b[1]-z.a[1];
@@ -1175,22 +1173,16 @@ function recorrido(){
   const ir=i=>{
     n=i;const z=pasos[n];va=val.slice();vb=def.map((_,k)=>z.abre[k]||0);
     A={p:cam.position.clone(),c:ctl.target.clone(),f:cam.fov,l:luz.intensity};ini=performance.now();volando=true;ctl.enabled=false;
-    $('recT').textContent=z.t;$('recN').textContent='Paso '+(n+1)+' de '+pasos.length+(z.vista?' · '+z.vista:n||auto?'':' · toca la pantalla para seguir');$('recS').textContent=n<pasos.length-1?'Siguiente':'Terminar';
-    size();}; // el texto cambia el alto de la vista: size() coloca la cámara
+    $('stage').dataset.paso=n+1;size();}; // size() coloca la cámara
   const encaja=()=>{const v=val.slice();val.splice(0,val.length,...vb);pon();B=camara(pasos[n]);val.splice(0,val.length,...v);pon();if(!volando)aplica(1);};
-  const pasa=v=>{auto=v;quieta=performance.now();$('recA').textContent=v?'Pausar':'Automático';$('recA').setAttribute('aria-pressed',v);};
-  const agarra=()=>{if(auto){pasa(false);parado=performance.now();}}; // al girar la vista con el dedo, el automático se para
-  const fin=()=>{if(!tour)return;tour=null;pasa(false);ctl.removeEventListener('start',agarra);mueve.forEach(({m})=>{m.position.set(0,0,0);m.rotation.set(0,0,0);});group.remove(luz,...extra);mio.forEach(x=>x.dispose());
-    ctl.enabled=true;S.mode=modo;$('stage').classList.remove('rec');$('rec').hidden=true;size();paint();view('iso');if(gest)abreGestion();};
+  const agarra=()=>{gira=true;},suelta=()=>{gira=false;quieta=performance.now();}; // mientras se gira la vista con el dedo, espera
+  const fin=()=>{if(!tour)return;tour=null;ctl.removeEventListener('start',agarra);ctl.removeEventListener('end',suelta);renderer.domElement.removeEventListener('pointercancel',suelta);mueve.forEach(({m})=>{m.position.set(0,0,0);m.rotation.set(0,0,0);});group.remove(luz,...extra);mio.forEach(x=>x.dispose());
+    ctl.enabled=true;S.mode=modo;$('stage').classList.remove('rec');$('recX').hidden=true;size();paint();view('iso');if(gest)abreGestion();};
   tour={fin,encaja,sigue(){if(volando)aplica(1);if(n<pasos.length-1)ir(n+1);else fin();},
-    toca(){if(auto)return pasa(false);if(performance.now()-parado>800)tour.sigue();}, // un toque para el automático; si no está puesto, pasa al siguiente
-    auto(){pasa(!auto);if(auto&&!volando)tour.sigue();},
-    paso(){const t=performance.now();if(volando){aplica(Math.min(1,(t-ini)/DUR));quieta=t;}else if(auto&&t-quieta>PAUSA)tour.sigue();},get n(){return n;},pasos,aplica};
-  $('stage').classList.add('rec');$('rec').hidden=false;ctl.addEventListener('start',agarra);ir(0);
+    paso(){const t=performance.now();if(volando){aplica(Math.min(1,(t-ini)/DUR));quieta=t;}else if(!gira&&t-quieta>PAUSA)tour.sigue();},get n(){return n;},pasos,aplica};
+  $('stage').classList.add('rec');$('recX').hidden=false;ctl.addEventListener('start',agarra);ctl.addEventListener('end',suelta);renderer.domElement.addEventListener('pointercancel',suelta);ir(0);
 }
 $('recB').addEventListener('click',recorrido);
-$('recS').addEventListener('click',()=>tour&&tour.sigue());
-$('recA').addEventListener('click',()=>tour&&tour.auto());
 $('recX').addEventListener('click',()=>tour&&tour.fin());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tour)tour.fin();});
 
