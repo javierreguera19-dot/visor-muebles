@@ -98,6 +98,33 @@ body.roll .lab.lM{padding:2mm;grid-template-columns:1fr 24mm;grid-template-rows:
 .lM .cells b{display:block;font-size:9pt;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lM .q{grid-row:2/4;grid-column:2}
 .lM .st{display:flex;gap:1mm}.lM .st span{flex:1;border:.35mm solid #000;font-size:5.4pt;text-align:center;padding:.8mm 0;border-radius:.8mm}
+/* N ficha completa */
+body.roll .lab.lN{display:grid;grid-template-columns:1fr 25mm;grid-template-rows:6mm 1fr 5.5mm}
+.lN .hd{grid-column:1/3;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 2.5mm;font:700 7pt 'JetBrains Mono'}
+.lN .l{padding:1.4mm 2mm 0 2.5mm;display:grid;grid-template-columns:1fr 30mm;gap:0 2mm;min-width:0}
+.lN h2{grid-column:1/3;margin:0;font:700 13pt/1 'Archivo Narrow';text-transform:uppercase}
+.lN .dim{grid-column:1/3;font:700 9pt 'JetBrains Mono';margin:.4mm 0 .8mm}
+.lN dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.1mm 1.5mm;font:400 5.6pt/1.25 'JetBrains Mono'}.lN dt{font-weight:700}.lN dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lN .pl{width:30mm;height:12mm}
+.lN .ed{grid-column:1/3;display:grid;grid-template-columns:repeat(4,1fr);gap:.6mm;margin-top:.6mm}.lN .ed div{border:.25mm solid #000;padding:.3mm .8mm;font:400 5pt/1.2 'JetBrains Mono'}.lN .ed b{display:block;font-size:4.9pt}.lN .ed .x{background:#000;color:#fff}
+.lN .q{padding:1.4mm 2.5mm 0 0;display:flex;flex-direction:column;gap:.8mm;align-items:center}.lN .q small{font:700 5pt/1.2 'JetBrains Mono';text-align:center}
+.lN .ft{grid-column:1/3;border-top:.35mm solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 2.5mm;font:500 5.6pt 'Space Grotesk'}.lN .ft i{display:inline-block;width:2.2mm;height:2.2mm;border:.25mm solid #000;margin-right:.6mm;vertical-align:-.5mm}
+/* O cuadrícula densa */
+body.roll .lab.lO{padding:1.5mm;display:grid;grid-template-columns:repeat(4,1fr) 23mm;grid-template-rows:auto repeat(4,1fr) auto;gap:.7mm}
+.lO .t{grid-column:1/5;min-width:0;display:flex;align-items:center;gap:1.5mm;border-bottom:.5mm solid #000;padding-bottom:.6mm}.lO .t .guy{width:8mm;height:8mm}.lO .t h2{margin:0;font:700 12pt/1 'Archivo Narrow';text-transform:uppercase;flex:1}.lO .t span{font:700 6pt 'JetBrains Mono';text-align:right}
+.lO .c{border:.25mm solid #000;border-radius:.6mm;padding:.3mm .8mm;font:400 4.8pt/1.15 'JetBrains Mono';text-transform:uppercase;overflow:hidden}.lO .c b{display:block;font-size:7pt;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lO .ce b{font-size:5.3pt}.lO .w2{grid-column:span 2}.lO .k{background:#000;color:#fff}
+.lO .q .qr{width:21mm}.lO .q{grid-column:5;grid-row:1/6;display:flex;flex-direction:column;gap:.6mm;align-items:center}.lO .q small{font:700 4.8pt 'JetBrains Mono';text-align:center}
+.lO .st{grid-column:1/6;display:flex;gap:.7mm}.lO .st span{flex:1;border:.25mm solid #000;font:500 5pt 'Space Grotesk';padding:.5mm 1mm;border-radius:.6mm}.lO .st span:after{content:'_______';color:#999;margin-left:.6mm;font-size:4pt}
+/* P plano grande con tabla */
+body.roll .lab.lP{display:grid;grid-template-columns:1fr 24mm;grid-template-rows:auto 1fr auto;border:.5mm solid #000}
+.lP .hd{grid-column:1/3;display:flex;justify-content:space-between;align-items:baseline;padding:.8mm 2mm;border-bottom:.4mm solid #000}.lP .hd h2{margin:0;font:700 12pt/1 'Archivo Narrow';text-transform:uppercase}.lP .hd span{font:700 6.5pt 'JetBrains Mono'}
+.lP .dr{display:flex;align-items:center;justify-content:center;border-right:.4mm solid #000}.lP .dr .pl{width:60mm;height:24mm}
+.lP .q{padding:1mm 1.5mm;display:flex;flex-direction:column;align-items:center;gap:.5mm}.lP .q small{font:700 4.8pt 'JetBrains Mono';text-align:center}
+.lP table{grid-column:1/3;border-collapse:collapse;font:400 5pt/1.2 'JetBrains Mono';width:100%}.lP td{border-top:.3mm solid #000;border-right:.25mm solid #000;padding:.3mm 1mm;white-space:nowrap}.lP td:last-child{border-right:0}.lP td b{display:block;font-size:6.4pt}
+.g{grid-template-columns:repeat(2,100mm)}
+body.roll .lab.lN .q .qr,body.roll .lab.lP .q .qr{width:21mm}body.roll .lab.lO .q .qr{width:21mm}
+.lN .q .qr img,.lO .q .qr img,.lP .q .qr img{width:100%!important;height:auto!important}
 .lab .q .logo{display:block;width:21mm;height:5.6mm}body.roll .lab .q .logo{width:28mm;height:7.5mm}.lab .q .qr{line-height:0}</style>
 </head>
 <body>
@@ -111,7 +138,7 @@ body.roll .lab.lM{padding:2mm;grid-template-columns:1fr 24mm;grid-template-rows:
   </div>
   <div class="row">
     <label>Formato<select id="fmt"><option value="roll">Rollo Zebra 100 × 50 mm</option><option value="a4">Hoja A4 3 × 8 (70 × 37 mm)</option></select></label>
-    <label>Diseño (rollo)<select id="dis"><option value="mod">Moderno: cabecera negra, silueta y casillas</option><option value="J">J · Franja negra con nº de pieza</option><option value="K">K · Plano técnico con cotas</option><option value="L">L · Ticket con medida gigante</option><option value="M">M · Datos en casillas + silueta</option><option value="cla">Clásico: logo MILANO</option></select></label>
+    <label>Diseño (rollo)<select id="dis"><option value="mod">Moderno: cabecera negra, silueta y casillas</option><option value="J">J · Franja negra con nº de pieza</option><option value="K">K · Plano técnico con cotas</option><option value="L">L · Ticket con medida gigante</option><option value="M">M · Datos en casillas + silueta</option><option value="N">N · Ficha completa (máxima información)</option><option value="O">O · Cuadrícula de 14 datos + silueta</option><option value="P">P · Plano grande con tabla</option><option value="cla">Clásico: logo MILANO</option></select></label>
     <label>Silueta<select id="sil"><option value="C">C · Clavando en el banco</option><option value="D">D · Serrando</option><option value="E">E · Tablero al hombro</option><option value="F">F · Midiendo</option><option value="G">G · Taladrando</option><option value="H">H · Cepillando en el banco</option><option value="I">I · Clavando de rodillas</option><option value="0">Sin silueta</option></select></label>
     <label>Empezar en la etiqueta nº<input id="skip" type="number" min="1" max="24" value="1" style="width:90px"></label>
     <button id="print" class="red" disabled>Imprimir</button>
@@ -139,7 +166,7 @@ function parse(txt){
     const c=line.split(';');if(c.length<12||!num(c[0]))continue;
     const mat=(c[3]||'').trim(),th=(mat.match(/(\d+(?:[.,]\d+)?)/)||[])[1]||'';
     out.push({L:c[0],W:c[1],q:Math.max(1,parseInt(c[2])||1),mat,ref:(c[5]||'').trim(),
-      e:{L1:c[9]==='1',L2:c[10]==='1',W1:c[6]==='1',W2:c[7]==='1'},eL:num(c[11]),eW:num(c[8]),th,cn:[...new Set(c.slice(12,16).map(x=>(x||'').trim()).filter(Boolean))]});
+      e:{L1:c[9]==='1',L2:c[10]==='1',W1:c[6]==='1',W2:c[7]==='1'},eL:num(c[11]),eW:num(c[8]),th,en:{L1:(c[13]||'').trim(),L2:(c[12]||'').trim(),W1:(c[14]||c[15]||'').trim(),W2:(c[15]||c[14]||'').trim()},cn:[...new Set(c.slice(12,16).map(x=>(x||'').trim()).filter(Boolean))]});
   }
   return out;
 }
@@ -181,8 +208,37 @@ function planoK(r){
    `<path d="M${x} ${y+h+7} H${x+w} M${x} ${y+h+4} v6 M${x+w} ${y+h+4} v6 M${x-9} ${y} V${y+h} M${x-12} ${y} h6 M${x-12} ${y+h} h6" stroke="#000" stroke-width=".8"/>`+
    `<text x="${x+w/2}" y="${y+h+15}" font-size="8" text-anchor="middle" ${ft}>${fmt(L)}</text><text x="${x-13}" y="${y+h/2+3}" font-size="8" text-anchor="end" ${ft}>${fmt(W)}</text></svg>`;
 }
+const sideNm=s=>(s||'').replace(/^.*?\s-\s*/,'')||'Canto';
+function calc(r){const L=num(r.L),W=num(r.W),th=num(r.th)||0,m2=L*W/1e6;
+  const cm=((r.e.L1?L:0)+(r.e.L2?L:0)+(r.e.W1?W:0)+(r.e.W2?W:0))/1000;
+  const f=(x,d)=>x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+  return {m2:f(m2,2),kg:th?f(m2*th/1000*680,1):'-',cm:f(cm,2)};}
+function sideTxt(r,k){if(!r.e[k])return 'Sin canto';const t=k[0]==='L'?r.eL:r.eW;const n=sideNm(r.en&&r.en[k]);return /\d/.test(n)||!t?n:n+' '+fmt(t);}
+function planoN(r){
+  const L=num(r.L),W=num(r.W);let w=100,h=100*W/L;if(h>30){h=30;w=30*L/W;}w=Math.max(w,14);h=Math.max(h,5);
+  const x=22+(100-w)/2,y=10+(30-h)/2,ft='font-family="JetBrains Mono,monospace"',s=(k,x1,y1,x2,y2)=>r.e[k]?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="4"/>`:'';
+  const lab=r.e.L1?sideTxt(r,'L1'):r.e.L2?'Canto abajo: '+sideTxt(r,'L2'):'';
+  return `<svg viewBox="-6 0 146 56" class="pl"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1"/>${s('L1',x,y,x+w,y)}${s('L2',x,y+h,x+w,y+h)}${s('W1',x,y,x,y+h)}${s('W2',x+w,y,x+w,y+h)}`+
+   `<path d="M${x} ${y+h+7} H${x+w} M${x} ${y+h+4} v6 M${x+w} ${y+h+4} v6 M${x-8} ${y} V${y+h} M${x-11} ${y} h6 M${x-11} ${y+h} h6" stroke="#000" stroke-width=".7"/>`+
+   `<text x="${x+w/2}" y="${Math.min(y+h+15,55)}" font-size="7" text-anchor="middle" font-weight="700" ${ft}>${fmt(L)}</text><text x="${x-12}" y="${y+h/2+2.5}" font-size="7" text-anchor="end" font-weight="700" ${ft}>${fmt(W)}</text>`+
+   (lab?`<text x="${x+w/2}" y="${y-2.5}" font-size="5" text-anchor="middle" ${ft}>${esc(lab.toUpperCase())}</text>`:'')+`</svg>`;
+}
 function labX(d,r,i,n,proj){
   const nn=String(i).padStart(2,'0'),NN=String(n).padStart(2,'0'),P=esc(proj||mName()),Q=`<div class="qr" data-q="${esc(qrText(r))}"></div>`,ct=esc(cantoTxt(r)),M=esc(r.mat);
+  const c=calc(r),mu=esc(mName()||'-'),sd=k=>esc(sideTxt(r,k)),dm=`${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}`,uds=(r.q||1)+' ud.';
+  if(d==='N')return `<div class="lab lx lN"><div class="hd"><span class="el">${[P,mName()].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span><span style="flex:none">PIEZA ${nn}/${NN}</span></div>`+
+    `<div class="l"><h2 class="el">${esc(r.ref)}</h2><div class="dim">${dm} mm · ${uds}</div><dl><dt>Material</dt><dd>${M}</dd><dt>Superficie</dt><dd>${c.m2} m²</dd><dt>Peso aprox.</dt><dd>${c.kg} kg</dd><dt>Canto total</dt><dd>${c.cm} m</dd><dt>Fecha</dt><dd>${hoy()}</dd></dl>${planoN(r)}`+
+    `<div class="ed">${['L1','L2','W1','W2'].map(k=>`<div class="${r.e[k]?'x':''}">${k} ${k[0]==='L'?'largo':'corto'}<b class="el">${sd(k)}</b></div>`).join('')}</div></div>`+
+    `<div class="q">${Q}<small>VER EN 3D<br>+ FICHA Y MONTAJE</small></div><div class="ft"><span><i></i>Corte</span><span><i></i>Canto</span><span><i></i>Mecan.</span><span><i></i>Montaje</span><span>Operario ________</span></div></div>`;
+  if(d==='O')return `<div class="lab lx lO"><div class="t">${guy()}<h2 class="el">${esc(r.ref)}</h2><span>${P||mu}<br>${nn}/${NN}</span></div><div class="q">${Q}<small>VER EN 3D</small></div>`+
+    `<div class="c k">Largo<b>${fmt(r.L)}</b></div><div class="c k">Ancho<b>${fmt(r.W)}</b></div><div class="c k">Grosor<b>${esc(r.th||'-')}</b></div><div class="c">Cantidad<b>${uds}</b></div>`+
+    `<div class="c w2">Material<b>${M}</b></div><div class="c">m²<b>${c.m2}</b></div><div class="c">Peso<b>${c.kg} kg</b></div>`+
+    ['L1','L2','W1','W2'].map(k=>`<div class="c ce">Canto ${k}<b>${r.e[k]?sd(k):'—'}</b></div>`).join('')+
+    `<div class="c w2">Mueble<b>${mu}</b></div><div class="c">Canto m<b>${c.cm}</b></div><div class="c">Fecha<b>${hoy().slice(0,6)+hoy().slice(8)}</b></div>`+
+    `<div class="st"><span>Corte</span><span>Canto</span><span>Mecan.</span><span>Montaje</span><span>Operario</span></div></div>`;
+  if(d==='P')return `<div class="lab lx lP"><div class="hd"><h2 class="el">${esc(r.ref)}</h2><span class="el">${P?P+' · ':''}${nn}/${NN}</span></div><div class="dr">${planoN(r)}</div><div class="q">${Q}<small>VER EN 3D</small></div>`+
+    `<table><tr><td>MATERIAL<b>${M}</b></td><td>MEDIDA<b>${fmt(r.L)}×${fmt(r.W)}${r.th?'×'+esc(r.th):''}</b></td><td>CANTO<b>${esc(cantoTxt(r).split(' · ')[0])}</b></td><td>CANTIDAD<b>${uds}</b></td></tr>`+
+    `<tr><td>MUEBLE<b>${mu}</b></td><td>SUPERFICIE<b>${c.m2} m² · ${c.kg} kg</b></td><td>CANTO TOTAL<b>${c.cm} m</b></td><td>FECHA<b>${hoy().slice(0,6)+hoy().slice(8)}</b></td></tr></table></div>`;
   if(d==='J')return `<div class="lab lx lJ"><div class="side"><span>PIEZA</span><b>${nn}</b><span>DE ${NN}</span><div class="v">${P}</div></div><div class="mid"><h2>${esc(r.ref)}</h2><div class="dim mono">${dimTxt(r)}</div>`+
     `<table class="mono"><tr><td>Material</td><td class="el">${M}</td></tr><tr><td>Canto</td><td class="el">${ct}</td></tr><tr><td>Mueble</td><td class="el">${esc(mName()||'-')}</td></tr><tr><td>Fecha</td><td>${hoy()}</td></tr></table></div><div class="q">${Q}<small>Escanea y mira<br>el mueble en 3D</small></div></div>`;
   if(d==='K')return `<div class="lab lx lK"><div class="pl">${planoK(r)}</div><div class="q">${Q}<div class="t">VER EN 3D</div></div><div class="ft mono"><div>PIEZA<b>${esc(r.ref)}</b></div><div>MATERIAL<b>${M}</b></div><div>PROYECTO<b>${P||'-'}</b></div><div>Nº<b>${nn}/${NN}</b></div></div></div>`;
@@ -197,8 +253,8 @@ function lab2(r,i,n,proj){
     `<div class="data"><b>Material</b><span>${esc(r.mat)}</span><b>Canto</b><span>${esc(cantoTxt(r))}</span><b>Fecha</b><span>${hoy()}</span></div>${pieza(r)}</div>`+
     `<div class="q"><div class="qr" data-q="${esc(qrText(r))}"></div><small>Escanea para ver<br>el mueble en 3D</small><div class="chk"><span><i></i>Corte</span><span><i></i>Canto</span><span><i></i>Mecan.</span><span><i></i>Montaje</span></div></div></div></div>`;
 }
-['dis','sil'].forEach(id=>{const e=$(id),v=localStorage.getItem('et_'+id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.addEventListener('change',()=>{localStorage.setItem('et_'+id,e.value);$('sil').closest('label').style.display=['mod','M'].includes($('dis').value)?'':'none';rows.length&&render();});});
-$('sil').closest('label').style.display=['mod','M'].includes($('dis').value)?'':'none';
+['dis','sil'].forEach(id=>{const e=$(id),v=localStorage.getItem('et_'+id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.addEventListener('change',()=>{localStorage.setItem('et_'+id,e.value);$('sil').closest('label').style.display=['mod','M','O'].includes($('dis').value)?'':'none';rows.length&&render();});});
+$('sil').closest('label').style.display=['mod','M','O'].includes($('dis').value)?'':'none';
 function render(){
   const list=[];rows.forEach(r=>{for(let i=0;i<r.q;i++)list.push(r)});
   const roll=$('fmt').value==='roll',per=roll?1:24;
@@ -210,7 +266,7 @@ function render(){
   const proj=$('proj').value.trim();
   const sheets=[];
   for(let i=0;i<cells.length;i+=per)sheets.push(cells.slice(i,i+per));
-  $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r&&roll&&'JKLM'.includes($('dis').value)&&$('dis').value.length===1?labX($('dis').value,r,si+1,list.length,proj):r?`<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`:'<div class="lab"></div>').join('')+'</div>').join('');
+  $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r&&roll&&'JKLMNOP'.includes($('dis').value)&&$('dis').value.length===1?labX($('dis').value,r,si+1,list.length,proj):r?`<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`:'<div class="lab"></div>').join('')+'</div>').join('');
   document.querySelectorAll('.qr[data-q]').forEach(el=>{try{new QRCode(el,{text:el.dataset.q,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR';}});
   $('print').disabled=!list.length;
   $('msg').textContent=roll?list.length+' etiquetas de 100 × 50 mm, una por página.':list.length+' etiquetas en '+sheets.length+' hoja'+(sheets.length>1?'s':'')+'.';
