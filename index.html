@@ -92,10 +92,10 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 #galG .dl{flex:none;border-top:1px solid var(--line);align-items:center;justify-content:center;font-size:15px}
 #galG button:focus-visible{outline-offset:-3px}
 #rend.rec{display:grid;place-items:center;background:#111}#rend.rec canvas{object-fit:contain}
-body:not(.dlok) #galG .dl{display:none}
-#dlbox,#pinbox{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
-#dlbox .card,#pinbox .card{background:var(--bg);border-radius:12px;padding:20px;width:min(360px,100%);display:grid;gap:10px}
-#dlbox h2,#pinbox h2{margin:0 0 4px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}#dlbox button:disabled{opacity:.55}
+body:not(.ed) #galG .dl{display:none}
+#dlbox{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+#dlbox .card{background:var(--bg);border-radius:12px;padding:20px;width:min(360px,100%);display:grid;gap:10px}
+#dlbox h2{margin:0 0 4px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}#dlbox button:disabled{opacity:.55}
 #galG img{width:100%;aspect-ratio:1;object-fit:cover;background:#c8c6be;display:block;font-size:13px;color:#444}
 #galG span{padding:8px 10px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
 @media(min-width:800px){#galG{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
@@ -104,12 +104,12 @@ body:not(.dlok) #galG .dl{display:none}
 #intro.off{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
 #intro button{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#fff;color:#141414;border-color:#fff}
-#intro .snd{right:auto;left:max(4vw,16px,env(safe-area-inset-left,0px))}
+#intro .ent{right:auto;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);min-height:56px;padding:0 36px;font-size:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="intro" hidden><video muted playsinline preload="auto"></video><button type="button" class="snd" aria-pressed="false">Activar sonido</button><button type="button" class="skip">Saltar</button></div>
+<div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="ent" hidden>Entrar</button><button type="button" class="skip">Saltar</button></div>
 <script>
 // Vídeo de lanzamiento. No sale al entrar por el QR de una pieza (#m…-p… / #m…-n…).
 (()=>{
@@ -121,14 +121,13 @@ body:not(.dlok) #galG .dl{display:none}
   v.addEventListener('playing',()=>{clearTimeout(guard);guard=setTimeout(end,(v.duration||9)*1000+3000);},{once:true});
   v.addEventListener('ended',end);v.addEventListener('error',end);
   box.querySelector('.skip').addEventListener('click',end);
-  // El navegador puede impedir que arranque con sonido: entonces va en silencio y se activa con el botón.
-  const snd=box.querySelector('.snd'),sound=on=>{v.muted=!on;snd.textContent=on?'Quitar sonido':'Activar sonido';snd.setAttribute('aria-pressed',on);};
-  snd.addEventListener('click',()=>sound(v.muted));
   addEventListener('keydown',e=>{if(e.key==='Escape')end();});
-  v.src=innerHeight>innerWidth?'video/intro-vertical.mp4':'video/intro-horizontal.mp4';
+  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.poster=cual+'.jpg';v.src=cual+'.mp4?v=2';
   box.hidden=false;
-  const play=()=>v.play()||Promise.resolve();
-  sound(true);play().catch(()=>{if(done)return;sound(false);return play();}).catch(end);
+  // Siempre con música. Si el navegador no la deja sonar sin tocar la pantalla, espera en la foto con el botón Entrar.
+  const ent=box.querySelector('.ent'),play=()=>Promise.resolve(v.play()).catch(e=>{if(done)return;if(e.name!=='NotAllowedError')return end();clearTimeout(guard);ent.hidden=false;});
+  box.addEventListener('click',()=>{if(ent.hidden||done)return;ent.hidden=true;guard=setTimeout(end,4000);play();});
+  play();
 })();
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -227,7 +226,7 @@ body:not(.dlok) #galG .dl{display:none}
 
     <div class="box">
       <h3>5 · Render de montaje <span id="rNom"></span></h3>
-      <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl" hidden>Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label><label class="row" style="min-height:44px">Música <select id="rMus"></select></label></div>
+      <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl">Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label><label class="row" style="min-height:44px">Música <select id="rMus"></select></label></div>
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
     </div>
@@ -237,7 +236,6 @@ body:not(.dlok) #galG .dl{display:none}
 
 <section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
-<div id="pinbox" hidden><form id="pinF" class="card" role="dialog" aria-labelledby="pinT"><h2 id="pinT">Gestionar</h2><input id="pinK" type="password" inputmode="numeric" placeholder="Clave" aria-label="Clave" autocomplete="off"><button id="pinOk" class="pri">Entrar</button><p class="note" id="pinN" aria-live="polite"></p><button id="pinX" type="button">Cancelar</button></form></div>
 <div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
 <div id="rend" hidden><p id="rendT"></p><button id="rendX">Saltar</button></div>
 <div id="scanbox" hidden><video id="vid" playsinline muted></video><div class="aim"></div><div class="bot"><p id="scanMsg">Apunta al QR de la etiqueta</p><button id="scanClose" class="pri">Cerrar</button></div></div>
@@ -566,7 +564,7 @@ $('csv').addEventListener('click',async()=>{
 
 // ---------- admin: upload ----------
 function abreGestion(){renderAdmin();$('admin').hidden=false;}
-$('manage').addEventListener('click',async()=>{await pinListo;if(dlOk)return abreGestion();$('pinN').textContent='';$('pinbox').hidden=false;$('pinK').focus();});
+$('manage').addEventListener('click',abreGestion);
 $('closeAdmin').addEventListener('click',()=>$('admin').hidden=true);
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -801,12 +799,6 @@ function musica(dur){ // empieza con el render y se apaga al terminar; devuelve 
     const t=A.currentTime;g=A.createGain();g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+q-1);g.gain.linearRampToValueAtTime(0,t+q);
     src=A.createBufferSource();src.buffer=b;src.connect(g);g.connect(A.destination);if(rSal)g.connect(rSal);src.start(t);src.stop(t+q);}).catch(()=>{});
   return ()=>{fuera=true;if(!src)return;try{const t=A.currentTime,v=g.gain.value;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+.25);src.stop(t+.3);}catch(e){}src=null;};}
-function golpe(L,fr,pan){
-  const A=rAudio;if(!A||A.state!=='running')return;const t=A.currentTime,f=Math.min(620,Math.max(190,430/Math.sqrt(Math.max(L,200)/600)))*(.94+Math.random()*.12),out=A.createGain();
-  out.gain.value=fr?.16:.1;if(A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=pan;out.connect(p).connect(A.destination);}else out.connect(A.destination);
-  if(rSal)out.connect(rSal);
-  [[1,1,.09],[2.71,.5,.05],[fr?.3:5.1,fr?.8:.2,fr?.12:.03]].forEach(([m,a,d])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.001,t+d*2.5);o.connect(g).connect(out);o.start(t);o.stop(t+d*2.6);});
-}
 function rAjusta(R){R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.8;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;}
 function rEscena(data,sc,todo){ // piezas, sala, luz y encuadre: la usan el render y la vista 3D. todo: también techos y aristas de todas las piezas
   const mm=1/(data.scale||1),basura=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h).convertSRGBToLinear();
@@ -829,7 +821,7 @@ function rEscena(data,sc,todo){ // piezas, sala, luz y encuadre: la usan el rend
     const M=t.st&&t.st!=='obj'?mat(t.st==='suelo'?'Suelo':'Paredes',true):mat(rKey(pc,t)),m=new THREE.Mesh(g,M.m);m.castShadow=M.o===1;m.receiveShadow=true;u.m=m;u.M=M;m.visible=t.st!=='techo';
     if(!u.deco&&(!t.st||todo&&u.k>=0)){const eg=new THREE.EdgesGeometry(g,25);basura.push(eg);u.e=new THREE.LineSegments(eg,M.ln);u.e.visible=!t.st;m.add(u.e);}
     if(t.st){if(t.st==='suelo')hayS=true;else if(t.st!=='obj'&&t.st!=='techo'){hayP=true;for(let i=0;i<p.length;i+=3){if(p[i]<b.a[0]+160*mm)izq=Math.max(izq,p[i+2]);if(p[i]>b.b[0]-160*mm)der=Math.max(der,p[i+2]);}}if(t.st!=='techo')muros.push({m,b:new THREE.Box3(V(...b.a),V(...b.b)),s:t.st==='suelo'});sc.add(m);return;}
-    sc.add(m);u.L=Math.max(...b.s)/mm;u.xn=((b.a[0]+b.b[0])/2-bb.min.x)/anchoX;
+    sc.add(m);u.xn=((b.a[0]+b.b[0])/2-bb.min.x)/anchoX;
     // los frentes entran desde fuera: hacia +z, o hacia el centro si miran a un lado
     u.dir=b.s[0]<b.s[2]?V((b.a[0]+b.b[0])/2<ce.x?1:-1,0,0):V(0,0,1);
     U.push(u);});
@@ -877,7 +869,7 @@ function playRender(mark=-1,foto=0,rec=null){ // rec: graba el montaje en vídeo
       // horario
       const suelta=U.filter(u=>u.pc.a==null),cu=suelta.filter(u=>!u.t.front).sort((a,b)=>(a.t.od+a.xn*(U.length>60?5:.8))-(b.t.od+b.xn*(U.length>60?5:.8))),fr=suelta.filter(u=>u.t.front).sort((a,b)=>/puerta/.test(rNombre(base(a.pc.n)))-/puerta/.test(rNombre(base(b.pc.n)))||a.xn-b.xn||a.b.a[1]-b.b.a[1]);
       const T1=Math.min(2.4,cu.length*.16),T2=Math.min(1.1,fr.length*.17);cu.forEach((u,i)=>{u.t0=.25+T1*i/Math.max(1,cu.length-1);});fr.forEach((u,i)=>{u.t0=.25+T1+.35+T2*i/Math.max(1,fr.length-1);});
-      U.forEach(u=>{if(u.pc.a==null)return;const q=info[u.pc.a];u.t0=q.t0;u.dir=q.dir;u.mudo=true;u.t.front=q.t.front;}); // tiradores, patas…: van con su pieza
+      U.forEach(u=>{if(u.pc.a==null)return;const q=info[u.pc.a];u.t0=q.t0;u.dir=q.dir;u.t.front=q.t.front;}); // tiradores, patas…: van con su pieza
       const TM=.25+T1+.35+T2+.9,TF=TM+(mark>=0?1.5:1);
       const cl=x=>Math.min(1,Math.max(0,x)),ss=x=>x*x*(3-2*x),mix=(a,b,k)=>a+(b-a)*k;
       const rojo=new THREE.Color(0xd81e1e).convertSRGBToLinear();let pm=null,pc0=null;
@@ -886,16 +878,14 @@ function playRender(mark=-1,foto=0,rec=null){ // rec: graba el montaje en vídeo
         const bw=tam?tam[0]:box.clientWidth,bh=tam?tam[1]:box.clientHeight;if(bw!==w||bh!==h){w=bw;h=bh;R.setSize(w,h,false);cm.aspect=w/Math.max(h,1);}
         const k=ss(cl(t/(TM+.3)));E.encuadra(cm,lado*(cie?mix(.3,E.az,k):mix(.75,E.az,k)),mix(.62,.2,k),mix(28,34,k),mix(1.3,1.12,k));
         for(const u of U){const e=cl((t-u.t0)/.9);u.m.visible=e>0;
-          if(u.t.front){u.m.position.copy(u.dir).multiplyScalar(Math.pow(1-cl((e-.45)/.55),2)*350*mm);u.m.position.y+=Math.pow(1-cl(e/.62),2.2)*2600*mm;}else u.m.position.set(0,Math.pow(1-e,6)*2800*mm,0);
-          if(!foto&&!u.hit&&!u.mudo&&e>=(u.t.front?.8:.56)){u.hit=true;if(t-rUlt>.05){rUlt=t;golpe(u.L,u.t.front,(u.xn-.5)*1.4);}}}
+          if(u.t.front){u.m.position.copy(u.dir).multiplyScalar(Math.pow(1-cl((e-.45)/.55),2)*350*mm);u.m.position.y+=Math.pow(1-cl(e/.62),2.2)*2600*mm;}else u.m.position.set(0,Math.pow(1-e,6)*2800*mm,0);}
         if(pm){const q=ss(cl((t-TM)/.35));pm.color.copy(pc0).lerp(rojo,q);pm.transparent=false;pm.opacity=1;if(q>0){pm.depthTest=false;su.m.renderOrder=5;}}
         const op=cl((t-.5)/.35)*cl((2.4-t)/.35);if(!foto)cap.style.opacity=rec?0:op;
         R.render(sc,cm);if(rec)rec.pinta(R.domElement,cap.textContent,op);};
-      let rUlt=-1;
       if(foto){pinta(TF);const im=R.domElement.toDataURL('image/jpeg',.88);over=true;limpia();return ok(im);}
       cap.textContent=((S.models.find(m=>m.id===S.cur)||{}).name||'Ejemplo').replace(/_/g,' ');cap.style.opacity=0;
       if(rec)rec.prepara();box.prepend(rec?rec.cv:R.domElement);box.classList.toggle('rec',!!rec);box.classList.remove('off');box.hidden=false;S.rend=true;rNow=fin;S.rendPaso=pinta;S.rendDur=TF;
-      if(rec){for(const u of U)u.hit=true;pinta(TM);const a=performance.now();for(let i=1;i<4;i++){pinta(TM*i/4);rec.x.getImageData(0,0,1,1);}if(performance.now()-a>84){rec.baja();tam[0]=rec.w;tam[1]=rec.h;}for(const u of U)u.hit=false;rec.n=0;rUlt=-1;}
+      if(rec){pinta(TM);const a=performance.now();for(let i=1;i<4;i++){pinta(TM*i/4);rec.x.getImageData(0,0,1,1);}if(performance.now()-a>84){rec.baja();tam[0]=rec.w;tam[1]=rec.h;}rec.n=0;}
       pinta(0);if(rec)rec.mr.start(500);const ini=performance.now(),TX=TF+(rec?1:0);calla=musica(TX);
       const bucle=()=>{const t=(performance.now()-ini)/1000;if(t>=TX){if(rec){rec.fin=true;rec.fps=rec.n/TX;}return fin();}pinta(Math.min(t,TF));raf=requestAnimationFrame(bucle);};raf=requestAnimationFrame(bucle);
       guard=setTimeout(fin,TX*1000+2500);
@@ -924,18 +914,6 @@ async function galeria(){
 }
 // descargar: imagen JPG de 2000 × 2000 y vídeo del montaje en Full HD
 const RMIME=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
-// Gestionar y Descargar piden una clave, una vez por aparato. Aquí solo está su huella (PBKDF2), no la clave.
-const clave=(()=>{const K={s:'fce3UIvNLhbq6D+6wY0a+g==',h:'RBX2oQP6JVTbLVOLsOkg+1oFEc0Mc+j0W0cPAZdI6Do=',it:600000},u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),a64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-  const vale=async d=>{try{return a64(await crypto.subtle.digest('SHA-256',u8(d)))===K.h;}catch(e){return false;}};
-  const prueba=async p=>{try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']),d=a64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:u8(K.s),iterations:K.it,hash:'SHA-256'},k,256));return await vale(d)?d:'';}catch(e){return '';}};
-  return {vale,prueba};})();
-let dlOk=false;
-function pinUi(){document.body.classList.toggle('dlok',dlOk);$('rDl').hidden=!dlOk;}
-const pinListo=(async()=>{let g='';try{g=localStorage.getItem('gestKey')||'';localStorage.removeItem('dlAqui');}catch(e){}dlOk=!!g&&await clave.vale(g);pinUi();})();
-$('pinF').addEventListener('submit',async e=>{e.preventDefault();const p=$('pinK').value.trim();if(!p)return;$('pinOk').disabled=true;$('pinN').textContent='Comprobando…';let ok=false;
-  const d=await clave.prueba(p);if(d){ok=true;try{localStorage.setItem('gestKey',d);}catch(e){}}
-  $('pinOk').disabled=false;$('pinK').value='';dlOk=ok;pinUi();$('pinN').textContent=ok?'':'Clave incorrecta.';if(ok){$('pinbox').hidden=true;abreGestion();}});
-$('pinX').addEventListener('click',()=>{$('pinbox').hidden=true;});
 let dId=null,dImg=null,dVid=null,dN=0;
 async function datosDe(id){const m=S.models.find(x=>x.id===id);if(!m)throw new Error('mueble');if(!S.cache[id]){const q=await fetch('muebles/'+m.file);if(!q.ok)throw new Error('mueble');const d=await q.json();S.cache[id]=S.cache[id]||d;}return S.cache[id];}
 async function guardaArchivo(f){ // en el móvil, el menú de compartir (Guardar en Fotos); en el ordenador, descarga
@@ -943,7 +921,7 @@ async function guardaArchivo(f){ // en el móvil, el menú de compartir (Guardar
   save(f,f.name);
 }
 async function descargar(id){
-  const m=S.models.find(x=>x.id===id);if(!m||!dlOk)return;const n=++dN;dId=id;dImg=dVid=null;const nom=m.name.replace(/_/g,' ');
+  const m=S.models.find(x=>x.id===id);if(!m)return;const n=++dN;dId=id;dImg=dVid=null;const nom=m.name.replace(/_/g,' ');
   $('dlT').textContent=nom;$('dlI').disabled=true;$('dlI').textContent='Preparando imagen…';$('dlV').disabled=typeof MediaRecorder==='undefined';$('dlV').textContent='Crear vídeo';$('dlV').classList.remove('red');$('dlN').textContent=$('dlV').disabled?'Este navegador no puede crear el vídeo.':'El vídeo se graba mientras se ve el montaje, unos 7 segundos.';$('dlbox').hidden=false;
   try{
     const d=await datosDe(id);await new Promise(o=>setTimeout(o,40));if(n!==dN)return;
@@ -1191,7 +1169,7 @@ load();
 
 // ---------- boot ----------
 size();
-$('manage').hidden=!/[?&]editar\b/.test(location.search);// Gestionar solo sale con ?editar
+$('manage').hidden=!/[?&]editar\b/.test(location.search);document.body.classList.toggle('ed',!$('manage').hidden); // Gestionar y Descargar solo salen con ?editar
 (async()=>{
   try{const r=await fetch('muebles/lista.json',{cache:'no-store'});S.models=r.ok?await r.json():[];}catch(e){S.models=[];}
   S.models.sort((a,b)=>(b.created||0)-(a.created||0));
