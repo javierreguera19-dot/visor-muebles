@@ -197,6 +197,15 @@ visorAbierto.then(()=>{
     <div class="row"><h2 style="margin-right:auto">Gestionar muebles</h2><button id="closeAdmin" class="pri">Volver al visor</button></div>
 
     <div class="box">
+      <h3>Enlace para el cliente <span id="cNom"></span></h3>
+      <div class="row"><input id="cTit" type="text" placeholder="Título que verá el cliente" aria-label="Título que verá el cliente"></div>
+      <p class="note">Acabados que puede elegir:</p>
+      <div id="cAc" class="row"></div>
+      <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cCopia" hidden>Copiar mensaje</button></div>
+      <p class="note" id="cNote">El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.</p>
+    </div>
+
+    <div class="box">
       <h3>1 · Subir mueble</h3>
       <div class="row">
         <input id="file" type="file" accept=".3ds,.obj,.dae,.glb,.gltf">
@@ -239,15 +248,6 @@ visorAbierto.then(()=>{
       <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl" hidden>Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label></div>
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
-    </div>
-
-    <div class="box">
-      <h3>6 · Enlace para el cliente</h3>
-      <div class="row"><input id="cTit" type="text" placeholder="Título que verá el cliente" aria-label="Título que verá el cliente"></div>
-      <p class="note">Acabados que puede elegir:</p>
-      <div id="cAc" class="row"></div>
-      <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cCopia" hidden>Copiar mensaje</button></div>
-      <p class="note" id="cNote">El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.</p>
     </div>
   </div>
 </section>
@@ -733,7 +733,7 @@ const cliGuarda=()=>{try{return JSON.parse(localStorage.getItem('clientes')||'{}
 const cliTexto=c=>c.t+' en 3D\n'+location.origin+location.pathname.replace(/[^/]*$/,'')+'cliente.html#'+c.slug+'\nClave: '+c.k.slice(0,4)+'-'+c.k.slice(4);
 CAC.forEach(([n])=>{const l=document.createElement('label'),i=document.createElement('input');l.className='row';l.style.minHeight='44px';i.type='checkbox';i.checked=true;i.value=n;i.style.cssText='min-height:0;width:20px;height:20px';l.append(i,n);$('cAc').append(l);});
 function cAdmin(){const ok=S.data&&S.cur&&S.cur!=='demo',c=ok&&cliGuarda()[S.cur];$('cCrea').disabled=!ok;if($('cTit').dataset.id!==S.cur){$('cTit').dataset.id=S.cur||'';$('cTit').value=c?c.t:ok?((S.models.find(m=>m.id===S.cur)||{}).name||'').replace(/_/g,' '):'';}
-  $('cCopia').hidden=!c;$('cCrea').textContent=c?'Actualizar enlace':'Crear enlace';$('cNote').style.whiteSpace='pre-line';$('cNote').textContent=c?cliTexto(c):'El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.';}
+  $('cNom').textContent=$('curName').textContent;$('cCopia').hidden=!c;$('cCrea').textContent=c?'Actualizar enlace':'Crear enlace';$('cNote').style.whiteSpace='pre-line';$('cNote').textContent=c?cliTexto(c):'El cliente ve solo este proyecto en 3D, con su propia clave. Necesita la clave de GitHub del paso 2.';}
 $('cCrea').addEventListener('click',async()=>{
   const tok=ghTok()||$('ghTok').value.trim(),n=$('cNote'),id=S.cur,t=$('cTit').value.trim();if(!t){n.textContent='Escribe el título.';return;}
   if(!tok){n.textContent='Pega antes la clave de GitHub en el paso 2.';return;}
