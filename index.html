@@ -104,12 +104,11 @@ body:not(.ed) #galG .dl{display:none}
 #intro.off{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
 #intro button{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#fff;color:#141414;border-color:#fff}
-#intro .ent{right:auto;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);min-height:56px;padding:0 36px;font-size:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="ent" hidden>Entrar</button><button type="button" class="skip">Saltar</button></div>
+<div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="skip">Saltar</button></div>
 <script>
 // Vídeo de lanzamiento. No sale al entrar por el QR de una pieza (#m…-p… / #m…-n…).
 (()=>{
@@ -122,12 +121,17 @@ body:not(.ed) #galG .dl{display:none}
   v.addEventListener('ended',end);v.addEventListener('error',end);
   box.querySelector('.skip').addEventListener('click',end);
   addEventListener('keydown',e=>{if(e.key==='Escape')end();});
-  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.poster=cual+'.jpg';v.src=cual+'.mp4?v=2';
+  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.src=cual+'.mp4?v=2';
   box.hidden=false;
-  // Siempre con música. Si el navegador no la deja sonar sin tocar la pantalla, espera en la foto con el botón Entrar.
-  const ent=box.querySelector('.ent'),play=()=>Promise.resolve(v.play()).catch(e=>{if(done)return;if(e.name!=='NotAllowedError')return end();clearTimeout(guard);ent.hidden=false;});
-  box.addEventListener('click',()=>{if(ent.hidden||done)return;ent.hidden=true;guard=setTimeout(end,4000);play();});
-  play();
+  // Arranca solo y con música. Si el navegador no la deja sonar sin tocar la pantalla, la música entra al primer toque.
+  const play=()=>Promise.resolve(v.play()),suena=()=>{if(!done)v.muted=false;};
+  play().catch(e=>{
+    if(done)return;
+    if(e.name!=='NotAllowedError')throw e;
+    v.muted=true;
+    for(const t of ['touchend','click','keydown'])addEventListener(t,suena,{once:true});
+    return play();
+  }).catch(end);
 })();
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
