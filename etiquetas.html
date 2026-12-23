@@ -64,6 +64,40 @@ body.roll .lab.l2{display:flex;flex-direction:column;padding:1.5mm;gap:0;font-fa
 body.roll .l2 .q .qr img,body.roll .l2 .q .qr canvas{width:24mm!important;height:24mm!important}
 .l2 .q small{font:700 5.5pt/1.2 'JetBrains Mono',monospace;text-align:center;color:#000;white-space:normal;max-width:none}
 .l2 .chk{display:flex;flex-wrap:wrap;justify-content:center;gap:.5mm 1.3mm;font:500 6pt 'Space Grotesk',Arial,sans-serif}.l2 .chk i{display:inline-block;width:2.3mm;height:2.3mm;border:.25mm solid #000;margin-right:.5mm;vertical-align:-.5mm;border-radius:.4mm}
+/* diseños J K L M (rollo) */
+body.roll .lab.lx{display:grid;padding:0;gap:0;font-family:'Space Grotesk',Arial,sans-serif;position:relative}
+.lx .mono{font-family:'JetBrains Mono',monospace}.lx .nar{font-family:'Archivo Narrow',Arial,sans-serif}
+.lx .qr{line-height:0}body.roll .lab.lx .q .qr img,body.roll .lab.lx .q .qr canvas{width:100%!important;height:auto!important;display:block}
+body.roll .lab.lK .q .qr{width:21mm;margin:0 auto}.lL .b .qr{width:22mm}body.roll .lab.lL .b .qr img,body.roll .lab.lL .b .qr canvas{width:100%!important;height:auto!important;display:block}body.roll .lab.lL{grid-template-rows:50mm}
+.lx .el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.roll .lab.lJ{grid-template-columns:17mm 1fr 25mm}
+.lJ .side{background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;overflow:hidden}
+.lJ .side b{font-size:26pt;line-height:1}.lJ .side span{font-size:6.5pt;letter-spacing:.5px}
+.lJ .side .v{writing-mode:vertical-rl;transform:rotate(180deg);font-size:6.5pt;margin-top:1mm;max-height:22mm;overflow:hidden;white-space:nowrap}
+.lJ .mid{padding:3mm 2.5mm;display:flex;flex-direction:column;gap:1mm;min-width:0}
+.lJ h2{margin:0;font-size:15pt;line-height:1;max-height:10mm;overflow:hidden}.lJ .dim{font-size:11pt;font-weight:700}
+.lJ table{font-size:6.8pt;border-collapse:collapse;margin-top:auto;table-layout:fixed;width:100%}.lJ td{padding:.4mm 1mm .4mm 0;border-top:.2mm solid #000}.lJ td:first-child{font-weight:700;width:14mm}
+.lJ .q{padding:3mm 2.5mm 2mm 0;display:flex;flex-direction:column;justify-content:space-between}.lJ .q small{font-size:5.6pt;text-align:center;line-height:1.2}
+body.roll .lab.lK{border:.6mm solid #000;grid-template-columns:1fr 26mm;grid-template-rows:1fr 9mm}
+.lK .pl{border-right:.4mm solid #000;display:flex;align-items:center;justify-content:center;background-image:linear-gradient(#0000000f .2mm,transparent .2mm),linear-gradient(90deg,#0000000f .2mm,transparent .2mm);background-size:4mm 4mm}
+.lK .pl svg{width:62mm;height:30mm}.lK .q{padding:2mm}.lK .q div.t{font-size:5.6pt;text-align:center;margin-top:1mm}
+.lK .ft{grid-column:1/3;border-top:.4mm solid #000;display:grid;grid-template-columns:1.4fr 1fr 1fr .7fr;min-width:0}
+.lK .ft div{border-right:.3mm solid #000;padding:.6mm 1.5mm;font-size:5.4pt;line-height:1.15;min-width:0}.lK .ft div:last-child{border:0}.lK .ft b{display:block;font-size:8pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.roll .lab.lL{grid-template-columns:1fr 30mm}
+.lL .a{padding:3.5mm 4mm;display:flex;flex-direction:column;min-width:0}
+.lL .a .k{font-size:6.5pt;letter-spacing:1.5px;text-transform:uppercase}
+.lL .a h2{margin:.5mm 0 0;font-size:20pt;line-height:.95;text-transform:uppercase;max-height:16mm;overflow:hidden}
+.lL .a .big{font-size:22pt;font-weight:700;margin-top:auto;line-height:1;white-space:nowrap}.lL .a .big small{font-size:9pt}
+.lL .a .mat span:first-child{flex:none;max-width:55%}.lL .a .mat{font-size:7.5pt;margin-top:1mm;border-top:.5mm solid #000;padding-top:1mm;display:flex;justify-content:space-between;gap:2mm}
+.lL .b{border-left:.5mm dashed #000;padding:3mm 2.5mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.lL .b .nb{font-size:6pt;text-align:center;width:100%}.lL .b .nb b{display:block;font-size:13pt}
+body.roll .lab.lM{padding:2mm;grid-template-columns:1fr 24mm;grid-template-rows:auto 1fr auto;gap:1.2mm 2mm}
+.lM .tp{grid-column:1/3;display:flex;align-items:center;gap:2mm;border-bottom:.6mm solid #000;padding-bottom:1mm;min-width:0}
+.lM .tp .guy{width:10mm;height:10mm;flex:none}.lM .tp h2{margin:0;font-size:14pt;flex:1;line-height:1;text-transform:uppercase;max-height:10mm;overflow:hidden}.lM .tp span{font-size:7pt;text-align:right;flex:none}
+.lM .cells{display:grid;grid-template-columns:1fr 1fr;gap:1mm;min-width:0}.lM .cells div{border:.35mm solid #000;border-radius:1mm;padding:.6mm 1.2mm;font-size:5.4pt;text-transform:uppercase;min-width:0}
+.lM .cells b{display:block;font-size:9pt;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lM .q{grid-row:2/4;grid-column:2}
+.lM .st{display:flex;gap:1mm}.lM .st span{flex:1;border:.35mm solid #000;font-size:5.4pt;text-align:center;padding:.8mm 0;border-radius:.8mm}
 .lab .q .logo{display:block;width:21mm;height:5.6mm}body.roll .lab .q .logo{width:28mm;height:7.5mm}.lab .q .qr{line-height:0}</style>
 </head>
 <body>
@@ -77,7 +111,7 @@ body.roll .l2 .q .qr img,body.roll .l2 .q .qr canvas{width:24mm!important;height
   </div>
   <div class="row">
     <label>Formato<select id="fmt"><option value="roll">Rollo Zebra 100 × 50 mm</option><option value="a4">Hoja A4 3 × 8 (70 × 37 mm)</option></select></label>
-    <label>Diseño (rollo)<select id="dis"><option value="mod">Moderno: cabecera negra, silueta y casillas</option><option value="cla">Clásico: logo MILANO</option></select></label>
+    <label>Diseño (rollo)<select id="dis"><option value="mod">Moderno: cabecera negra, silueta y casillas</option><option value="J">J · Franja negra con nº de pieza</option><option value="K">K · Plano técnico con cotas</option><option value="L">L · Ticket con medida gigante</option><option value="M">M · Datos en casillas + silueta</option><option value="cla">Clásico: logo MILANO</option></select></label>
     <label>Silueta<select id="sil"><option value="C">C · Clavando en el banco</option><option value="D">D · Serrando</option><option value="E">E · Tablero al hombro</option><option value="F">F · Midiendo</option><option value="G">G · Taladrando</option><option value="H">H · Cepillando en el banco</option><option value="I">I · Clavando de rodillas</option><option value="0">Sin silueta</option></select></label>
     <label>Empezar en la etiqueta nº<input id="skip" type="number" min="1" max="24" value="1" style="width:90px"></label>
     <button id="print" class="red" disabled>Imprimir</button>
@@ -138,14 +172,33 @@ function pieza(r){
 function cantoTxt(r){const nL=(r.e.L1?1:0)+(r.e.L2?1:0),nW=(r.e.W1?1:0)+(r.e.W2?1:0);if(!nL&&!nW)return 'Sin canto';
   return [nL?nL+(nL>1?' largos':' largo'):'',nW?nW+(nW>1?' cortos':' corto'):''].filter(Boolean).join(' + ')+(r.cn&&r.cn.length?' · '+r.cn.join(', '):'');}
 const hoy=()=>new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+const mName=()=>{const o=$('mueble').selectedOptions[0];return o&&o.value?o.text:'';};
+const dimTxt=r=>`${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}`;
+function planoK(r){
+  const L=num(r.L),W=num(r.W);let w=104,h=104*W/L;if(h>46){h=46;w=46*L/W;}w=Math.max(w,16);h=Math.max(h,6);
+  const x=28+(104-w)/2,y=12+(46-h)/2,ft='font-family="JetBrains Mono,monospace"',s=(on,x1,y1,x2,y2)=>on?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="4"/>`:'';
+  return `<svg viewBox="0 0 160 75"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.2"/>${s(r.e.L1,x,y,x+w,y)}${s(r.e.L2,x,y+h,x+w,y+h)}${s(r.e.W1,x,y,x,y+h)}${s(r.e.W2,x+w,y,x+w,y+h)}`+
+   `<path d="M${x} ${y+h+7} H${x+w} M${x} ${y+h+4} v6 M${x+w} ${y+h+4} v6 M${x-9} ${y} V${y+h} M${x-12} ${y} h6 M${x-12} ${y+h} h6" stroke="#000" stroke-width=".8"/>`+
+   `<text x="${x+w/2}" y="${y+h+15}" font-size="8" text-anchor="middle" ${ft}>${fmt(L)}</text><text x="${x-13}" y="${y+h/2+3}" font-size="8" text-anchor="end" ${ft}>${fmt(W)}</text></svg>`;
+}
+function labX(d,r,i,n,proj){
+  const nn=String(i).padStart(2,'0'),NN=String(n).padStart(2,'0'),P=esc(proj||mName()),Q=`<div class="qr" data-q="${esc(qrText(r))}"></div>`,ct=esc(cantoTxt(r)),M=esc(r.mat);
+  if(d==='J')return `<div class="lab lx lJ"><div class="side"><span>PIEZA</span><b>${nn}</b><span>DE ${NN}</span><div class="v">${P}</div></div><div class="mid"><h2>${esc(r.ref)}</h2><div class="dim mono">${dimTxt(r)}</div>`+
+    `<table class="mono"><tr><td>Material</td><td class="el">${M}</td></tr><tr><td>Canto</td><td class="el">${ct}</td></tr><tr><td>Mueble</td><td class="el">${esc(mName()||'-')}</td></tr><tr><td>Fecha</td><td>${hoy()}</td></tr></table></div><div class="q">${Q}<small>Escanea y mira<br>el mueble en 3D</small></div></div>`;
+  if(d==='K')return `<div class="lab lx lK"><div class="pl">${planoK(r)}</div><div class="q">${Q}<div class="t">VER EN 3D</div></div><div class="ft mono"><div>PIEZA<b>${esc(r.ref)}</b></div><div>MATERIAL<b>${M}</b></div><div>PROYECTO<b>${P||'-'}</b></div><div>Nº<b>${nn}/${NN}</b></div></div></div>`;
+  if(d==='L')return `<div class="lab lx lL"><div class="a"><div class="k mono el">${P}</div><h2 class="nar">${esc(r.ref)}</h2><div class="big mono">${fmt(r.L)}<small>×</small>${fmt(r.W)}${r.th?'<small> ×'+esc(r.th)+'</small>':''}</div><div class="mat mono"><span class="el">${M}</span><span class="el">${ct}</span></div></div>`+
+    `<div class="b"><div class="nb mono">PIEZA<b>${nn}/${NN}</b></div>${Q}<div class="nb mono">VER EN 3D</div></div></div>`;
+  return `<div class="lab lx lM"><div class="tp">${guy()}<h2 class="nar">${esc(r.ref)}</h2><span class="mono">${P}<br><b>${nn}/${NN}</b></span></div><div class="cells mono"><div>Medida<b>${fmt(r.L)}×${fmt(r.W)}</b></div><div>Grosor<b>${r.th?esc(r.th)+' mm':'-'}</b></div><div>Material<b>${M}</b></div><div>Canto<b>${ct}</b></div></div>`+
+    `<div class="q">${Q}</div><div class="st mono"><span>CORTE</span><span>CANTO</span><span>MECAN.</span><span>MONTAJE</span></div></div>`;
+}
 function lab2(r,i,n,proj){
   const nn=String(i).padStart(2,'0')+'/'+String(n).padStart(2,'0');
   return `<div class="lab l2"><div class="hd"><span>${esc(proj||($('mueble').selectedOptions[0]||{}).text||'')}</span><span>PIEZA ${nn}</span></div><div class="b"><div><div class="tt">${guy()}<div><h2>${esc(r.ref)}</h2><div class="sub">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''} mm</div></div></div>`+
     `<div class="data"><b>Material</b><span>${esc(r.mat)}</span><b>Canto</b><span>${esc(cantoTxt(r))}</span><b>Fecha</b><span>${hoy()}</span></div>${pieza(r)}</div>`+
     `<div class="q"><div class="qr" data-q="${esc(qrText(r))}"></div><small>Escanea para ver<br>el mueble en 3D</small><div class="chk"><span><i></i>Corte</span><span><i></i>Canto</span><span><i></i>Mecan.</span><span><i></i>Montaje</span></div></div></div></div>`;
 }
-['dis','sil'].forEach(id=>{const e=$(id),v=localStorage.getItem('et_'+id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.addEventListener('change',()=>{localStorage.setItem('et_'+id,e.value);$('sil').closest('label').style.display=$('dis').value==='mod'?'':'none';rows.length&&render();});});
-$('sil').closest('label').style.display=$('dis').value==='mod'?'':'none';
+['dis','sil'].forEach(id=>{const e=$(id),v=localStorage.getItem('et_'+id);if(v!==null&&[...e.options].some(o=>o.value===v))e.value=v;e.addEventListener('change',()=>{localStorage.setItem('et_'+id,e.value);$('sil').closest('label').style.display=['mod','M'].includes($('dis').value)?'':'none';rows.length&&render();});});
+$('sil').closest('label').style.display=['mod','M'].includes($('dis').value)?'':'none';
 function render(){
   const list=[];rows.forEach(r=>{for(let i=0;i<r.q;i++)list.push(r)});
   const roll=$('fmt').value==='roll',per=roll?1:24;
@@ -157,7 +210,7 @@ function render(){
   const proj=$('proj').value.trim();
   const sheets=[];
   for(let i=0;i<cells.length;i+=per)sheets.push(cells.slice(i,i+per));
-  $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r?`<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`:'<div class="lab"></div>').join('')+'</div>').join('');
+  $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r&&roll&&'JKLM'.includes($('dis').value)&&$('dis').value.length===1?labX($('dis').value,r,si+1,list.length,proj):r?`<div class="lab"><div class="t">${proj?`<div class="p">${esc(proj)}</div>`:''}<div class="n">${esc(r.ref)}</div><div class="d">${fmt(r.L)} × ${fmt(r.W)}${r.th?' × '+esc(r.th):''}</div><div class="m">${esc(r.mat)}</div><div class="dw">${drawing(r)}<span>${esc(edgeText(r))}</span></div></div><div class="q"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" fill="#000"><path d="M34.34 46.0V18.0H37.620000000000005L49.3 37.68L60.82 18.0H64.1L64.14 46.0H60.3L60.260000000000005 25.599999999999998L50.14 42.6H48.3L38.18 25.72V46.0Z M86.54 46.0V18.0H90.54V46.0Z M112.94000000000001 46.0V18.0H116.94000000000001V42.52H132.10000000000002V46.0Z M146.46 46.0 159.14 18.0H163.1L175.82 46.0H171.62L168.54 39.0H153.66L150.58 46.0ZM167.14 35.8 161.1 22.08 155.06 35.8Z M193.98 46.0V18.0H197.26L214.06 38.88V18.0H218.06V46.0H214.78L197.98 25.12V46.0Z M253.1 46.32Q249.89999999999998 46.32 247.15999999999997 45.239999999999995Q244.42 44.16 242.42 42.22Q240.42 40.28 239.29999999999998 37.68Q238.17999999999998 35.08 238.17999999999998 32.0Q238.17999999999998 28.919999999999998 239.29999999999998 26.32Q240.42 23.72 242.42 21.78Q244.42 19.84 247.14 18.759999999999998Q249.85999999999999 17.68 253.1 17.68Q256.3 17.68 259.0 18.740000000000002Q261.7 19.8 263.72 21.740000000000002Q265.74 23.68 266.84000000000003 26.28Q267.94 28.88 267.94 32.0Q267.94 35.12 266.84000000000003 37.72Q265.74 40.32 263.72 42.260000000000005Q261.7 44.2 259.0 45.260000000000005Q256.3 46.32 253.1 46.32ZM253.1 42.76Q255.42 42.76 257.4 41.959999999999994Q259.38 41.16 260.84000000000003 39.7Q262.3 38.24 263.12 36.28Q263.94 34.32 263.94 32.0Q263.94 29.68 263.12 27.72Q262.3 25.759999999999998 260.84000000000003 24.299999999999997Q259.38 22.84 257.4 22.04Q255.42 21.24 253.1 21.24Q250.73999999999998 21.24 248.76 22.04Q246.78 22.84 245.3 24.299999999999997Q243.82 25.759999999999998 243.0 27.72Q242.17999999999998 29.68 242.17999999999998 32.0Q242.17999999999998 34.32 243.0 36.28Q243.82 38.24 245.3 39.7Q246.78 41.16 248.76 41.959999999999994Q250.73999999999998 42.76 253.1 42.76Z"/><rect x="30.1" y="60" width="239.7" height="3"/></svg><div class="qr" data-q="${esc(qrText(r))}"></div></div></div>`:'<div class="lab"></div>').join('')+'</div>').join('');
   document.querySelectorAll('.qr[data-q]').forEach(el=>{try{new QRCode(el,{text:el.dataset.q,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR';}});
   $('print').disabled=!list.length;
   $('msg').textContent=roll?list.length+' etiquetas de 100 × 50 mm, una por página.':list.length+' etiquetas en '+sheets.length+' hoja'+(sheets.length>1?'s':'')+'.';
