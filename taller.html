@@ -18,8 +18,11 @@ button{cursor:pointer;font-weight:500}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #tour{position:fixed;inset:0;background:#1c1c1b;color:#fff;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #tour img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;-webkit-user-drag:none;pointer-events:none}
-#tour img.on{opacity:1;animation:zoom 9s ease-out both}
-@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.045)}}
+#tour img.on{opacity:1}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
+#gl.on{opacity:1}
+#velo{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .8s;pointer-events:none}
+#velo.on{opacity:1}
 #tour::before,#tour::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
 #tour::before{top:0;height:130px;background:linear-gradient(rgba(0,0,0,.5),transparent)}
 #tour::after{bottom:0;height:210px;background:linear-gradient(transparent,rgba(0,0,0,.68))}
@@ -36,17 +39,19 @@ button{cursor:pointer;font-weight:500}
 #av{height:3px;background:rgba(255,255,255,.3);margin-top:14px}
 #av i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0);transition:transform .4s}
 #toca{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);z-index:2;background:rgba(20,20,20,.78);padding:12px 18px;border-radius:8px;font-weight:500;white-space:nowrap;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#tour img{transition:none}#tour img.on{animation:none}#av i{transition:none}}
+@media (prefers-reduced-motion:reduce){#tour img{transition:none}#av i{transition:none}}
 </style>
 </head>
 <body>
 <main id="tour">
+  <canvas id="gl" aria-label="Taller en 3D"></canvas>
+  <div id="velo"></div>
   <div id="top">
     <h1>Taller</h1>
     <button id="mus" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="si" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path id="no" d="M16 9.5l5 5M21 9.5l-5 5" hidden/></svg></button>
     <a href="index.html">Visor</a>
   </div>
-  <div id="toca">Toca para avanzar</div>
+  <div id="toca">Cargando el taller</div>
   <div id="pie">
     <div id="fila">
       <div id="txt" aria-live="polite"><b id="tit"></b><span id="num"></span></div>
@@ -57,10 +62,10 @@ button{cursor:pointer;font-weight:500}
   </div>
 </main>
 <script>
-// Recorrido del taller: 30 renders en taller/ (NNh.webp apaisado, NNv.webp vertical).
+// Recorrido continuo en 3D (taller/recorrido.js). Los renders de taller/ (NNh.webp apaisado, NNv.webp vertical) se ven mientras carga y si el aparato no puede con el 3D.
 const $=id=>document.getElementById(id);
 const PASOS=['Oficina: diseño del mueble','Elección del material','Etiquetas de las piezas','Al taller','Almacén de tableros','Tablero al carro','Seccionadora SCM Hydro 3200','Etiquetado de piezas','Escuadradora SAC CS40','Canteadora Homag','Rollo de canto','Programa del CNC','Pieza en el CNC Homag','CNC mecanizando','Tupí SCM T130','Cepilladora Casolin','Regruesadora','Lijadora Viet','Lijado a mano','Piezas a la cabina','Preparación de la laca','Cabina de lacado','Secadero','Montaje de cajones','Herrajes','Montaje del armario','Repaso final','Embalaje','Carga de la furgoneta','Sale el reparto'];
-let n=0,pide=0,capa=null;
+let n=0,pide=0,capa=null,vivo=null,cargando=true;
 const cache=new Map(),forma=()=>innerWidth>innerHeight?'h':'v';
 function imagen(i,f){ // devuelve una <img> ya decodificada; guarda pocas para no llenar la memoria del móvil
   const id=String(i+1).padStart(2,'0')+f;
@@ -71,16 +76,16 @@ function imagen(i,f){ // devuelve una <img> ya decodificada; guarda pocas para n
   }
   return cache.get(id);
 }
+function rotulo(i){const N=PASOS.length;n=(i+N)%N;$('tit').textContent=PASOS[n];$('num').textContent=(n+1)+' / '+N;if(!cargando)$('avi').style.transform='scaleX('+(n+1)/N+')';}
 async function ve(i){
-  const N=PASOS.length;n=(i+N)%N;const yo=++pide,f=forma();
-  $('tit').textContent=PASOS[n];$('num').textContent=(n+1)+' / '+N;$('avi').style.transform='scaleX('+(n+1)/N+')';
+  rotulo(i);const N=PASOS.length,yo=++pide,f=forma();
   let im;try{im=await imagen(n,f);}catch(e){if(yo===pide)$('num').textContent=(n+1)+' / '+N+' · Sin conexión, toca otra vez';return;}
   if(yo!==pide)return;
   if(im!==capa){const vieja=capa;capa=im;im.classList.remove('on');$('tour').insertBefore(im,$('top'));im.offsetWidth;im.classList.add('on');
     if(vieja)setTimeout(()=>{if(vieja!==capa){vieja.remove();vieja.classList.remove('on');}},700);}
-  for(const k of [1,2])imagen((n+k)%N,f).catch(()=>{});
+  if(!cargando)for(const k of [1,2])imagen((n+k)%N,f).catch(()=>{});
 }
-function anda(q){$('toca').hidden=true;suena();ve(n+q);}
+function anda(q){suena();if(cargando)return;$('toca').hidden=true;if(vivo)vivo.toca(q);else ve(n+q);}
 let x0=null,y0=0,desliza=false;
 $('tour').addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;desliza=false;});
 $('tour').addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(e.target.closest('a,button'))return;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){desliza=true;anda(dx<0?1:-1);}});
@@ -88,7 +93,7 @@ $('tour').addEventListener('pointercancel',e=>{const dx=e.clientX-x0;if(x0!==nul
 $('tour').addEventListener('click',e=>{if(desliza){desliza=false;return;}const b=e.target.closest('a,button');if(!b||b.id==='sig')anda(1);else if(b.id==='ant')anda(-1);});
 addEventListener('keydown',e=>{if(e.target.closest('a,button')&&/^( |Enter)$/.test(e.key))return;
   if(/^(ArrowRight|ArrowDown|PageDown| |Enter)$/.test(e.key)){e.preventDefault();anda(1);}else if(/^(ArrowLeft|ArrowUp|PageUp)$/.test(e.key)){e.preventDefault();anda(-1);}});
-let gira=0,fAnt=forma();addEventListener('resize',()=>{clearTimeout(gira);gira=setTimeout(()=>{const f=forma();if(f!==fAnt)ve(n);fAnt=f;},150);});
+let gira=0,fAnt=forma();addEventListener('resize',()=>{clearTimeout(gira);gira=setTimeout(()=>{const f=forma();if(f!==fAnt&&!vivo)ve(n);fAnt=f;},150);});
 
 // Música: los cinco fragmentos de musica/ uno tras otro, fundidos. Entra con el primer toque (los móviles no dejan antes).
 const TEMAS=['acustica','elegante','piano','moderna','jazz'];
@@ -118,7 +123,18 @@ $('mus').onclick=()=>{quiere=!quiere;localStorage.setItem('tallerMusica',quiere?
 document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden)A.suspend();else if(quiere)A.resume().catch(()=>{});});
 pinta();
 
+// Carga del 3D; si falla, se queda el recorrido con renders.
+function listo(){cargando=false;$('toca').textContent='Toca para avanzar';$('avi').style.transform='scaleX('+(n+1)/PASOS.length+')';}
+function soloRenders(e){if(e)console.warn(e);vivo=null;$('gl').remove();listo();ve(n);}
 ve(0);
+(async()=>{
+  const c=document.createElement('canvas').getContext('webgl2');if(!c)throw Error('sin WebGL2');
+  const m=await import('./taller/recorrido.js');
+  await m.empieza(i=>rotulo(i-1),p=>{if(cargando)$('avi').style.transform='scaleX('+p+')';});
+  $('gl').addEventListener('webglcontextlost',()=>soloRenders('contexto perdido'));
+  vivo=m;listo();rotulo(m.estado.i-1);$('gl').classList.add('on');
+  setTimeout(()=>document.querySelectorAll('#tour img').forEach(i=>i.remove()),900);
+})().catch(soloRenders);
 </script>
 </body>
 </html>
