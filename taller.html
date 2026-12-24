@@ -70,7 +70,7 @@ const cache=new Map(),forma=()=>innerWidth>innerHeight?'h':'v';
 function imagen(i,f){ // devuelve una <img> ya decodificada; guarda pocas para no llenar la memoria del móvil
   const id=String(i+1).padStart(2,'0')+f;
   if(!cache.has(id)){
-    cache.set(id,(async()=>{const im=new Image();im.alt='';im.src='taller/'+id+'.webp';await im.decode();return im;})());
+    cache.set(id,(async()=>{const im=new Image();im.alt='';im.src='taller/'+id+'.webp?v=2';await im.decode();return im;})());
     cache.get(id).catch(()=>cache.delete(id));
     for(const k of cache.keys()){if(cache.size<=8)break;if(k===id)continue;cache.delete(k);}
   }
@@ -129,7 +129,7 @@ function soloRenders(e){if(e)console.warn(e);vivo=null;$('gl').remove();listo();
 ve(0);
 (async()=>{
   const c=document.createElement('canvas').getContext('webgl2');if(!c)throw Error('sin WebGL2');
-  const m=await import('./taller/recorrido.js');
+  const m=await import('./taller/recorrido.js?v=2');
   await m.empieza(i=>rotulo(i-1),p=>{if(cargando)$('avi').style.transform='scaleX('+p+')';});
   $('gl').addEventListener('webglcontextlost',()=>soloRenders('contexto perdido'));
   vivo=m;listo();rotulo(m.estado.i-1);$('gl').classList.add('on');
