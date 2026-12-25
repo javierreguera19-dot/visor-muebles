@@ -22,17 +22,19 @@ p{margin:0 0 10px}.note{color:var(--mute);font-size:14px;max-width:68ch}
 .rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:18px 14px}
 .rej a{color:inherit;text-decoration:none}.rej b{display:block;line-height:1.2;margin-top:6px}.rej small{display:block;line-height:1.3;margin-top:2px;color:var(--mute);font-size:13px}
 img{display:block;width:100%;height:auto;aspect-ratio:5/4;background:var(--foto);border-radius:8px}
+.vid{position:relative;display:block;width:100%;padding:0;border:0;min-height:0;background:var(--foto)}.vid video{border-radius:8px;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid::after{content:"";position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:rgba(20,20,20,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M14 11l12 7-12 7z' fill='%23fff'/%3E%3C/svg%3E")}.vid.anda::after{display:none}
 #portada{max-width:560px;margin:12px 0}
 #pasos{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px 18px}
 #pasos li{counter-increment:p;break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}#pasos p{display:grid;grid-template-columns:26px 1fr;margin:0 0 8px;white-space:pre-line}#pasos p::before{content:counter(p);font-weight:700}
 .nav{display:flex;gap:10px;margin-top:30px}.nav a{flex:1;max-width:260px;padding:8px 12px;text-align:center;line-height:1.2}
-@media print{@page{size:A4;margin:12mm}header,.nav{display:none}main{padding:0}body{font-size:12px}#portada{max-width:240px}#pasos{grid-template-columns:repeat(2,1fr);gap:12px}img{print-color-adjust:exact}}
+@media print{@page{size:A4;margin:12mm}header,.nav,.vid video,.vid::after{display:none}main{padding:0}body{font-size:12px}#portada{max-width:240px}#pasos{grid-template-columns:repeat(2,1fr);gap:12px}img{print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header><a class="bt" id="atras" href="#" hidden>‹ Herrajes</a><button id="imp" hidden>Imprimir</button><a class="bt red" href="index.html">Abrir visor</a></header>
 <main>
-<section id="lista"><h1 tabindex="-1">Herrajes</h1><p>Los de tus muebles de PolyBoard, con sus taladros. Toca uno para ver cómo se instala.</p>
+<section id="lista"><h1 tabindex="-1">Herrajes</h1><p>Los de tus muebles de PolyBoard, con sus taladros. Toca uno para ver cómo se instala, paso a paso y animado.</p>
 <div id="grupos"></div>
 <h2>Si falta alguno</h2><p class="note">PolyBoard → Listas de Corte → Exportar Herrajes, con un mueble que lo lleve. Los que no tengan render salen marcados en el botón Herrajes de ese mueble.</p></section>
 <section id="ficha" hidden><h1 tabindex="-1" id="fN"></h1><p id="fM"></p><img id="portada" width="1100" height="880" alt=""><h2>Cómo se instala</h2><ol id="pasos"></ol><p class="note" id="fO" style="margin-top:22px"></p><div class="nav"><a class="bt" id="ant"></a><a class="bt" id="sig"></a></div></section>
@@ -41,12 +43,21 @@ img{display:block;width:100%;height:auto;aspect-ratio:5/4;background:var(--foto)
 <script>
 const $=i=>document.getElementById(i),foto=(h,k)=>'herrajes/'+h.id+'-'+k+'.webp',el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e;};
 const img=(src,alt)=>{const i=new Image(1100,880);i.loading='lazy';i.src=src;i.alt=alt;return i;};
+// pasos animados: el vídeo va encima de la foto (la foto es la que se imprime); anda solo mientras se ve y se para al tocarlo
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vista=new IntersectionObserver(es=>es.forEach(({target:b,isIntersecting:s})=>{if(!s)b.v.pause();else if(!b.para)b.v.play().catch(()=>{});}),{threshold:.35});
+const anima=(h,k)=>{const b=el('button'),v=b.v=el('video');b.className='vid';b.type='button';b.para=quieto;
+  Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'none',src:'herrajes/'+h.id+'-'+k+'.mp4'});v.setAttribute('playsinline','');v.setAttribute('muted','');v.hidden=true;v.tabIndex=-1;
+  const di=a=>{b.classList.toggle('anda',a);b.setAttribute('aria-label','Paso '+k+': '+(a?'parar':'reproducir')+' animación');};di(false);
+  v.onplaying=()=>{v.hidden=false;di(true);};v.onpause=()=>di(false);v.onerror=()=>b.replaceWith(b.querySelector('img'));
+  b.onclick=()=>{b.para=!v.paused;b.para?v.pause():v.play().catch(()=>{});};
+  b.append(img(foto(h,k),'Paso '+k),v);vista.observe(b);return b;};
 let L=[];
 function pinta(ini){
   const h=L.find(x=>x.id===location.hash.slice(1)),f=!!h;
   $('lista').hidden=f;$('ficha').hidden=$('atras').hidden=$('imp').hidden=!f;document.title=f?h.n:'Herrajes';
   if(f){$('fN').textContent=h.n;$('fM').textContent=h.med;$('portada').src=foto(h,0);$('portada').alt=h.n;
-    $('pasos').replaceChildren(...h.pasos.map((t,i)=>{const l=el('li');const q=el('p');q.append(el('span',t));l.append(q,img(foto(h,i+1),'Paso '+(i+1)));return l;}));
+    vista.disconnect();$('pasos').replaceChildren(...h.pasos.map((t,i)=>{const l=el('li');const q=el('p');q.append(el('span',t));l.append(q,(h.anim||[]).includes(i+1)?anima(h,i+1):img(foto(h,i+1),'Paso '+(i+1)));return l;}));
     $('fO').textContent=h.nota||'';const n=L.indexOf(h);[['ant',-1,'‹ ',''],['sig',1,'',' ›']].forEach(([id,d,a,b])=>{const o=L[(n+d+L.length)%L.length];$(id).href='#'+o.id;$(id).textContent=a+o.n+b;});}
   if(!ini){scrollTo(0,0);(f?$('fN'):$('lista').querySelector('h1')).focus({preventScroll:true});}
 }
