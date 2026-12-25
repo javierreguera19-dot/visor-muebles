@@ -22,12 +22,12 @@ button{cursor:pointer;font-weight:500}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#pags{display:flex;gap:4px 14px;margin-left:auto}#pags a{color:inherit;padding:4px 0}
+#pags{display:flex;gap:4px 14px;margin-left:auto}#pags a{color:inherit;padding:8px 0}
 @media (max-width:600px){#pags{flex:1 0 100%;margin:0;justify-content:space-between}}
-#stage.wire{background:#34342f}#stage.wire #hint{color:#e6e6e1}
+#stage.wire{background:#34342f}#stage.wire #hint{color:#e6e6e1;background:none}
 #stage{flex:1;min-height:0;overflow:hidden;position:relative;background:var(--plane);touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-#hint{position:absolute;left:16px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+#hint{position:absolute;left:16px;bottom:10px;font-size:13px;color:#3c3c38;background:#ffffffb8;border-radius:6px;padding:2px 8px;pointer-events:none}
 #bar{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:10px max(4vw,16px);overflow-x:auto;scrollbar-width:none}
 #bar button{flex:none;min-height:40px;padding:0 12px;font-size:14px;background:var(--bg);border-color:var(--line)}
 #bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -83,6 +83,8 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #admin .wrap{max-width:900px;margin:0 auto;display:grid;gap:28px}
 #admin h2{font-size:28px;margin:0;line-height:1.05}
 #admin h3{font-size:18px;margin:0 0 8px}
+input[type=file]{padding:5px;line-height:32px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:500;height:32px;margin:0 10px 0 0;padding:0 12px;border:0;border-radius:6px;background:light-dark(#ecece8,#3a3a37);color:inherit;cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row input[type=text],.row input[type=url]{flex:1 1 240px}
 .note{color:var(--mute);font-size:14px;margin:6px 0 0}
@@ -190,7 +192,7 @@ body:not(.ed) #galG .dl{display:none}
   <button id="scan" class="red">Escanear</button>
   <button id="galB">Renders</button>
   <button id="manage" hidden>Gestionar</button>
-  <nav id="pags" aria-label="Otras páginas"><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
+  <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html">Etiquetas</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
 </header>
 <main id="stage">
   <div id="bar" role="toolbar" aria-label="Vistas">
@@ -244,7 +246,6 @@ body:not(.ed) #galG .dl{display:none}
     <div class="box">
       <h3>Enlace para el cliente <span id="cNom"></span></h3>
       <div class="row"><input id="cTit" type="text" placeholder="Título que verá el cliente" aria-label="Título que verá el cliente"></div>
-      <p class="note">Acabados que puede elegir:</p>
       <div class="row" style="margin-top:10px"><button id="cCrea" class="red">Crear enlace</button><button id="cVer" hidden>Ver como cliente</button><button id="cCopia" hidden>Copiar mensaje</button></div>
       <p class="note" id="cNote">El cliente ve solo este proyecto en 3D. Lo abre quien tenga el enlace. Necesita la clave de GitHub del paso 2.</p>
     </div>
@@ -252,17 +253,17 @@ body:not(.ed) #galG .dl{display:none}
     <div class="box">
       <h3>1 · Subir mueble</h3>
       <div class="row">
-        <input id="file" type="file" accept=".3ds,.obj,.dae,.glb,.gltf">
-        <input id="mName" type="text" placeholder="Nombre, p. ej. P2412 Cocina García M3">
+        <input id="file" type="file" aria-label="Mueble exportado de PolyBoard" accept=".3ds,.obj,.dae,.glb,.gltf">
+        <input id="mName" type="text" aria-label="Nombre del mueble" placeholder="Nombre, p. ej. P2412 Cocina García M3">
         <button id="save" class="red" disabled>Guardar</button>
       </div>
       <div class="row" style="margin-top:12px">
         <label class="note" style="margin:0">Herrajes del mueble seleccionado (Listas de Corte → Exportar Herrajes, .csv)</label>
-        <input id="hwfile" type="file" accept=".csv,.txt">
+        <input id="hwfile" type="file" aria-label="Herrajes del mueble seleccionado" accept=".csv,.txt">
       </div>
       <div class="row" style="margin-top:12px">
         <label class="note" style="margin:0">Lista de corte del mueble seleccionado (.csv): medida, material y cantos de cada pieza</label>
-        <input id="cutfile" type="file" accept=".csv,.txt">
+        <input id="cutfile" type="file" aria-label="Lista de corte del mueble seleccionado" accept=".csv,.txt">
       </div>
       <p class="note" id="upStatus">En PolyBoard: Archivo → Exportar 3DS. Cada pieza debe salir con su nombre. Para entrar aquí: añade ?editar al final de la dirección.</p>
       <div class="row" id="obraG" hidden><button id="obraV" class="pri">Ver plan de obra</button></div>
@@ -270,7 +271,7 @@ body:not(.ed) #galG .dl{display:none}
 
     <div class="box">
       <h3>2 · Publicar en la web</h3>
-      <div class="row"><input id="ghTok" type="password" placeholder="Clave de GitHub (solo la primera vez)" autocomplete="off" hidden><button id="pub" class="red">Publicar</button><button id="zip">Descargar copia (.zip)</button><button id="ghForget" hidden>Cambiar clave</button></div>
+      <div class="row"><input id="ghTok" type="password" aria-label="Clave de GitHub" style="flex:1 1 300px" placeholder="Clave de GitHub (solo la primera vez)" autocomplete="off" hidden><button id="pub" class="red">Publicar</button><button id="zip">Descargar copia (.zip)</button><button id="ghForget" hidden>Cambiar clave</button></div>
       <p class="note" id="pubNote">Al guardar un mueble, o al añadirle herrajes o lista de corte, se publica solo. Publicar hace falta tras borrar o cambiar colores. La web se actualiza en 1 o 2 minutos.</p>
       <p class="note" id="zipNote"></p>
     </div>

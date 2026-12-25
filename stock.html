@@ -23,7 +23,10 @@ h2{font-size:20px;margin:0}
 .head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .head .t{margin-right:auto}
 .head p{margin:4px 0 0;color:var(--mute)}
+input[type=file]{padding:5px;line-height:32px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:500;height:32px;margin:0 10px 0 0;padding:0 12px;border:0;border-radius:6px;background:#ecece8;color:inherit;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+@media (max-width:600px){.top{gap:0 18px;padding-bottom:0}.top .logo{width:100%;padding-top:12px;letter-spacing:4px}.top .logo::after{width:92px}.top a.nav{padding:12px 0 9px}}
 label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}
 input[type=number]{width:110px}
@@ -81,7 +84,7 @@ details summary::after{content:" +";color:var(--mute)}details[open] summary::aft
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" href="./">MILANO</a><a class="nav" href="./">Visor</a><a class="nav" href="etiquetas.html">Etiquetas</a><a class="nav on" href="stock.html" aria-current="page">Stock</a><span id="sync"></span></header>
+<header class="top"><a class="logo" href="./">MILANO</a><a class="nav" href="./">Visor</a><a class="nav" href="etiquetas.html">Etiquetas</a><a class="nav on" href="stock.html" aria-current="page">Stock</a><a class="nav" href="herrajes.html">Herrajes</a><a class="nav" href="guia.html">Guía</a><span id="sync"></span></header>
 <div class="ui">
   <section class="card" id="lock">
     <h2 id="lockT">Cargando…</h2>
@@ -400,7 +403,7 @@ function enter(){SH.on=true;$('lock').hidden=true;$('app').hidden=false;$('tokRo
 let remote=null;
 async function start(){
   $('lockMsg').textContent='';
-  try{remote=await ghGet(null);}catch(e){$('lockT').textContent='No he podido leer el stock';$('lockMsg').textContent=e.message;return;}
+  try{remote=await ghGet(null);}catch(e){$('lockT').textContent='No he podido leer el stock';$('lockMsg').textContent=(e instanceof TypeError?'No hay conexión con GitHub.':e.message)+' ';const b=document.createElement('button');b.textContent='Reintentar';b.style.cssText='display:block;margin-top:10px';b.onclick=()=>{$('lockT').textContent='Cargando…';start();};$('lockMsg').append(b);return;}
   if(!remote){$('lockT').textContent='Crear el stock compartido';$('setup').hidden=false;
     let t='';try{t=localStorage.getItem('ghToken')||''}catch(e){}$('tokL').hidden=!!t;
     $('lockMsg').textContent='Elige la contraseña que usaréis todos.'+(LOCAL?' Se pasarán los '+LOCAL.items.length+' materiales que ya tienes en este navegador.':'');return;}
