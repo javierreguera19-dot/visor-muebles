@@ -830,7 +830,7 @@ function hwButton(){const h=S.data&&S.data.herrajes;$('hw').hidden=!(h&&h.length
 // herrajes con render (herrajes.html): se casan por el nombre de PolyBoard con el campo «re» de herrajes/lista.json
 let hwCat=null;
 const hwLista=()=>hwCat||(hwCat=fetch('herrajes/lista.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{hwCat=null;console.warn('Herrajes:',e);return null;}));
-const hwDe=(L,n)=>L.find(h=>new RegExp(h.re).test(plano(n)));
+const hwDe=(L,n)=>{const p=plano(n).replace(/^\s*javi - /,'').trim();return L.find(h=>(h.var||[]).some(v=>plano(v[0])===p))||L.find(h=>new RegExp(h.re).test(p));};
 async function showHw(){
   const L=await hwLista();
   const h=(S.data&&S.data.herrajes)||[];
