@@ -1388,7 +1388,7 @@ function plan(k){ // qué piezas intervienen, en qué orden y con qué herrajes;
   const tot={};G.forEach(g=>g.f.forEach(f=>{const n=f.t==='tor'?'tor'+f.d+'x'+f.l:f.t;tot[n]=(tot[n]||0)+1;}));
   return {p,d,G,tot,ran:G.some(g=>g.ran)};
 }
-const MN={exc:['excéntrica Ø15','excéntricas Ø15'],taco:['taco Ø8×30','tacos Ø8×30'],gal:['galleta y cola','galletas y cola'],esc:['escuadra','escuadras'],bis:['bisagra','bisagras'],pin:['pinza de zócalo','pinzas de zócalo'],sop:['soporte de balda','soportes de balda'],sil:['cordón de adhesivo','cordones de adhesivo']};
+const MN={exc:['excéntrica Ø20','excéntricas Ø20'],taco:['taco Ø8×30','tacos Ø8×30'],gal:['galleta y cola','galletas y cola'],esc:['escuadra','escuadras'],bis:['bisagra','bisagras'],pin:['pinza de zócalo','pinzas de zócalo'],sop:['soporte de balda','soportes de balda'],sil:['cordón de adhesivo','cordones de adhesivo']};
 const mCuenta=(t,n)=>{const m=/^tor(\d+)x(\d+)/.exec(t);return n+' '+(m?(n>1?'tornillos ':'tornillo ')+m[1]+'×'+m[2]:MN[t][n>1?1:0]);};
 const mResumen=P=>[P.ran?Object.keys(P.tot).length?'Ranura':'En ranura, sin tornillos':'',...Object.entries(P.tot).map(([t,n])=>mCuenta(t,n))].filter(Boolean).join(' · ');
 function montajes(){let n=0,t=0;S.data.pieces.forEach((_,k)=>{try{if(!mDatos().P[k].c)return;t++;if(plan(k))n++;}catch(e){console.warn('Montaje:',k,e);}});return {n,t};}
@@ -1420,9 +1420,10 @@ function montaje(k){
   const neg=v=>v.map(x=>-x),B=k=>k===-1||de.has(k)?cuerpo[de.get(k)]:sc;
   // cada herraje: m (0-1) lo coloca, a (0-1) lo aprieta
   const HACE={
-    exc(f){const r=pon(B(f.R),f.p,f.dir),ce=mas(mas(f.p,f.dir,-24),f.n,f.g/2);agujero(B(f.R),f.p,neg(f.dir),3.2);agujero(B(f.E),f.p,f.dir,4);agujero(B(f.E),ce,f.n,7.6);
-      cil(3,11,acero,r,5.5);rosca(r,2.6,0,11);cil(3.6,3,zinc,r,-1.5);cil(2.6,20,zinc,r,-13);cil(3.4,5,zinc,r,-25.5);
-      const x=pon(B(f.E),ce,f.n);cil(7.4,12.5,zinc,x,-5.7);cruz(x,.65,8);cubo(1.4,.5,4,rojo,x,.66).position.z=5;f.cab=()=>ce;f.eje=f.n;
+    // Excéntrica simple 19 de su PolyBoard: Ø20 × 14,5 con el centro a 9,5 del canto, y perno en Ø5 × 12
+    exc(f){const r=pon(B(f.R),f.p,f.dir),ce=mas(mas(f.p,f.dir,-9.5),f.n,f.g/2);agujero(B(f.R),f.p,neg(f.dir),2.6);agujero(B(f.E),f.p,f.dir,4);agujero(B(f.E),ce,f.n,10);
+      cil(2.3,11.5,acero,r,5.75);rosca(r,2,0,11.5);cil(3.6,1.5,zinc,r,-.75);cil(2.2,6,zinc,r,-4.5);cil(3.4,4,zinc,r,-9.5);
+      const x=pon(B(f.E),ce,f.n);cil(9.5,14,zinc,x,-6.45);cruz(x,.65,10);cubo(1.4,.5,5,rojo,x,.66).position.z=6.8;f.cab=()=>ce;f.eje=f.n;
       return (m,a)=>{r.position.y=-70*(1-m);r.rotation.y=-(1-m)*14;r.visible=m>0;x.position.y=55*(1-m);x.rotation.y=-Math.PI*a;x.visible=m>0;};},
     taco(f){agujero(B(f.R),f.p,neg(f.dir),4);agujero(B(f.E),f.p,f.dir,4);const g=pon(B(f.E),f.p,f.dir);cil(3.9,28,haya,g);cil(3.9,1.5,haya,g,14.7,2.8);return m=>{g.position.y=60*(1-m);g.visible=m>0;};},
     gal(f){const g=new THREE.Group(),l=[26*f.c,26*f.c,26*f.c];l[f.n]=4;const s=new THREE.SphereGeometry(1,24,16);const x=malla(s,haya,g);l[f.L]=30;x.scale.set(l[0]/1.15,l[1]/1.15,l[2]/1.15);x.scale.setComponent(f.n,1.9);g.position.set(...f.p);B(f.R).add(g);return m=>{g.position.set(...mas(f.p,f.dir,-60*(1-m)));g.visible=m>0;};},
