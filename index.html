@@ -190,6 +190,7 @@ body:not(.ed) #galG .dl{display:none}
     <span class="sep"></span>
     <button id="pieces">Pieza a pieza</button>
     <button id="rendB">Render</button>
+    <button id="obraB">Plan de obra</button>
     <button id="hw" hidden>Herrajes</button>
     <button id="avance" hidden>Avance</button>
   </div>
@@ -244,6 +245,7 @@ body:not(.ed) #galG .dl{display:none}
         <input id="cutfile" type="file" accept=".csv,.txt">
       </div>
       <p class="note" id="upStatus">En PolyBoard: Archivo → Exportar 3DS. Cada pieza debe salir con su nombre. Para entrar aquí: añade ?editar al final de la dirección.</p>
+      <div class="row" id="obraG" hidden><button id="obraV" class="pri">Ver plan de obra</button></div>
     </div>
 
     <div class="box">
@@ -531,7 +533,7 @@ async function open(id,piece){
     }
     S.data=S.cache[id];
   }
-  $('model').value=S.cur;
+  $('model').value=S.cur;$('obraB').hidden=S.cur==='demo';
   S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
   build(S.data);hwButton();if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
@@ -632,7 +634,7 @@ $('save').addEventListener('click',()=>{
   const name=$('mName').value.trim()||'Mueble',id=slug(name);
   S.models.unshift({id,name,file:id+'.json',pieces:S.pending.pieces.length,created:Date.now()});
   S.cache[id]=S.pending;S.pending=null;S.dirty=true;S.touched.add(id);
-  $('upStatus').textContent='Añadido: '+name+'. Falta publicar (paso 2).';$('file').value='';$('mName').value='';$('save').disabled=true;
+  $('upStatus').textContent='Añadido: '+name+', con su plan de obra. Falta publicar (paso 2).';$('obraG').hidden=false;$('file').value='';$('mName').value='';$('save').disabled=true;
   fillSelect();open(id).then(()=>playRender()).then(()=>{if(S.cur===id)recorrido();});
 });
 $('del').addEventListener('click',()=>{
@@ -646,7 +648,7 @@ $('zip').addEventListener('click',async()=>{
   const z=new JSZip(),note=$('zipNote');note.textContent='Preparando…';
   try{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
-    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
     const f=z.folder('muebles');
     for(const m of S.models){
       if(!S.cache[m.id]){const r=await fetch('muebles/'+m.file);S.cache[m.id]=await r.json();}
@@ -657,6 +659,11 @@ $('zip').addEventListener('click',async()=>{
     note.textContent='Descargado visor-muebles.zip con '+S.models.length+' muebles y las etiquetas (copia de seguridad).';
   }catch(e){note.textContent='Error al preparar el zip: '+(e.message||e);}
 });
+// ---------- plan de obra ----------
+// obra.html lo calcula con las piezas del mueble. Si aún no está publicado, se las pide a esta pestaña.
+window.visorDatos=id=>{const m=S.models.find(x=>x.id===id);return m&&S.cache[id]?{name:m.name,data:S.cache[id]}:null;};
+const verObra=()=>{if(S.cur&&S.cur!=='demo')window.open('obra.html?m='+S.cur,'_blank');};
+$('obraB').addEventListener('click',verObra);$('obraV').addEventListener('click',verObra);
 // ---------- publicar en GitHub ----------
 S.touched=new Set();
 const GH={owner:'javierreguera19-dot',repo:'visor-muebles',branch:'main'};
