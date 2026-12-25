@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Herrajes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#141414;--mute:#666661;--line:#c4c4bf;--acc:#d81e1e;--foto:#dfddd7}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) max(4vw,16px) 10px;border-bottom:1px solid var(--line)}
+header .red{margin-left:auto}
+button,.bt{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+.red{background:var(--acc);color:#fff;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+h1{font-size:28px;line-height:1.1;margin:0 0 6px}h1:focus{outline:0}
+h2{font-size:18px;line-height:1.2;margin:28px 0 10px}
+p{margin:0 0 10px}.note{color:var(--mute);font-size:14px;max-width:68ch}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,45%),1fr));gap:18px 14px}
+.rej a{color:inherit;text-decoration:none}.rej b{display:block;line-height:1.2;margin-top:6px}.rej small{display:block;line-height:1.3;margin-top:2px;color:var(--mute);font-size:13px}
+img{display:block;width:100%;height:auto;aspect-ratio:5/4;background:var(--foto);border-radius:8px}
+#portada{max-width:560px;margin:12px 0}
+#pasos{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px 18px}
+#pasos li{counter-increment:p;break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}#pasos p{display:grid;grid-template-columns:26px 1fr;margin:0 0 8px;white-space:pre-line}#pasos p::before{content:counter(p);font-weight:700}
+.nav{display:flex;gap:10px;margin-top:30px}.nav a{flex:1;max-width:260px;padding:8px 12px;text-align:center;line-height:1.2}
+@media print{@page{size:A4;margin:12mm}header,.nav{display:none}main{padding:0}body{font-size:12px}#portada{max-width:240px}#pasos{grid-template-columns:repeat(2,1fr);gap:12px}img{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><a class="bt" id="atras" href="#" hidden>‹ Herrajes</a><button id="imp" hidden>Imprimir</button><a class="bt red" href="index.html">Abrir visor</a></header>
+<main>
+<section id="lista"><h1 tabindex="-1">Herrajes</h1><p>Toca uno para ver cómo se instala.</p>
+<h2>De tu lista de PolyBoard</h2><div class="rej" id="g1"></div>
+<h2>De los muebles y el stock del visor</h2><div class="rej" id="g2"></div>
+<h2>Si falta alguno</h2><p class="note">PolyBoard → Listas de Corte → Exportar Herrajes, con un mueble que lo lleve. Los que no tengan render salen marcados en el botón Herrajes de ese mueble.</p></section>
+<section id="ficha" hidden><h1 tabindex="-1" id="fN"></h1><p id="fM"></p><img id="portada" width="1100" height="880" alt=""><h2>Cómo se instala</h2><ol id="pasos"></ol><p class="note" id="fO" style="margin-top:22px"></p><div class="nav"><a class="bt" id="ant"></a><a class="bt" id="sig"></a></div></section>
+<p id="mal" role="alert" hidden>No se han podido cargar los herrajes. Recarga la página.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),foto=(h,k)=>'herrajes/'+h.id+'-'+k+'.webp',el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e;};
+const img=(src,alt)=>{const i=new Image(1100,880);i.loading='lazy';i.src=src;i.alt=alt;return i;};
+let L=[];
+function pinta(ini){
+  const h=L.find(x=>x.id===location.hash.slice(1)),f=!!h;
+  $('lista').hidden=f;$('ficha').hidden=$('atras').hidden=$('imp').hidden=!f;document.title=f?h.n:'Herrajes';
+  if(f){$('fN').textContent=h.n;$('fM').textContent=h.med;$('portada').src=foto(h,0);$('portada').alt=h.n;
+    $('pasos').replaceChildren(...h.pasos.map((t,i)=>{const l=el('li');const q=el('p');q.append(el('span',t));l.append(q,img(foto(h,i+1),'Paso '+(i+1)));return l;}));
+    $('fO').textContent=h.nota||'';const n=L.indexOf(h);[['ant',-1,'‹ ',''],['sig',1,'',' ›']].forEach(([id,d,a,b])=>{const o=L[(n+d+L.length)%L.length];$(id).href='#'+o.id;$(id).textContent=a+o.n+b;});}
+  if(!ini){scrollTo(0,0);(f?$('fN'):$('lista').querySelector('h1')).focus({preventScroll:true});}
+}
+$('imp').onclick=async()=>{const v=[...document.querySelectorAll('#ficha img')];v.forEach(i=>{i.loading='eager';});await Promise.all(v.map(i=>i.decode().catch(()=>{})));print();};
+addEventListener('hashchange',()=>pinta());
+fetch('herrajes/lista.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{L=d;
+  [['g1',1],['g2',0]].forEach(([g,p])=>$(g).replaceChildren(...L.filter(h=>!!h.pb===!!p).map(h=>{const a=el('a');a.href='#'+h.id;a.append(img(foto(h,0),''),el('b',h.n),el('small',h.med));return a;})));pinta(true);}).catch(()=>{$('mal').hidden=false;$('lista').hidden=true;});
+</script>
+</body>
+</html>

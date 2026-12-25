@@ -22,6 +22,8 @@ button{cursor:pointer;font-weight:500}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#pags{display:flex;gap:4px 14px;margin-left:auto}#pags a{color:inherit;padding:4px 0}
+@media (max-width:600px){#pags{flex:1 0 100%;margin:0;justify-content:space-between}}
 #stage.wire{background:#34342f}#stage.wire #hint{color:#e6e6e1}
 #stage{flex:1;min-height:0;overflow:hidden;position:relative;background:var(--plane);touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -188,9 +190,7 @@ body:not(.ed) #galG .dl{display:none}
   <button id="scan" class="red">Escanear</button>
   <button id="galB">Renders</button>
   <button id="manage" hidden>Gestionar</button>
-  <a href="stock.html" style="margin-left:auto;color:inherit">Stock</a>
-  <a href="taller.html" style="color:inherit">Taller</a>
-  <a href="guia.html" style="color:inherit" aria-label="Guía: cómo funciona el visor">Guía</a>
+  <nav id="pags" aria-label="Otras páginas"><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
 </header>
 <main id="stage">
   <div id="bar" role="toolbar" aria-label="Vistas">
@@ -293,7 +293,7 @@ body:not(.ed) #galG .dl{display:none}
 <section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div id="avLock" hidden></div><div class="row" id="avQuien" hidden><span style="margin-right:auto">Eres <b id="avYo"></b></span><button id="avCambia">Cambiar persona</button></div><div class="avsum" id="avSum"></div><div id="avHoras" class="box" hidden><div class="row"><span style="margin-right:auto">Horas del proyecto</span><b id="avTot"></b></div><p class="note" id="avPer"></p><form id="avHf" class="row"><input id="avH" type="text" inputmode="decimal" autocomplete="off" placeholder="Horas, p. ej. 1,5" aria-label="Horas"><button class="pri">Añadir horas</button></form><details id="avLis"><summary>Ver lo apuntado</summary><div id="avReg"></div></details></div><div id="avCaja"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
 
 <section id="falbox" role="dialog" aria-labelledby="falT" hidden><div class="hwc"><div class="row"><h2 id="falT" style="margin:0 auto 0 0;font-size:24px">Fallos</h2><button id="falX" class="pri">Cerrar</button></div><p class="note" id="falN"></p><ul id="falL"></ul><details id="falQ"><summary>Qué se revisa</summary><div><h3>Obra</h3><ul><li>Puerta que choca al abrir con pared, techo u otra pieza</li><li>Cajón que choca al salir</li><li>Pieza que se mete en la pared, el techo o la ventana</li><li>Mueble más alto que el techo</li><li>Módulo que no se puede levantar ya montado</li><li>Lateral pegado a la pared, con menos de 5 mm</li><li>Toma de la pared tapada</li><li>Piezas de más de 25 kg</li></ul></div><div><h3>Mueble</h3><ul><li>Piezas que chocan entre sí</li><li>Frentes con menos de 1 mm de holgura</li><li>Pieza suelta o repetida</li><li>Falta un lateral, suelo, techo, trasera o fondo de cajón</li><li>Balda larga sin apoyo: 800 mm con 16, 1000 con 19, 1200 con 25, 1500 con 30</li><li>Puerta de más de 650 mm de ancho</li></ul></div><div><h3>Taller</h3><ul><li>Pieza que no sale de un tablero de 2750 × 1830</li><li>Medida distinta en la lista de corte</li><li>Pieza que falta o sobra en la lista de corte</li><li>Frente sin canto en los 4 lados</li><li>Faltan bisagras o guías en los herrajes</li><li>Pieza sin nombre</li><li>Mueble con las unidades mal exportadas</li></ul></div></details></div></section>
-<section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
+<section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th>Instalación</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
 <div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
 <div id="rend" hidden><p id="rendT"></p><button id="rendX">Saltar</button></div>
@@ -670,7 +670,9 @@ $('zip').addEventListener('click',async()=>{
   const z=new JSZip(),note=$('zipNote');note.textContent='Preparando…';
   try{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
-    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html','guia.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html','guia.html','herrajes.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    const hj=await hwLista();if(!hj)throw new Error('No encuentro los herrajes');const fh=z.folder('herrajes');fh.file('lista.json',JSON.stringify(hj,null,1));
+    await Promise.all(hj.flatMap(h=>[0,...h.pasos.map((_,i)=>i+1)].map(async i=>{const n=h.id+'-'+i+'.webp',q=await fetch('herrajes/'+n);if(!q.ok)throw new Error('No encuentro '+n);fh.file(n,await q.blob());})));
     const f=z.folder('muebles');
     for(const m of S.models){
       if(!S.cache[m.id]){const r=await fetch('muebles/'+m.file);S.cache[m.id]=await r.json();}
@@ -824,10 +826,15 @@ function parseHw(txt){
   return [...out.values()];
 }
 function hwButton(){const h=S.data&&S.data.herrajes;$('hw').hidden=!(h&&h.length);}
-function showHw(){
+// herrajes con render (herrajes.html): se casan por el nombre de PolyBoard con el campo «re» de herrajes/lista.json
+let hwCat=null;
+const hwLista=()=>hwCat||(hwCat=fetch('herrajes/lista.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{hwCat=null;console.warn('Herrajes:',e);return null;}));
+const hwDe=(L,n)=>L.find(h=>new RegExp(h.re).test(plano(n)));
+async function showHw(){
+  const L=await hwLista();
   const h=(S.data&&S.data.herrajes)||[];
   $('hwMue').textContent=($('model').selectedOptions[0]||{}).textContent||'';
-  $('hwtab').replaceChildren(...h.map(r=>{const tr=document.createElement('tr');[r.n,r.ref,Number.isInteger(r.q)?r.q:r.q.toFixed(2)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td);});return tr;}));
+  $('hwtab').replaceChildren(...h.map(r=>{const tr=document.createElement('tr');const c=L&&hwDe(L,r.n);[r.n,r.ref,c?'Ver':L?'Sin render':'',Number.isInteger(r.q)?r.q:r.q.toFixed(2)].forEach((t,i)=>{const td=document.createElement('td');if(i===2&&c){const a=document.createElement('a');a.href='herrajes.html#'+c.id;a.textContent=t;a.style.color='inherit';a.setAttribute('aria-label','Ver cómo se instala: '+r.n);td.append(a);}else td.textContent=t;tr.append(td);});return tr;}));
   $('hwTot').textContent=h.length+' tipos de herraje · '+h.reduce((a,r)=>a+r.q,0)+' unidades';
   $('hwbox').hidden=false;
 }
