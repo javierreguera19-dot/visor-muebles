@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cómo funciona el visor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#141414;--mute:#666661;--line:#c4c4bf;--acc:#d81e1e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) max(4vw,16px) 10px;border-bottom:1px solid var(--line)}
+header .bt{order:-1;margin-right:auto}
+button,.bt{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+.red{background:var(--acc);color:#fff;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+h1{font-size:28px;line-height:1.1;margin:0 0 6px}
+h2{font-size:20px;line-height:1.15;margin:34px 0 8px;border-top:2px solid var(--ink);padding-top:10px;scroll-margin-top:10px}
+p{margin:0 0 10px}a{color:inherit;text-underline-offset:3px}
+nav ol{columns:2;margin:12px 0 0;padding-left:20px}nav li{padding:5px 0}
+.pasos{list-style:none;counter-reset:p;margin:0;padding:0}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;padding:12px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.pasos li::before{content:counter(p);font-weight:700}
+.pasos b{display:block}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px 0;border-bottom:1px solid var(--line)}
+th{width:32%;padding-right:14px;font-weight:700}tr{break-inside:avoid}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+figure{margin:0;max-width:300px}img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+figcaption{font-size:13px;color:var(--mute);padding-top:4px}
+@media print{@page{size:A4;margin:14mm}header{display:none}main{padding:0;max-width:none}body{font-size:12px}h1{font-size:22px}h2{font-size:15px;margin-top:18px;break-after:avoid}figure{max-width:180px;break-inside:avoid}.pasos li,th,td{padding-top:5px;padding-bottom:5px}}
+</style>
+</head>
+<body>
+<header><button onclick="print()">Imprimir / PDF</button><a class="bt red" href="index.html">Abrir visor</a></header>
+<main>
+<h1>Cómo funciona el visor</h1>
+<p>De PolyBoard a la obra, y para qué sirve cada botón.</p>
+<nav aria-label="Índice"><ol><li><a href="#pasos">Paso a paso</a></li><li><a href="#ver">Ver el mueble</a></li><li><a href="#pieza">Una pieza</a></li><li><a href="#proyecto">El proyecto</a></li><li><a href="#gestionar">Gestionar</a></li><li><a href="#paginas">Otras páginas</a></li><li><a href="#claves">Claves</a></li><li><a href="#falla">Si algo falla</a></li></ol></nav>
+
+<h2 id="pasos">1. Paso a paso</h2>
+<ol class="pasos"><li><div><b>Exportar de PolyBoard</b>Archivo → Exportar 3DS, con el nombre en cada pieza. En Listas de Corte: Exportar Archivo (lista de corte, .csv) y Exportar Herrajes (.csv).</div></li><li><div><b>Subir el mueble</b>En <a href="index.html?editar">Gestionar</a>, paso 1: elige el 3DS, ponle nombre y pulsa Guardar. Se publica solo, con su render, su plan de obra y el montaje de cada pieza.</div></li><li><div><b>Añadir lista de corte y herrajes</b>En el mismo paso 1, con el mueble elegido arriba. También se publican solos. Dan material, medida de corte, cantos y cantidades.</div></li><li><div><b>Revisar los fallos</b>Botón Fallos del visor: choques, holguras, piezas sueltas, repetidas o que faltan y tamaño de tablero.</div></li><li><div><b>Mirar el material</b>En <a href="stock.html">Stock</a>, Nuevo pedido: carga el mueble o el .csv y compara lo necesario con lo que queda.</div></li><li><div><b>Imprimir las etiquetas</b>En <a href="etiquetas.html">Etiquetas</a>: carga la lista de corte, elige el mueble del visor para el QR y pulsa Imprimir. Rollo Zebra 100 × 50 mm u hoja A4.</div></li><li><div><b>Trabajar en el taller</b>Botón Escanear: apunta al QR de la etiqueta y sale la pieza en 3D con su ficha. Ahí mismo se marca el avance.</div></li><li><div><b>Enseñarlo al cliente</b>En Gestionar, Crear enlace. El cliente ve solo su proyecto en 3D, sin medidas ni despiece.</div></li><li><div><b>Montar en obra</b>Botón <a href="obra.html">Plan de obra</a>: planos con cotas, pesos, orden de montaje y firma. Se imprime o se guarda en PDF. Botón Montaje: cómo va unida cada pieza.</div></li></ol>
+
+<h2 id="ver">2. Ver el mueble</h2>
+<p>Elige el mueble en la lista de arriba. Un dedo gira, dos dedos acercan. La barra de botones se desliza hacia los lados.</p>
+<table><tr><th scope="row">Sólido / Alámbrico</th><td>Con materiales y sombras, o solo las aristas.</td></tr><tr><th scope="row">3D, Frente, Izquierda, Derecha, Planta, Trasera</th><td>Coloca la vista en esa cara.</td></tr><tr><th scope="row">Por dentro</th><td>Recorrido de 15 pasos por el mueble. Avanza tocando la pantalla; la × sale.</td></tr><tr><th scope="row">Render</th><td>El mueble se monta solo en 3D, con música. Se salta tocando.</td></tr><tr><th scope="row">Renders</th><td>Imagen de todos los muebles. Tocar uno lanza su render.</td></tr><tr><th scope="row">Ajustes</th><td>Hora de la luz, sombras en las esquinas y campo de visión. Al recargar vuelve a lo normal.</td></tr></table>
+<div class="fotos"><figure><img src="guia/visor.webp" width="585" height="1050" loading="lazy" alt="Pantalla principal"><figcaption>Pantalla principal</figcaption></figure><figure><img src="guia/ajustes.webp" width="585" height="1050" loading="lazy" alt="Ajustes de la vista"><figcaption>Ajustes de la vista</figcaption></figure></div>
+
+<h2 id="pieza">3. Una pieza</h2>
+<p>Toca una pieza en el 3D, escanea su etiqueta o usa Pieza a pieza.</p>
+<table><tr><th scope="row">▴</th><td>Abre la ficha: medidas, material, corte y cantos. Material y cantos salen de la lista de corte.</td></tr><tr><th scope="row">‹ ›</th><td>Pieza anterior y siguiente.</td></tr><tr><th scope="row">Montaje</th><td>Animación de cómo se une esa pieza en obra y con qué herrajes. La unión se deduce de las medidas: PolyBoard no la exporta.</td></tr><tr><th scope="row">Ver sola</th><td>Oculta el resto del mueble.</td></tr><tr><th scope="row">Escanear</th><td>Lee la siguiente etiqueta con la cámara.</td></tr><tr><th scope="row">QR</th><td>Muestra el código y el enlace de esa pieza.</td></tr><tr><th scope="row">Avance</th><td>Marca la pieza: Cortado, Canteado, Mecanizado, Lacado, Montaje taller y Montado.</td></tr></table>
+<div class="fotos"><figure><img src="guia/pieza.webp" width="585" height="1050" loading="lazy" alt="Pieza con la ficha abierta"><figcaption>Pieza con la ficha abierta</figcaption></figure><figure><img src="guia/fallos.webp" width="585" height="1050" loading="lazy" alt="Lista de fallos"><figcaption>Lista de fallos</figcaption></figure></div>
+
+<h2 id="proyecto">4. El proyecto</h2>
+<table><tr><th scope="row">Plan de obra</th><td>Planta y alzados con cotas, módulos con medida y peso, orden de montaje con casillas, herrajes y firmas. Cliente, dirección y casillas se guardan solo en ese aparato.</td></tr><tr><th scope="row">Fallos</th><td>Lista de fallos del mueble. Ver lleva a la pieza.</td></tr><tr><th scope="row">Herrajes</th><td>Cantidades y referencias. Sale si el mueble tiene su lista de herrajes.</td></tr><tr><th scope="row">Avance</th><td>Tabla de todas las piezas por fases y horas apuntadas por persona.</td></tr></table>
+<div class="fotos"><figure><img src="guia/obra.webp" width="585" height="1050" loading="lazy" alt="Plan de obra"><figcaption>Plan de obra</figcaption></figure></div>
+
+<h2 id="gestionar">5. Gestionar</h2>
+<p>Se abre en <a href="index.html?editar">el visor con ?editar</a> al final de la dirección, botón Gestionar.</p>
+<table><tr><th scope="row">Enlace para el cliente</th><td>Crea el enlace del proyecto elegido y copia el mensaje para enviarlo.</td></tr><tr><th scope="row">1 · Subir mueble</th><td>3DS, OBJ, DAE, GLB o GLTF, más herrajes y lista de corte. Se publica solo.</td></tr><tr><th scope="row">2 · Publicar</th><td>A mano, tras borrar un mueble, cambiar colores o marcar un fallo como correcto. Descargar copia guarda la web en un .zip.</td></tr><tr><th scope="row">3 · Piezas y enlaces</th><td>Imprimir etiquetas, CSV con enlaces para OptiCut y borrar el mueble.</td></tr><tr><th scope="row">4 · Render</th><td>Colores, música y descarga en imagen o vídeo.</td></tr></table>
+
+<h2 id="paginas">6. Otras páginas</h2>
+<table><tr><th scope="row"><a href="etiquetas.html">Etiquetas</a></th><td>Etiquetas con QR desde la lista de corte. Se elige diseño y silueta tocando la miniatura.</td></tr><tr><th scope="row"><a href="stock.html">Stock</a></th><td>Tableros, cantos y herrajes, con mínimos, entradas, pedidos y descuento por mueble.</td></tr><tr><th scope="row"><a href="taller.html">Taller</a></th><td>Paseo en 3D por el taller.</td></tr><tr><th scope="row"><a href="obra.html">Plan de obra</a></th><td>El de cualquier proyecto, eligiéndolo en la lista.</td></tr></table>
+
+<h2 id="claves">7. Claves</h2>
+<table><tr><th scope="row">Nada</th><td>Ver muebles, escanear, etiquetas, plan de obra y taller.</td></tr><tr><th scope="row">Clave del avance</th><td>Ver el avance. La primera vez pide también tu nombre.</td></tr><tr><th scope="row">Contraseña del stock</th><td>Ver el stock.</td></tr><tr><th scope="row">Clave de GitHub</th><td>Publicar, crear enlaces de cliente, marcar el avance y cambiar el stock. Se pega una vez en cada aparato.</td></tr></table>
+
+<h2 id="falla">8. Si algo falla</h2>
+<table><tr><th scope="row">No veo el mueble nuevo</th><td>La web tarda 1 o 2 minutos. Recarga la página.</td></tr><tr><th scope="row">«Sin publicar: falta la clave»</th><td>Pégala en Gestionar, paso 2, y pulsa Publicar.</td></tr><tr><th scope="row">«No se pudo publicar»</th><td>Comprueba la conexión y pulsa Publicar otra vez, sin cerrar la página.</td></tr><tr><th scope="row">La etiqueta no abre la pieza</th><td>El mueble se ha borrado del visor o la etiqueta se imprimió sin elegirlo.</td></tr><tr><th scope="row">Piezas sin nombre</th><td>El 3DS salió sin nombres. Vuelve a exportarlo de PolyBoard.</td></tr><tr><th scope="row">No sale material ni cantos</th><td>Falta la lista de corte: Gestionar, paso 1.</td></tr></table>
+</main>
+</body>
+</html>

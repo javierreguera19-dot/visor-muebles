@@ -189,6 +189,7 @@ body:not(.ed) #galG .dl{display:none}
   <button id="manage" hidden>Gestionar</button>
   <a href="stock.html" style="margin-left:auto;color:inherit">Stock</a>
   <a href="taller.html" style="color:inherit">Taller</a>
+  <a href="guia.html" style="color:inherit" aria-label="Guía: cómo funciona el visor">Guía</a>
 </header>
 <main id="stage">
   <div id="bar" role="toolbar" aria-label="Vistas">
@@ -668,7 +669,7 @@ $('zip').addEventListener('click',async()=>{
   const z=new JSZip(),note=$('zipNote');note.textContent='Preparando…';
   try{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
-    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html','guia.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
     const f=z.folder('muebles');
     for(const m of S.models){
       if(!S.cache[m.id]){const r=await fetch('muebles/'+m.file);S.cache[m.id]=await r.json();}
