@@ -39,14 +39,13 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .act{grid-row:1/3;grid-column:2;display:flex;gap:8px}
 #info .nav{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
 #info .nav button{flex:1;font-size:18px}
-#info .nav :is(#pPrev,#pNext){padding:0;flex:.8}#info .nav :is(#pMon,#pIso,#pScan){flex:2;font-size:14px;padding:0 4px}
+#info .nav :is(#pIso,#pScan){flex:2;font-size:15px;padding:0 6px}
 /* pieza seleccionada: solo una línea abajo y, en el móvil, sin cabecera. ▴ abre la ficha entera */
 .pz #hint{display:none}
 .pz:not(.det) #info{grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;gap:0 6px;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
 .pz:not(.det) #info :is(.act,.nav){display:contents}
 .pz:not(.det) #info :is(#pQr,#pIso,#pScan,.ficha,.est){display:none}
 .pz:not(.det) #info button{grid-row:1/3;padding:0;font-size:18px}
-.pz #info{position:relative}.pz:not(.det) #info #pMon{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(100% + 13px);padding:0 14px;font-size:15px}
 .pz:not(.det) #pPrev{grid-column:2}.pz:not(.det) #pNext{grid-column:3}.pz:not(.det) #pMas{grid-column:4}.pz:not(.det) #pClear{grid-column:5}
 .pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:14px;align-self:end}.pz:not(.det) #info small{font-size:12px;align-self:start}
 @media (min-width:601px) and (min-height:501px){#pScan{display:none}}
@@ -125,14 +124,6 @@ body:not(.ed) #galG .dl{display:none}
 #galG span{padding:8px 10px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
 @media(min-width:800px){#galG{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 #rCols{gap:8px;margin-top:12px}#rCols label{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 10px 4px 4px}#rCols input{width:44px;min-height:36px;padding:2px;border:0}
-#mon{position:fixed;inset:0;z-index:14;background:#c8c6be;color:#141414;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#mon .cab{display:flex;gap:10px;align-items:center;background:#fff;border-bottom:1px solid #c4c4bf;padding:calc(10px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 10px max(4vw,16px,env(safe-area-inset-left,0px))}
-#mon .cab div{margin-right:auto}#mon .cab b,#mon .cab small{display:block;overflow-wrap:anywhere;line-height:1.2}#mon .cab small{color:#6b6b66;font-size:13px;margin-top:2px}
-#mon button{background:#fff;color:#141414;border-color:#c4c4bf;flex:none}
-#monL{position:relative;overflow:hidden;touch-action:none}#monL canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#mon .pie{background:#fff;border-top:3px solid var(--acc);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
-#monX{margin:0 0 6px;font-weight:500;line-height:1.25;min-height:2.5em;display:flex;align-items:center}
-#mon .pie div{display:flex;gap:12px;align-items:center}#monP{width:52px;padding:0}#monR{flex:1;padding:0;border:0;background:none;accent-color:var(--acc)}
 #intro{position:fixed;inset:0;z-index:20;background:#c8c6be;transition:opacity .5s}
 #intro.off{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
@@ -220,7 +211,7 @@ body:not(.ed) #galG .dl{display:none}
   <b id="pName"></b>
   <small id="pDims"></small>
   <div class="act"><button id="pMas" aria-expanded="false" aria-label="Ver ficha de la pieza">▴</button><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
-  <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><button id="pMon">Montaje</button><button id="pIso" aria-pressed="false">Ver sola</button><button id="pScan" class="red">Escanear</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
+  <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><button id="pIso" aria-pressed="false">Ver sola</button><button id="pScan" class="red">Escanear</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
   <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
 </section>
@@ -283,7 +274,6 @@ body:not(.ed) #galG .dl{display:none}
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
 <div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
 <div id="rend" hidden><p id="rendT"></p><button id="rendX">Saltar</button></div>
-<section id="mon" role="dialog" aria-labelledby="monT" hidden><div class="cab"><div><b id="monT"></b><small id="monS"></small></div><button id="monC">Cerrar</button></div><div id="monL"></div><div class="pie"><p id="monX" aria-live="polite"></p><div><button id="monP" aria-label="Pausa">❚❚</button><input id="monR" type="range" min="0" max="1" step="0.01" value="0" aria-label="Avance del montaje"></div></div></section>
 <div id="scanbox" hidden><video id="vid" playsinline muted></video><div class="aim"></div><div class="bot"><p id="scanMsg">Apunta al QR de la etiqueta</p><button id="scanClose" class="pri">Cerrar</button></div></div>
 <div id="qrbox" hidden><div class="card"><b id="qrT"></b><div id="qr"></div><p id="qrU"></p><button id="qrClose" class="pri">Cerrar</button></div></div>
 
@@ -451,12 +441,12 @@ function dims(pc){
 }
 
 function select(k,fromHash){
-  if(tour)tour.fin();if(mon)mon.fin();
+  if(tour)tour.fin();
   if(k>=0)ajustes(false);
   S.sel=k;
   paint();
   if(k<0){if(S.iso){S.iso=false;$('pIso').setAttribute('aria-pressed','false');paint();view(S.lastView||'iso');}reajusta(()=>{$('info').hidden=true;document.body.classList.remove('pz');});if(!fromHash&&S.cur)setHash('m'+S.cur);return;}
-  const pc=S.data.pieces[k];$('pMon').hidden=!mDatos().P[k].c;
+  const pc=S.data.pieces[k];
   $('pName').textContent=pc.n;
   $('pDims').textContent=dims(pc).join(' × ')+' mm · '+(k+1)+'/'+S.data.pieces.length;
   reajusta(()=>{if(!document.body.classList.contains('pz')){document.body.classList.add('pz');detalle(false);}$('info').hidden=false;ficha(pc);if(window.estRender)estRender();});
@@ -643,7 +633,7 @@ $('save').addEventListener('click',()=>{
   S.models.unshift({id,name,file:id+'.json',pieces:S.pending.pieces.length,created:Date.now()});
   S.cache[id]=S.pending;S.pending=null;S.dirty=true;S.touched.add(id);
   $('upStatus').textContent='Añadido: '+name+'. Falta publicar (paso 2).';$('file').value='';$('mName').value='';$('save').disabled=true;
-  fillSelect();open(id).then(()=>{try{const m=montajes();$('upStatus').textContent='Añadido: '+name+'. Montaje en obra creado para '+m.n+' piezas (tócalas y pulsa Montaje). Falta publicar (paso 2).';}catch(e){console.warn('Montaje:',e);}return playRender();}).then(()=>{if(S.cur===id)recorrido();});
+  fillSelect();open(id).then(()=>playRender()).then(()=>{if(S.cur===id)recorrido();});
 });
 $('del').addEventListener('click',()=>{
   const m=S.models.find(x=>x.id===S.cur);if(!m)return;
@@ -1222,270 +1212,6 @@ $('rScan').addEventListener('change',()=>{(S.data.render=S.data.render||{}).scan
 $('rMus').replaceChildren(...RMUS.map(([v,t])=>new Option(t,v)));
 $('rMus').addEventListener('change',()=>{(S.data.render=S.data.render||{}).mus=$('rMus').value;rCambio();rSonido();});
 $('rReset').addEventListener('click',()=>{if(S.data.render){delete S.data.render.cols;rCambio();rAdmin();}});
-
-// ---------- montaje en obra de cada pieza ----------
-// Sale solo de las medidas del mueble: busca qué piezas toca cada una, elige el herraje y lo anima. No se guarda nada: vale para cualquier mueble al subirlo.
-// Regla: canto contra cara en el cuerpo → excéntrica + taco (tablero de 15 mm o más); si la lista de herrajes no trae excéntricas, o el tablero es más fino → tornillo.
-// Cajones, vistos, regletas y encimeras → tornillo por la cara que no se ve. Trasera metida en el lateral → ranura. Ingletes → galleta. Piedra y cristal → adhesivo.
-const mCache=new WeakMap();
-function mDatos(){ // piezas en mm con su tipo, su módulo y la puerta o cajón que mueven
-  const D=S.data;let M=mCache.get(D);if(M&&M.n===D.pieces.length)return M;
-  const mm=D.scale||1,ref={};paraCliente('',ref);
-  const P=D.pieces.map((pc,k)=>{const q=bbx(pc),t=rTipo(pc,q),n=rNombre(base(pc.n)),a=q.a.map(v=>v*mm),b=q.b.map(v=>v*mm),s=q.s.map(v=>v*mm),e=s.indexOf(Math.min(...s));
-    const fino=s.slice().sort((x,y)=>x-y)[1]<=60; // listones y tapetas: se atornillan como un visto
-    const c=t.st||(b[1]<=1&&s[0]*s[2]>3e5)?'':t.front?/puerta/.test(n)?'puerta':/caj/.test(n)?'cfrente':'visto':t.od===8?/^zocalo/.test(n)?'zocalo':/^encimera/.test(n)?'encimera':'visto':/caj/.test(n)?/fond/.test(n)?'cfondo':'cajon':/tras/.test(n)?'trasera':/mov|balda/.test(n)&&e===1?'movil':fino?'visto':'cuerpo';
-    return {k,pc,n,a,b,s,e,g:s[e],c,mod:ref.P[k].mod,mv:ref.P[k].mv,d:ref.P[k].d,m:[0,1,2].map(j=>(a[j]+b[j])/2)};});
-  const V=P.filter(q=>q.c),ce=[0,1,2].map(j=>V.length?(Math.min(...V.map(q=>q.a[j]))+Math.max(...V.map(q=>q.b[j])))/2:0);
-  M={n:D.pieces.length,P,V,ce,def:ref.mv};mCache.set(D,M);return M;
-}
-const eje=(j,s=1)=>{const v=[0,0,0];v[j]=s;return v;},mas=(p,v,k=1)=>p.map((x,i)=>x+v[i]*k);
-function junta(p,q,tol=3){ // cómo se tocan dos piezas. ax y sg: hacia dónde queda q vista desde p
-  const lo=[0,1,2].map(j=>Math.max(p.a[j],q.a[j])),hi=[0,1,2].map(j=>Math.min(p.b[j],q.b[j])),ov=hi.map((v,j)=>v-lo[j]);
-  if(ov.some(v=>v<-tol))return null;
-  const r={p,q,lo,hi,area:0},fin=(tipo,ax)=>{const o=[0,1,2].filter(j=>j!==ax);r.area=ov[o[0]]*ov[o[1]];return Object.assign(r,{tipo,ax,sg:q.m[ax]>=p.m[ax]?1:-1});};
-  const c=[0,1,2].filter(j=>ov[j]<=tol);
-  if(!c.length){
-    const f=p.g<q.g?p:q,o=f===p?q:p;
-    if(f.g<=12.5&&f.e!==o.e&&ov[o.e]<o.g-1)return fin('ranura',o.e);
-    if(p.e!==q.e&&ov[p.e]>p.g-1.5&&ov[q.e]>q.g-1.5&&[p,q].every(x=>{const y=x===p?q:p;return Math.abs(x.a[y.e]-y.a[y.e])<2||Math.abs(x.b[y.e]-y.b[y.e])<2;}))return fin('inglete',q.e);
-    return null;
-  }
-  if(c.length>1||ov.some((v,j)=>j!==c[0]&&v<9))return null;
-  const ax=c[0];return fin(p.e===ax&&q.e===ax?'cara':q.e===ax?'canto':p.e===ax?'recibe':'testa',ax); // canto: el canto de p contra la cara de q; recibe: al revés
-}
-function mFrente(p,M){ // hacia dónde mira el mueble
-  const cerca=q=>q!==p&&(p.mod?q.mod===p.mod:!!junta(p,q,40)),U=M.V.filter(cerca),f=[p,...U].find(q=>q.d);if(f)return f.d;
-  const t=U.find(q=>q.c==='trasera'&&q.e!==1),L=U.filter(q=>q.c==='cuerpo');
-  if(t&&L.length){const c=L.reduce((v,q)=>v+q.m[t.e],0)/L.length;return eje(t.e,c>=t.m[t.e]?1:-1);}
-  const j=p.e===1?(p.s[0]<p.s[2]?0:2):p.c==='cuerpo'||p.c==='cajon'?2-p.e:p.e;return eje(j,j===2?1:M.ce[0]>=p.m[0]?1:-1);
-}
-const mPos=(lo,hi,paso=600,m=37)=>{const l=hi-lo;if(l<100)return [(lo+hi)/2];if(l<m*4)m=l*.25;const n=l<=700?2:2+Math.ceil((l-700)/paso);return Array.from({length:n},(_,i)=>lo+m+(l-2*m)*i/(n-1));};
-const mLargo=g=>[16,20,25,30,35,40,45,50,60,70].filter(l=>l<=g-4).pop()||16;
-function plan(k){ // qué piezas intervienen, en qué orden y con qué herrajes; null si no es una pieza del mueble
-  const M=mDatos(),p=M.P[k];if(!p||!p.c)return null;
-  const H=S.data.herrajes||[],exc=!H.length||H.some(h=>/excentrica|minifix|rafix|cam lock/.test(base(h.n)));
-  const mat=plano(rKey(p.pc,{key:''})||'')+' '+p.n,duro=/marmol|cuarzo|silestone|granito|porcelan|dekton|neolith|compac|piedra|cristal(?! negro)|vidrio|espejo/.test(mat);
-  let d=mFrente(p,M);const otros=M.V.filter(q=>q!==p),mio=otros.filter(q=>q.mod===p.mod),J=(l,cl,tol)=>l.filter(q=>cl.includes(q.c)).map(q=>junta(p,q,tol)).filter(Boolean);
-  const G=[],grupo=(js,o={})=>{G.push(Object.assign({ax:js[0].ax,sg:js[0].sg,q:[...new Set(js.map(j=>j.q))],f:js.flatMap(j=>j.f||[]),mueve:'P',D:180},o));return G[G.length-1];};
-  // --- herrajes de una junta ---
-  const centro=j=>{const c=j.lo.map((v,i)=>(v+j.hi[i])/2);c[j.ax]=j.sg>0?(p.b[j.ax]+j.q.a[j.ax])/2:(p.a[j.ax]+j.q.b[j.ax])/2;return c;};
-  const canto=(j,modo)=>{ // E mete el canto, R recibe en la cara
-    const E=j.tipo==='canto'?p:j.q,R=E===p?j.q:p,dir=eje(j.ax,E===p?j.sg:-j.sg),L=[0,1,2].find(i=>i!==j.ax&&i!==E.e),c=centro(j);c[E.e]=E.m[E.e];
-    const F=mPos(j.lo[L],j.hi[L]).map(v=>{const x=c.slice();x[L]=v;return x;}),visto=['visto','cfrente','puerta','encimera'].includes(R.c);
-    if(visto)return F.map(x=>({t:'esc',p:mas(x,eje(E.e,E.e===1?-1:1),E.g/2),u1:dir.map(v=>-v),u2:eje(E.e,E.e===1?-1:1),R:R.k}));
-    if(modo==='exc'&&exc&&E.g>=14.5){
-      const cara=eje(E.e,E.e===1?/^(techo|sombrero|mestecho|vittecho|travesano)/.test(E.n)?-1:1:E.m[E.e]>M.ce[E.e]?-1:1),f=F.map(x=>({t:'exc',p:x,dir,n:cara,g:E.g,E:E.k,R:R.k}));
-      if(j.hi[L]-j.lo[L]>=160)[[F[0],1],[F[F.length-1],-1]].forEach(([x,s])=>f.push({t:'taco',p:mas(x,eje(L,s),32),dir,E:E.k,R:R.k}));return f;}
-    const d=modo==='exc'&&E.g>=14.5?7:4,l=d===7||(modo==='tor'&&E.g>=14.5)?50:30;return F.map(x=>{const h=x.slice();h[j.ax]=dir[j.ax]>0?R.b[j.ax]:R.a[j.ax];return {t:'tor',p:h,dir:dir.map(v=>-v),l:Math.max(l,mLargo(R.g+34)),d};});};
-  const cara=(j,desdeP)=>{ // cara contra cara: tornillo por dentro
-    const [u,v]=[0,1,2].filter(i=>i!==j.ax),pos=i=>{const l=j.hi[i]-j.lo[i];return l<120?[(j.lo[i]+j.hi[i])/2]:mPos(j.lo[i],j.hi[i],600,Math.min(60,l*.25));},c=centro(j),f=[],X=desdeP?p:j.q,s=desdeP?j.sg:-j.sg,h=s>0?X.a[j.ax]:X.b[j.ax];
-    for(const a of pos(u))for(const b of pos(v)){const x=c.slice();x[u]=a;x[v]=b;x[j.ax]=h;f.push({t:'tor',p:x,dir:eje(j.ax,s),l:mLargo(p.g+j.q.g),d:4});}return f;};
-  const galleta=j=>{const L=j.tipo==='inglete'?[0,1,2].find(i=>i!==p.e&&i!==j.q.e):[0,1,2].find(i=>i!==j.ax&&i!==p.e),c=centro(j);if(j.tipo==='inglete')[p.e,j.q.e].forEach(i=>{c[i]=(j.lo[i]+j.hi[i])/2;});else c[p.e]=p.m[p.e];
-    return mPos(j.lo[L],j.hi[L],400,60).map(v=>{const x=c.slice();x[L]=v;return {t:'gal',p:x,dir:eje(j.ax,j.sg),L,n:p.e===j.ax?j.q.e:p.e,c:j.tipo==='inglete'?.5:1,E:p.k,R:j.q.k};});};
-  const silicona=(j,R)=>{const o=[0,1,2].filter(i=>i!==j.ax),L=j.hi[o[0]]-j.lo[o[0]]>j.hi[o[1]]-j.lo[o[1]]?o[0]:o[1],w=o.find(i=>i!==L),c=centro(j),l=j.hi[L]-j.lo[L];
-    return (j.hi[w]-j.lo[w]<90?[.5]:[.15,.85]).map(v=>{const x=c.slice();x[w]=j.lo[w]+(j.hi[w]-j.lo[w])*v;return {t:'sil',p:x,L,l:l-40,R};});};
-  const pared=()=>{ // no toca nada: a la pared
-    const j=d.findIndex(v=>v),s=-d[j],q={k:-1,c:'pared',a:p.a.slice(),b:p.b.slice(),e:j,g:12};[0,1,2].filter(i=>i!==j).forEach(i=>{q.a[i]-=160;q.b[i]+=160;});if(q.a[1]<0)q.a[1]=Math.min(0,p.a[1]);
-    if(s>0){q.a[j]=p.b[j];q.b[j]=p.b[j]+12;}else{q.b[j]=p.a[j];q.a[j]=p.a[j]-12;}q.s=q.b.map((v,i)=>v-q.a[i]);q.m=q.a.map((v,i)=>(v+q.b[i])/2);
-    const u={p,q,ax:j,sg:s,lo:p.a.slice(),hi:p.b.slice()};
-    if(p.e===j||duro)u.f=silicona(u,-1);
-    else{const L=[0,1,2].find(i=>i!==j&&i!==p.e),n=eje(p.e,p.e===1?-1:1);u.f=mPos(p.a[L],p.b[L],600,80).map(v=>{const x=centro(u);x[L]=v;x[p.e]=n[p.e]>0?p.b[p.e]:p.a[p.e];return {t:'esc',p:x,u1:eje(j,-s),u2:n,R:-1};});}
-    grupo([u]);};
-  // une por lados: primero un lado y luego los demás, que llegan de fuera
-  const lados=(js,f)=>{const m=new Map();js.forEach(j=>{const c=j.ax+'/'+j.sg;(m.get(c)||m.set(c,[]).get(c)).push(j);});
-    const v=[...m.values()].sort((a,b)=>(a[0].ax===1&&a[0].sg<0?-1:0)-(b[0].ax===1&&b[0].sg<0?-1:0)||b.reduce((n,j)=>n+j.area,0)-a.reduce((n,j)=>n+j.area,0)),ya=new Set();
-    v.forEach((g,i)=>{g=g.filter(j=>!ya.has(j.q));if(!g.length)return;g.forEach(j=>{ya.add(j.q);j.f=f(j);});grupo(g,i?{mueve:'Q',D:v.slice(0,i).some(x=>x[0].ax===g[0].ax)?360:180}:g[0].ax===1&&g[0].sg>0?{mueve:'Q'}:{});});};
-  const uneCuerpo=(l,cl,modo)=>{let js=J(l,cl);const own=js.filter(j=>/canto|inglete|testa/.test(j.tipo)),rec=js.filter(j=>j.tipo==='recibe');js=/^(mes|vit)?lat/.test(p.n)&&rec.length?rec:own.length?own:rec.length?rec:js.filter(j=>j.tipo==='cara');if(!js.length)return false;
-    lados(js,j=>duro?silicona(j,j.q.k):/canto|recibe/.test(j.tipo)?canto(j,modo):j.tipo==='cara'?cara(j,p.area<j.q.area):galleta(j));return true;};
-  const esquina=()=>{ // regleta que solo toca la arista de un lateral: escuadras por detrás
-    const v=otros.filter(q=>q.c==='cuerpo'&&q.e!==p.e).map(q=>{const j={p,q,lo:[0,1,2].map(i=>Math.max(p.a[i],q.a[i])),hi:[0,1,2].map(i=>Math.min(p.b[i],q.b[i]))},ov=j.hi.map((x,i)=>x-j.lo[i]);j.L=3-p.e-q.e;j.l=ov[j.L];return ov[p.e]>-4&&ov[p.e]<4&&ov[q.e]>-4&&ov[q.e]<4&&j.l>150?j:null;}).filter(Boolean).sort((a,b)=>b.l-a.l)[0];if(!v)return false;
-    const q=v.q,u1=eje(q.e,p.m[q.e]>q.m[q.e]?1:-1),u2=eje(p.e,q.m[p.e]>p.m[p.e]?1:-1),c=[0,0,0];c[q.e]=u1[q.e]>0?q.b[q.e]:q.a[q.e];c[p.e]=u2[p.e]>0?p.b[p.e]:p.a[p.e];
-    v.f=mPos(v.lo[v.L],v.hi[v.L],600,80).map(x=>{const y=c.slice();y[v.L]=x;return {t:'esc',p:y,u1,u2,w:Math.min(40,p.s[q.e]),R:q.k};});v.ax=q.e;v.sg=-u1[q.e];grupo([v]);return true;};
-  const unVisto=tol=>{let js=J(otros,['cuerpo','trasera'],tol).filter(j=>j.q.g>12);if(!js.length)js=J(otros,['visto','encimera'],tol);
-    const o={cara:3,canto:2,testa:1,inglete:1,recibe:0};js=js.filter(j=>j.tipo in o);if(!js.some(j=>o[j.tipo]>1)&&esquina())return true;
-    js=js.sort((a,b)=>o[b.tipo]-o[a.tipo]||b.area-a.area);if(!js.length)return false;
-    const j0=js[0];js=js.filter(j=>j.tipo===j0.tipo&&j.ax===j0.ax&&j.sg===j0.sg).slice(0,4);js.forEach(j=>{j.f=duro?silicona(j,j.q.k):j.tipo==='cara'?cara(j,false):/canto|recibe/.test(j.tipo)?canto(j,'tor'):galleta(j);});grupo(js);return true;};
-  // --- según la pieza ---
-  if(p.c==='puerta'){
-    const z0=M.def[p.mv],w0=d[0]?2:0;for(const z of z0.ax==='y'?[z0,{ax:'y',a:-z0.a,o:z0.o.map((v,i)=>i===w0?p.a[i]+p.b[i]-v:v)}]:[z0]){if(G.length)break; // si en ese lado no hay dónde poner la bisagra, al otro
-    const ja=d.findIndex(v=>v),s=d[ja],along=z.ax==='y'?1:2-ja,hj=along===1?2-ja:1,hs=Math.abs(z.o[hj]-p.a[hj])<Math.abs(z.o[hj]-p.b[hj])?-1:1,borde=hs<0?p.a[hj]:p.b[hj],det=s>0?p.a[ja]:p.b[ja];
-    const q=otros.filter(q=>['cuerpo','visto'].includes(q.c)&&q.e===hj&&Math.abs(q.m[hj]-borde)<45&&Math.abs((s>0?q.b[ja]:q.a[ja])-det)<60&&Math.min(q.b[along],p.b[along])-Math.max(q.a[along],p.a[along])>Math.min(120,p.s[along]*.5)).sort((x,y)=>(y.c==='cuerpo')-(x.c==='cuerpo')||(y.mod===p.mod)-(x.mod===p.mod)||Math.abs(x.m[hj]-borde)-Math.abs(y.m[hj]-borde))[0];
-    if(q){const l=p.s[along],n=along===1?l<=900?2:l<=1600?3:l<=2000?4:5:l<=900?2:3,m=Math.min(100,l*.2),f=[];
-      for(let i=0;i<n;i++){const c=[0,0,0];c[along]=p.a[along]+m+(l-2*m)*i/(n-1);c[hj]=borde-hs*21.5;c[ja]=det;const b=c.slice();b[hj]=hs<0?q.b[hj]:q.a[hj];b[ja]=(s>0?Math.min(q.b[ja],det):Math.max(q.a[ja],det))-s*37;f.push({t:'bis',p:c,b,d,h:eje(hj,hs),along,R:q.k,E:p.k});}
-      G.push({ax:ja,sg:-s,q:[q],f,mueve:'P',D:260,abre:{o:z.o,ax:z.ax,a:z.a}});}}
-  }else if(p.c==='zocalo'){
-    const L=p.s[0]>p.s[2]?0:2,j=2-L,U=otros.filter(q=>q.c==='cuerpo'&&q.a[1]>p.a[1]+20&&q.a[1]<p.b[1]+60&&q.b[L]>p.a[L]&&q.a[L]<p.b[L]).sort((a,b)=>Math.abs(a.m[j]-p.m[j])-Math.abs(b.m[j]-p.m[j]))[0],s=U?(U.m[j]>p.m[j]?-1:1):d[j]||1,det=s>0?p.a[j]:p.b[j];d=eje(j,s);
-    G.push({ax:j,sg:-s,q:[],mueve:'P',D:180,f:mPos(p.a[L],p.b[L],600,80).map(v=>{const x=p.m.slice();x[L]=v;x[j]=det;return {t:'pin',p:x,d,h:p.s[1],E:p.k};})});
-  }else if(p.c==='encimera'){
-    const js=J(otros,['cuerpo'],6).filter(j=>j.ax===1&&j.sg<0);const c=js.filter(j=>j.tipo==='cara').sort((a,b)=>b.area-a.area).slice(0,6),e=js.filter(j=>j.tipo==='recibe').slice(0,6);
-    if(c.length||e.length){d=mFrente((c[0]||e[0]).q,M);const v=c.length?c:e;v.forEach(j=>{j.f=duro?silicona(j,j.q.k):c.length?cara(j,false):canto(j,'tor');});grupo(v,{D:260});}
-  }else if(p.c==='trasera'){
-    const js=J(p.mod?mio:otros,['cuerpo']),r=js.filter(j=>j.tipo==='ranura');
-    if(r.length>1){const top=r.filter(j=>j.q.e===1&&j.q.m[1]>p.m[1]),resto=r.filter(j=>!top.includes(j));
-      if(resto.length)grupo(resto,{ax:1,sg:-1,D:Math.min(700,p.s[1]*.7),ran:1});if(top.length)grupo(top,{ax:1,sg:1,mueve:resto.length?'Q':'P',D:180,ran:1});}
-    else{const t=js.filter(j=>j.ax===p.e&&/recibe|cara/.test(j.tipo));
-      if(t.length){const s=t.reduce((n,j)=>n+j.sg*j.area,0)>0?1:-1;const v=t.filter(j=>j.sg===s);v.forEach(j=>{const L=j.hi.map((x,i)=>i===p.e?-1:x-j.lo[i]),l=L.indexOf(Math.max(...L));j.f=mPos(j.lo[l],j.hi[l],400,50).map(x=>{const c=j.lo.map((y,i)=>(y+j.hi[i])/2);c[l]=x;c[p.e]=s>0?p.a[p.e]:p.b[p.e];return {t:'tor',p:c,dir:eje(p.e,s),l:mLargo(p.g+24),d:4};});});grupo(v);}}
-  }else if(p.c==='movil'){
-    const w=p.s[0]>p.s[2]?0:2,j=2-w,V2=(p.mod?mio:otros).filter(q=>q.c==='cuerpo'&&q.e===w&&q.a[1]<p.m[1]&&q.b[1]>p.m[1]&&Math.min(q.b[j],p.b[j])-Math.max(q.a[j],p.a[j])>80);
-    const iz=V2.filter(q=>Math.abs(p.a[w]-q.b[w])<20).sort((a,b)=>b.b[w]-a.b[w])[0],de=V2.filter(q=>Math.abs(q.a[w]-p.b[w])<20).sort((a,b)=>a.a[w]-b.a[w])[0];
-    if(iz&&de){if(!d[j])d=eje(j,1);const f=[];[[iz,1],[de,-1]].forEach(([q,s])=>mPos(p.a[j],p.b[j],9e3,50).forEach(v=>{const x=p.m.slice();x[j]=v;x[1]=p.a[1];x[w]=s>0?q.b[w]:q.a[w];f.push({t:'sop',p:x,dir:eje(w,s),R:q.k});}));
-      G.push({ax:j,sg:-d[j],q:[iz,de],f,mueve:'P',D:Math.min(420,p.s[j]*.8),cae:1});}
-  }else if(p.c==='cfrente'){
-    const ja=d.findIndex(v=>v),js=J(p.mod?mio:otros,['cajon','cfondo']).filter(j=>j.ax===ja&&j.sg===-d[ja]),c=js.filter(j=>j.tipo==='cara');
-    if(c.length){c.forEach(j=>{j.f=cara(j,false);});grupo(c);}
-    else{const f=js.filter(j=>j.q.c==='cfondo');if(f.length){f.forEach(j=>{j.f=canto(Object.assign(j,{tipo:'recibe'}));});grupo(f);}}
-  }else if(p.c==='cfondo'){
-    const js=J(p.mod?mio:otros,['cajon','cfrente']),r=js.filter(j=>j.tipo==='ranura'),ja=d.findIndex(v=>v);
-    if(r.length){const t=js.filter(j=>j.tipo==='recibe'&&j.ax===1);t.forEach(j=>{j.f=canto(j,'fino');});grupo([...r,...t],{ax:ja,sg:d[ja],D:Math.min(420,p.s[ja]*.8),ran:1});}
-    else{const v=js.filter(j=>/canto|recibe/.test(j.tipo));if(v.length)lados(v,j=>canto(j,'tor'));}
-  }else if(/^(frente pared|copete)/.test(p.n))pared();
-  else if(p.c==='cajon')uneCuerpo(p.mod?mio:otros,['cajon'],'tor')||uneCuerpo(p.mod?mio:otros,['cfondo'],'tor');
-  else if(p.c==='cuerpo')uneCuerpo(p.mod?mio:otros,['cuerpo'],'exc')||uneCuerpo(otros,['cuerpo'],'exc');
-  const lavav=/lavav/.test(plano(p.pc.n))&&p.c==='visto';
-  if(!G.length&&!lavav&&p.c!=='cajon'&&p.c!=='cfondo')unVisto(3)||unVisto(30);
-  if(!G.length){if(lavav){ // panel del lavavajillas: tornillos desde la puerta de la máquina
-      const j=p.e,q={k:-1,c:'maquina',a:p.a.slice(),b:p.b.slice(),e:j,g:20};if(d[j]>0){q.b[j]=p.a[j];q.a[j]=p.a[j]-20;}else{q.a[j]=p.b[j];q.b[j]=p.b[j]+20;}q.s=q.b.map((v,i)=>v-q.a[i]);q.m=q.a.map((v,i)=>(v+q.b[i])/2);const u={p,q,ax:j,sg:-d[j],lo:p.a.slice(),hi:p.b.slice()};u.f=cara(u,false);grupo([u]);}
-    else pared();}
-  const tot={};G.forEach(g=>g.f.forEach(f=>{const n=f.t==='tor'?'tor'+f.d+'x'+f.l:f.t;tot[n]=(tot[n]||0)+1;}));
-  return {p,d,G,tot,ran:G.some(g=>g.ran)};
-}
-const MN={exc:['excéntrica Ø15','excéntricas Ø15'],taco:['taco Ø8×30','tacos Ø8×30'],gal:['galleta y cola','galletas y cola'],esc:['escuadra','escuadras'],bis:['bisagra','bisagras'],pin:['pinza de zócalo','pinzas de zócalo'],sop:['soporte de balda','soportes de balda'],sil:['cordón de adhesivo','cordones de adhesivo']};
-const mCuenta=(t,n)=>{const m=/^tor(\d+)x(\d+)/.exec(t);return n+' '+(m?(n>1?'tornillos ':'tornillo ')+m[1]+'×'+m[2]:MN[t][n>1?1:0]);};
-const mResumen=P=>[P.ran?Object.keys(P.tot).length?'Ranura':'En ranura, sin tornillos':'',...Object.entries(P.tot).map(([t,n])=>mCuenta(t,n))].filter(Boolean).join(' · ');
-function montajes(){let n=0,t=0;S.data.pieces.forEach((_,k)=>{try{if(!mDatos().P[k].c)return;t++;if(plan(k))n++;}catch(e){console.warn('Montaje:',k,e);}});return {n,t};}
-let mon=null;
-function montaje(k){
-  if(mon)mon.fin();let P;try{P=plan(k);}catch(e){console.warn('Montaje:',e);}if(!P)return;
-  const D=S.data,mm=D.scale||1,V=v=>new THREE.Vector3(...v),caja=$('mon'),basura=[],quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const nom=q=>q.k<0?(q.c==='pared'?'la pared':'la puerta del lavavajillas'):(()=>{const m=/^\d+[a-z]? ([^.]+)\.(.+)$/i.exec(q.pc.n),l=t=>t.replace(/(\D) \d+$/,'$1').replace(/\s*(\[\d+\](_\d+)?|\(\w+\))/g,'').trim();return !m?q.pc.n.replace(/\s+\d+$/,'').replace(/\s*(\[\d+\]|\(\w+\))/g,'').replace(/_/g,' ').trim():q.n===base(m[1])?m[1]:l(m[2])+(q.mod!==P.p.mod?' de '+m[1]:'');})();
-  // escena: solo la pieza y las que toca, en mm
-  const parte=[P.p,...new Set(P.G.flatMap(g=>g.q))],de=new Map(parte.map((q,i)=>[q.k,i]));
-  const esa=q=>{if(q.k>=0)return Object.assign({},q.pc,{p:mm===1?q.pc.p:q.pc.p.map(v=>v*mm),mat:q.pc.mat||(q.pc.cut&&q.pc.cut.mat)||undefined});const g=new THREE.BoxGeometry(...q.s);g.translate(...q.m);return {n:'Apoyo',mat:q.c==='pared'?'Paredes':'INOX',p:Array.from(g.attributes.position.array),i:Array.from(g.index.array)};};
-  const sub={v:1,scale:1,render:D.render,sala:[],pieces:parte.map(esa),deco:(D.deco||[]).filter(x=>x.a===k&&!/luz|led/i.test(x.n)).map(x=>Object.assign({},x,{a:0,p:x.p.map(v=>v*mm)}))};
-  const R=new THREE.WebGLRenderer({antialias:true});rAjusta(R);R.setPixelRatio(Math.min(devicePixelRatio,2));
-  const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(32,1,5,3e4);let E;S.data=sub;try{E=rEscena(sub,sc);}finally{S.data=D;}
-  sc.background=E.fondo;E.fijos.forEach(m=>sc.remove(m));basura.push(...E.basura);
-  const suelo=new THREE.Mesh(new THREE.PlaneGeometry(3e4,3e4),new THREE.ShadowMaterial({opacity:.13}));suelo.rotation.x=-Math.PI/2;suelo.position.set(E.ce.x,E.bb.min.y-(P.p.c==='zocalo'?0:2),E.ce.z);suelo.receiveShadow=true;sc.add(suelo);basura.push(suelo.geometry,suelo.material);
-  const cuerpo=parte.map(()=>{const g=new THREE.Group();sc.add(g);return g;}),brazo=new THREE.Group();sc.add(brazo); // brazo: bisagras, que van con la puerta pero no giran
-  const roja=new THREE.LineBasicMaterial({color:new THREE.Color(0xd81e1e).convertSRGBToLinear(),toneMapped:false});basura.push(roja);
-  E.info.forEach((u,i)=>{const c=u.k>=0?u.k:0;cuerpo[c].add(u.m);if(u.k<0)return;u.m.material=u.m.material.clone();basura.push(u.m.material);cuerpo[c].m=u.m;cuerpo[c].o=u.M.o;if(u.k===0&&u.e)u.e.material=roja;});
-  // herrajes
-  const mt=(c,r,met)=>{const m=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:r,metalness:met});basura.push(m);return m;};
-  const zinc=mt('#d3d6d8',.32,.35),acero=mt('#9aa0a5',.35,.45),haya=mt('#d2a873',.8,0),negro=mt('#1b1b1c',.6,.1),rojo=mt('#d81e1e',.5,0),blanco=mt('#fbfbf8',.4,0),hueco=new THREE.MeshBasicMaterial({color:0x17120e});basura.push(hueco);
-  const malla=(g,m,pa,y=0)=>{basura.push(g);const x=new THREE.Mesh(g,m);x.position.y=y;x.castShadow=m!==hueco;pa.add(x);return x;},cil=(r,h,m,pa,y=0,r2=r,n=28)=>malla(new THREE.CylinderGeometry(r2,r,h,n),m,pa,y),cubo=(a,b,c,m,pa,y=0)=>malla(new THREE.BoxGeometry(a,b,c),m,pa,y);
-  const pon=(pa,p,dir)=>{const g=new THREE.Group();g.position.set(...p);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),V(dir));pa.add(g);const h=new THREE.Group();g.add(h);return h;}; // el eje y del grupo mira hacia dir
-  const agujero=(pa,p,n,r)=>cil(r,.3,hueco,pon(pa,p,n),.12);
-  const rosca=(pa,r,y0,y1)=>{const n=Math.max(3,Math.round((y1-y0)/3));for(let i=0;i<n;i++)cil(r*1.25,1.1,acero,pa,y0+(y1-y0)*(i+.5)/n,r*.8,18);};
-  const cruz=(pa,y,l)=>{cubo(l,.5,l*.22,hueco,pa,y);cubo(l*.22,.5,l,hueco,pa,y);};
-  const tornillo=(pa,l,d)=>{const r=d/2;cil(r*2,.6*d,zinc,pa,.3*d-.3*d,r*(d>5?1.3:.9));cruz(pa,-.32*d,r*2.2);cil(r*.8,l,zinc,pa,l/2,r*.55);rosca(pa,r*.8,l*.25,l*.97);}; // la cabeza en 0 y la punta hacia +y
-  const neg=v=>v.map(x=>-x),B=k=>k===-1||de.has(k)?cuerpo[de.get(k)]:sc;
-  // cada herraje: m (0-1) lo coloca, a (0-1) lo aprieta
-  const HACE={
-    exc(f){const r=pon(B(f.R),f.p,f.dir),ce=mas(mas(f.p,f.dir,-24),f.n,f.g/2);agujero(B(f.R),f.p,neg(f.dir),3.2);agujero(B(f.E),f.p,f.dir,4);agujero(B(f.E),ce,f.n,7.6);
-      cil(3,11,acero,r,5.5);rosca(r,2.6,0,11);cil(3.6,3,zinc,r,-1.5);cil(2.6,20,zinc,r,-13);cil(3.4,5,zinc,r,-25.5);
-      const x=pon(B(f.E),ce,f.n);cil(7.4,12.5,zinc,x,-5.7);cruz(x,.65,8);cubo(1.4,.5,4,rojo,x,.66).position.z=5;f.cab=()=>ce;f.eje=f.n;
-      return (m,a)=>{r.position.y=-70*(1-m);r.rotation.y=-(1-m)*14;r.visible=m>0;x.position.y=55*(1-m);x.rotation.y=-Math.PI*a;x.visible=m>0;};},
-    taco(f){agujero(B(f.R),f.p,neg(f.dir),4);agujero(B(f.E),f.p,f.dir,4);const g=pon(B(f.E),f.p,f.dir);cil(3.9,28,haya,g);cil(3.9,1.5,haya,g,14.7,2.8);return m=>{g.position.y=60*(1-m);g.visible=m>0;};},
-    gal(f){const g=new THREE.Group(),l=[26*f.c,26*f.c,26*f.c];l[f.n]=4;const s=new THREE.SphereGeometry(1,24,16);const x=malla(s,haya,g);l[f.L]=30;x.scale.set(l[0]/1.15,l[1]/1.15,l[2]/1.15);x.scale.setComponent(f.n,1.9);g.position.set(...f.p);B(f.R).add(g);return m=>{g.position.set(...mas(f.p,f.dir,-60*(1-m)));g.visible=m>0;};},
-    tor(f){const g=pon(sc,f.p,f.dir);tornillo(g,f.l,f.d);agujero(sc,f.p,neg(f.dir),f.d*.55).visible=false;f.cab=a=>mas(f.p,f.dir,-(f.l+22)*(1-a));f.eje=neg(f.dir);f.gira=1;return (m,a)=>{g.position.y=-(f.l+22)*(1-a);g.rotation.y=-a*40;g.visible=a>0;};},
-    esc(f){const b=new THREE.Group(),L=[0,1,2].find(i=>!f.u1[i]&&!f.u2[i]);b.position.set(...f.p);B(f.R).add(b);const an=f.w||40,t=(u,w,l)=>{const s=[0,0,0];[0,1,2].forEach(i=>{s[i]=i===L?28:u[i]?2.5:l;});const x=malla(new THREE.BoxGeometry(...s),acero,b);x.position.set(...mas(mas([0,0,0],u,1.4),w,l/2));};t(f.u1,f.u2,40);t(f.u2,f.u1,an);
-      const T=[[f.u1,f.u2,26],[f.u2,f.u1,an*.65]].map(([u,w,l])=>{const g=pon(sc,mas(mas(f.p,u,3.5),w,l),neg(u));tornillo(g,15,4);return g;});f.cab=a=>mas(mas(f.p,f.u1,3.5+32*(1-a)),f.u2,26);f.eje=f.u1;f.gira=1;
-      return (m,a)=>{b.position.set(...mas(mas(f.p,f.u1,60*(1-m)),f.u2,60*(1-m)));b.visible=m>0;T.forEach(g=>{g.position.y=-32*(1-a);g.rotation.y=-a*22;g.visible=a>0;});};},
-    bis(f){agujero(B(f.E),f.p,neg(f.d),17.8);const c=pon(B(f.E),f.p,neg(f.d));cil(17.3,11,zinc,c,-5);cil(14,.4,acero,c,.6);
-      const pl=pon(B(f.R),f.b,neg(f.h));const caj=(L,W,H,m,pa,y,dz)=>{const s=[0,0,0],j=f.d.findIndex(v=>v),h=f.h.findIndex(v=>v);s[j]=L;s[f.along]=W;s[h]=H;const x=malla(new THREE.BoxGeometry(...s),m,pa);x.position.set(...mas(mas(f.b,f.h,-y),f.d,dz));return x;};
-      const pg=new THREE.Group();B(f.R).add(pg);caj(38,46,3,acero,pg,1.5,0);const bg=new THREE.Group();brazo.add(bg);caj(66,15,9,zinc,bg,9,12);
-      const cb=mas(f.b,f.h,-14),T=pon(brazo,cb,f.h);cil(4,2,acero,T,0);cruz(T,-1.1,5);const t2=[-1,1].map(s=>{const g=pon(B(f.R),mas(mas(f.b,f.h,-3.4),eje(f.along,s),16),f.h);tornillo(g,15,4);return g;});f.cab=()=>cb;f.eje=neg(f.h);f.gira=1;
-      return (m,a)=>{pg.position.set(...f.h.map(v=>-v*60*(1-m)));pg.visible=m>0;pl.visible=false;t2.forEach(g=>{const q=Math.max(0,m*2-1);g.position.y=-30*(1-q);g.rotation.y=-q*22;g.visible=q>0;});T.rotation.y=-a*9;};},
-    pin(f){const j=f.d.findIndex(v=>v),y0=f.p[1]-f.h/2,pata=new THREE.Group();pata.position.set(...mas(f.p,f.d,-42));pata.position.y=y0;sc.add(pata);cil(15,f.h-8,negro,pata,f.h/2);cil(28,6,negro,pata,3);cil(26,5,negro,pata,f.h-2.5);
-      const g=new THREE.Group();g.position.set(...f.p);cuerpo[0].add(g);const b=(L,H,W,dz)=>{const s=[W,H,W];s[j]=L;const x=malla(new THREE.BoxGeometry(...s),zinc,g);x.position.set(...f.d.map(v=>-v*dz));return x;};b(4,36,36,2);b(24,20,26,15);
-      const an=malla(new THREE.TorusGeometry(17.5,3,10,30,Math.PI*1.35),zinc,g);an.position.set(...f.d.map(v=>-v*42));an.rotation.set(-Math.PI/2,0,j===2?(f.d[2]>0?-Math.PI*.175:Math.PI*.825):(f.d[0]>0?-Math.PI*.675:Math.PI*.325),'XYZ');
-      return m=>{g.position.set(...mas(f.p,f.d,-70*(1-m)));g.visible=m>0;};},
-    sop(f){agujero(B(f.R),mas(f.p,[0,-3,0]),f.dir,2.6);const g=pon(B(f.R),mas(f.p,[0,-3,0]),f.dir);cil(2.4,10,zinc,g,-5);cil(5,2,zinc,g,1);cil(2.8,9,zinc,g,5);return m=>{g.position.y=55*(1-m);g.visible=m>0;};},
-    sil(f){const g=new THREE.Group();g.position.set(...f.p);B(f.R).add(g);const x=malla(new THREE.CylinderGeometry(4,4,1,14),blanco,g);if(f.L===0)x.rotation.z=Math.PI/2;if(f.L===2)x.rotation.x=Math.PI/2;return m=>{x.scale.set(1,Math.max(.001,f.l*m),1);g.visible=m>0;x.visible=ap<1;};}
-  };let ap=0;
-  P.G.forEach(g=>{g.f.forEach(f=>{f.pon=HACE[f.t](f);});
-    const c=g.f.filter(f=>f.t!=='taco'),dd=V(P.d);g.foco=c.sort((a,b)=>V(b.p).dot(dd)-V(a.p).dot(dd)||Math.abs(a.p[1]-1100)-Math.abs(b.p[1]-1100))[0];});
-  // destornillador (excéntricas) y atornillador (tornillos): la punta en 0, el mango hacia +y
-  const util=new THREE.Group();sc.add(util);const dest=new THREE.Group(),atorn=new THREE.Group();util.add(dest,atorn);
-  cil(2.6,85,acero,dest,42);cil(9,14,negro,dest,90,13);cil(14,72,rojo,dest,132,13);cil(13,8,rojo,dest,171,8);
-  const br=new THREE.Group();atorn.add(br);cil(3,34,acero,br,17,3,6);cil(9,26,negro,br,46,17);const cu=new THREE.Group();atorn.add(cu);cil(23,30,acero,cu,74);cil(27,95,rojo,cu,136,25);cil(24,8,negro,cu,187,18);const mg=cubo(105,36,34,negro,cu,142);mg.position.x=68;const ba=cubo(38,76,62,negro,cu,142);ba.position.x=134;
-  // cámara
-  const cur={c:new THREE.Vector3(),d:new THREE.Vector3(0,0,1),r:1};let asp=1;
-  const dist=(pts,c,dir,mg=1.12)=>{const z=dir,x=new THREE.Vector3(0,1,0).cross(z).normalize(),y=new THREE.Vector3().crossVectors(z,x),tv=Math.tan(cm.fov*Math.PI/360),th=tv*asp;let q=0;for(const p of pts){const v=p.clone().sub(c);q=Math.max(q,Math.abs(v.dot(x))/th*mg+v.dot(z),Math.abs(v.dot(y))/tv*mg*1.12+v.dot(z));}return q;};
-  const esq=(a,b)=>{const v=[];for(const x of [a[0],b[0]])for(const y of [a[1],b[1]])for(const z of [a[2],b[2]])v.push(new THREE.Vector3(x,y,z));return v;};
-  const dentro=g=>{const f=g.foco;if(!f)return [0,0,0];if(f.t==='exc'||f.t==='taco')return neg(f.dir);if(f.t==='bis')return neg(f.h);if(f.t==='sop')return f.dir;if(f.t==='esc')return f.u1;if(f.t==='tor')return f.dir;return [0,0,0];};
-  const lado=eje(P.d[0]?2:0,1),dir=(...v)=>{const r=new THREE.Vector3();for(const [a,k] of v)r.addScaledVector(V(a),k);if(Math.abs(r.x)+Math.abs(r.z)<.15)r.addScaledVector(V(P.d),.3);return r.normalize();};
-  const lejos=g=>{let i=dentro(g);if(!i.some((v,j)=>v&&j!==1))i=lado;const tras=P.p.c==='trasera'||g.foco&&g.foco.t==='pin';const u=dir([P.d,tras?-1:1],[i,.55],[[0,1,0],P.p.c==='encimera'?.3:.42]);
-    const pts=esq(P.p.a,P.p.b);P.G.forEach(h=>{const o=V(eje(h.ax,h.sg));if(h.mueve==='P')pts.push(...esq(P.p.a,P.p.b).map(p=>p.addScaledVector(o,-Math.min(h.D,P.p.c==='trasera'?200:h.D))));h.f.forEach(f=>pts.push(V(f.p).addScaledVector(o,h.mueve==='Q'?h.D*.6:0)));});
-    return {pts,u};};
-  const cerca=g=>{const f=g.foco,h=[0,1,0];let u,c=V(f.p),r=150;const o=V(eje(g.ax,g.sg));
-    if(f.t==='exc')u=dir([P.d,.8],[f.n,f.n[1]?.75:.9],[neg(f.dir),.5],[h,f.n[1]?0:.3]);
-    else if(f.t==='tor')u=dir([neg(f.dir),.75],[P.d,Math.abs(V(f.dir).dot(V(P.d)))>.5?0:.8],[lado,.45],[h,.35]);
-    else if(f.t==='esc')u=dir([f.u1,.45],[f.u2,.8],[eje([0,1,2].find(i=>!f.u1[i]&&!f.u2[i])),.55],[h,.25]);
-    else if(f.t==='bis'){u=dir([P.d,.9],[neg(f.h),.85],[h,.35]);r=190;}
-    else if(f.t==='pin'){u=dir([P.d,-.7],[h,.7],[lado,.5]);r=170;}
-    else if(f.t==='sop')u=dir([P.d,.9],[f.dir,.8],[h,.35]);
-    else{u=dir([P.d,1],[lado,.5],[h,.5]);r=260;}
-    return {c,u,r,o};};
-  const vista=(tipo,g)=>{if(tipo==='lejos'){const l=lejos(g),b=new THREE.Box3().setFromPoints(l.pts),c=b.getCenter(new THREE.Vector3());return {c,d:l.u,r:Math.max(260,dist(l.pts,c,l.u))};}
-    const q=cerca(g),t=Math.tan(cm.fov*Math.PI/360)*Math.min(1,asp),c=q.c.clone();if(tipo==='medio')c.addScaledVector(q.o,g.mueve==='P'?-60:60);return {c,d:q.u,r:(tipo==='medio'?q.r*1.25:q.r*.82)/t};};
-  // guion: tramos con su texto; todo sale del tiempo, así la barra va adelante y atrás
-  const lista=v=>{v=[...new Set(v)];return v.length<2?v[0]||'':v.length>4?v.length+' piezas':v.slice(0,-1).join(', ')+' y '+v[v.length-1];};
-  const cuantos=(g,t)=>g.f.filter(f=>f.t===t).length,T=[],cams=[];let t=0;
-  const tramo=(id,g,dur,txt,cam)=>{T.push({id,g,t0:t,t1:t+dur,txt});cams.push({t,g,cam});t+=dur;};
-  const pn=nom(P.p);tramo('ini',P.G[0],1.3,P.G[0].q.length?pn+' va con '+lista(P.G.flatMap(g=>g.q.map(nom))):pn,'lejos');
-  P.G.forEach((g,i)=>{
-    const q=lista(g.q.map(nom)),f=g.foco,n=t=>mCuenta(t,cuantos(g,t)),recibe=k=>k===P.p.k?pn:q,pn2=g.mueve==='P'?pn:q,a=g.mueve==='P'?q:pn;
-    const grande=g.D>200&&!(f&&(f.t==='exc'||f.t==='tor'||f.t==='esc'));
-    if(f){
-      if(f.t==='exc')tramo('m',g,2,`Rosca ${cuantos(g,'exc')} perno${cuantos(g,'exc')>1?'s':''} en ${recibe(f.R)}. Mete ${n('exc')}${cuantos(g,'taco')?' y '+n('taco'):''} en ${recibe(f.E)}`,'medio');
-      else if(f.t==='bis')tramo('m',g,2,`Atornilla ${cuantos(g,'bis')} bases de bisagra en ${q}`,'cerca');
-      else if(f.t==='sop')tramo('m',g,1.8,`Pon ${n('sop')}`,'cerca');
-      else if(f.t==='pin')tramo('m',g,1.8,`Pon ${n('pin')} detrás`,'medio');
-      else if(f.t==='sil')tramo('m',g,1.8,`Echa ${n('sil')} en ${q}`,'lejos');
-      else if(f.t==='gal')tramo('m',g,1.8,`Encola y pon ${cuantos(g,'gal')} galletas`,'medio');
-      else if(f.t==='esc')tramo('m',g,1.6,`Pon ${n('esc')} en ${recibe(f.R)}`,'medio');}
-    const cam=!f||grande||/sil|tor/.test(f.t)?'lejos':'medio';
-    tramo('u',g,cam==='lejos'?1.8:1.5,g.ran?(g.ax===1?g.mueve==='P'?`Baja ${pn} por la ranura`:`Cierra con ${q}`:`Mete ${pn} por la ranura`):g.cae?`Entra ${pn} y apoya en los soportes`:f&&f.t==='pin'?'Encaja las pinzas en las patas':f&&f.t==='bis'?`Cuelga ${pn}, abierta`:f&&/sil|gal/.test(f.t)?`Pega ${pn2} a ${a}`:`Une ${pn2} con ${a}`,cam);
-    if(f&&f.cab)tramo('a',g,f.t==='exc'?2.4:2.8,f.t==='exc'?`Gira ${n('exc')} media vuelta`:f.t==='tor'?'Aprieta '+Object.entries(g.f.reduce((o,x)=>{if(x.t==='tor'){const c='tor'+x.d+'x'+x.l;o[c]=(o[c]||0)+1;}return o;},{})).map(([c,v])=>mCuenta(c,v)).join(' y '):f.t==='esc'?`Atornilla ${n('esc')}, ${2*cuantos(g,'esc')} tornillos 4×15`:'Aprieta y regula las bisagras','cerca');
-    if(g.abre)tramo('c',g,1.5,'Cierra y comprueba la holgura','lejos');});
-  tramo('fin',P.G[P.G.length-1],1.6,'Listo: '+mResumen(P).replace(/^[RE]/,c=>c.toLowerCase()),'lejos');
-  const DUR=t,cl=x=>Math.min(1,Math.max(0,x)),ss=x=>x*x*(3-2*x),e=(id,g,t)=>{const q=T.find(x=>x.id===id&&x.g===g);return q?cl((t-q.t0)/(q.t1-q.t0)):id==='m'?1:t>=DUR?1:0;};
-  let vis=[];const mide=()=>{vis=cams.map(c=>vista(c.cam,c.g));};
-  const pose=(t,libre)=>{
-    cuerpo.forEach((c,i)=>{c.position.set(0,0,0);c.rotation.set(0,0,0);c.vis=1;});brazo.position.set(0,0,0);let rx=0,foc=null,fa=0;ap=1;
-    P.G.forEach((g,i)=>{
-      const m=e('m',g,t),u=e('u',g,t),a=e('a',g,t),o=eje(g.ax,g.sg),rem=1-ss(cl(u/.85));
-      const off=g.mueve==='P'?mas([0,0,0],o,-g.D*rem):mas([0,0,0],o,g.D*rem);if(g.cae)off[1]+=14*(1-ss(cl((u-.72)/.28)));
-      if(g.cae||g.foco&&g.foco.t==='sil'&&g.mueve==='P')cuerpo[0].visible=!m||u>0; // que no tape los soportes ni el adhesivo
-      if(g.ran&&g.mueve==='Q'){const s=t>=T.find(x=>x.id==='u'&&x.g===g).t0;g.q.forEach(q=>{cuerpo[de.get(q.k)].visible=s;});}
-      if(g.mueve==='P')cuerpo[0].position.add(V(off));else g.q.forEach(q=>cuerpo[de.get(q.k)].position.add(V(off)));
-      if(g.abre){const z=1-ss(e('c',g,t)),p0=V(g.abre.o),c=cuerpo[0];brazo.position.copy(c.position);c.rotation[g.abre.ax]=Math.sign(g.abre.a)*1.5*z;c.position.add(p0).sub(p0.clone().applyEuler(c.rotation));}
-      ap=Math.min(ap,u);const me=ss(cl(m/.8)),A=cl((a-.22)/.62);g.f.forEach((f,j)=>f.pon(f.t==='sil'?m:me,A));
-      if(a>0&&a<1&&g.foco&&g.foco.cab){foc=g.foco;fa=a;}
-      if(g.foco&&/exc|tor/.test(g.foco.t)){rx=Math.max(rx,cl(a/.2)*cl((1-a)/.12));}});
-    // al apretar, los tableros se ven a través
-    cuerpo.forEach(c=>{const m=c.m&&c.m.material;if(!m)return;const o=c.o*(1-.5*rx),tr=o<.999;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}m.opacity=o;m.depthWrite=!tr;c.m.castShadow=!tr;});
-    suelo.material.opacity=.13*(1-rx);util.visible=!!foc;if(foc){const A=cl((fa-.22)/.62),x=foc.t==='exc',s=ss(cl(fa/.2))*ss(cl((1-fa)/.12));dest.visible=x;atorn.visible=!x;util.position.set(...mas(foc.cab(A),foc.eje,(1-s)*140+(x?1:.5)));util.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),V(foc.eje));dest.rotation.y=-Math.PI*A;br.rotation.y=-A*40;}
-    if(!libre){let i=0;while(i<cams.length-1&&cams[i+1].t<=t)i++;const A=vis[Math.max(0,i-1)],Z=vis[i],q=i?ss(cl((t-cams[i].t)/.75)):1;cur.c.lerpVectors(A.c,Z.c,q);cur.d.lerpVectors(A.d,Z.d,q);if(cur.d.lengthSq()<.02)cur.d.y+=.3;cur.d.normalize();cur.r=Math.exp(Math.log(A.r)*(1-q)+Math.log(Z.r)*q);
-      cm.position.copy(cur.c).addScaledVector(cur.d,cur.r);cm.near=Math.max(4,cur.r/60);cm.far=cur.r*8+6e3;cm.lookAt(cur.c);cm.updateProjectionMatrix();}
-    const q=T.find(x=>t<x.t1)||T[T.length-1];if($('monX').textContent!==q.txt)$('monX').textContent=q.txt;};
-  // mandos
-  const lz=$('monL'),bar=$('monR'),bt=$('monP');lz.replaceChildren(R.domElement);$('monT').textContent=P.p.pc.n;$('monS').textContent=mResumen(P);bar.max=DUR;
-  const oc=new THREE.OrbitControls(cm,R.domElement);oc.enableDamping=false;let ti=0,toca=false,libre=false,ult=0,raf=0,suc=true,W=0,Hh=0;
-  const marcha=v=>{toca=v;bt.textContent=v?'❚❚':ti>=DUR?'↺':'▶';bt.setAttribute('aria-label',v?'Pausa':ti>=DUR?'Repetir':'Seguir');if(v){libre=false;ult=performance.now();}};
-  const talla=()=>{const w=lz.clientWidth,h=lz.clientHeight;if(!w||!h||w===W&&h===Hh)return;W=w;Hh=h;R.setSize(w,h,false);asp=cm.aspect=w/h;cm.updateProjectionMatrix();mide();suc=true;};
-  oc.addEventListener('start',()=>{oc.target.copy(cur.c);libre=true;marcha(false);});oc.addEventListener('change',()=>{suc=true;});
-  const pinta=()=>{pose(ti,libre);R.render(sc,cm);};
-  const bucle=()=>{raf=requestAnimationFrame(bucle);talla();if(toca){const n=performance.now();ti=Math.min(DUR,ti+Math.min(.1,(n-ult)/1000));ult=n;bar.value=ti;if(ti>=DUR)marcha(false);suc=true;}if(suc){suc=false;pinta();}};
-  bt.onclick=()=>{if(!toca&&ti>=DUR)ti=0;marcha(!toca);suc=true;};bar.oninput=()=>{ti=+bar.value;libre=false;marcha(false);suc=true;};
-  const antes=S.rend;S.rend=true;
-  mon={P,T,DUR,ve(x){cancelAnimationFrame(raf);toca=false;ti=x;libre=false;talla();pinta();},fin(){if(!mon)return;mon=null;cancelAnimationFrame(raf);oc.dispose();S.rend=antes;caja.hidden=true;basura.forEach(x=>x.dispose());R.dispose();R.forceContextLoss();lz.replaceChildren();pide(true);$('pMon').focus({preventScroll:true});}};
-  caja.hidden=false;talla();if(quieto){ti=DUR;bar.value=ti;marcha(false);}else{bar.value=0;marcha(true);}bucle();$('monC').focus({preventScroll:true});
-}
-$('pMon').addEventListener('click',()=>{if(S.sel>=0)montaje(S.sel);});
-$('monC').addEventListener('click',()=>mon&&mon.fin());
-addEventListener('keydown',e=>{if(e.key==='Escape'&&mon)mon.fin();});
 
 // ---------- escáner ----------
 let stream=null,scanning=false;
