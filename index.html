@@ -49,6 +49,13 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 .pz #info{position:relative}.pz:not(.det) #info #pMon{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(100% + 13px);padding:0 14px;font-size:15px}
 .pz:not(.det) #pPrev{grid-column:2}.pz:not(.det) #pNext{grid-column:3}.pz:not(.det) #pMas{grid-column:4}.pz:not(.det) #pClear{grid-column:5}
 .pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:14px;align-self:end}.pz:not(.det) #info small{font-size:12px;align-self:start}
+#info #pFal{grid-column:1/-1;margin:2px 0 0;color:var(--acc);font-size:14px;font-weight:500;line-height:1.25}
+#bar #falB.hay{order:-1;background:var(--acc);color:#fff;border-color:var(--acc)}
+.pz:not(.det) #info #pFal{grid-column:1/6;font-size:13px}
+#falbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:7;display:grid;place-items:end center;padding:16px}
+#falbox .hwc{background:var(--bg);width:min(720px,100%);max-height:80vh;overflow:auto;border-radius:12px;padding:16px;display:grid;gap:10px}
+#falL{list-style:none;margin:0;padding:0}#falL li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#falL p{flex:1 1 260px;margin:0;line-height:1.3}#falL small{display:block;color:var(--mute);font-size:13px;margin-top:2px}#falL .ok{opacity:.55}
 @media (min-width:601px) and (min-height:501px){#pScan{display:none}}
 @media (max-width:600px),(max-height:500px){.pz header{display:none}.pz #bar{padding-top:calc(10px + env(safe-area-inset-top,0px))}}
 #pIso[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -200,6 +207,7 @@ body:not(.ed) #galG .dl{display:none}
     <button id="pieces">Pieza a pieza</button>
     <button id="rendB">Render</button>
     <button id="obraB">Plan de obra</button>
+    <button id="falB" hidden>Fallos</button>
     <button id="hw" hidden>Herrajes</button>
     <button id="avance" hidden>Avance</button>
   </div>
@@ -222,6 +230,7 @@ body:not(.ed) #galG .dl{display:none}
   <small id="pDims"></small>
   <div class="act"><button id="pMas" aria-expanded="false" aria-label="Ver ficha de la pieza">▴</button><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
   <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><button id="pMon">Montaje</button><button id="pIso" aria-pressed="false">Ver sola</button><button id="pScan" class="red">Escanear</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
+  <p id="pFal" role="status" hidden></p>
   <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
 </section>
@@ -281,6 +290,7 @@ body:not(.ed) #galG .dl{display:none}
 </section>
 <section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div id="avLock" hidden></div><div class="row" id="avQuien" hidden><span style="margin-right:auto">Eres <b id="avYo"></b></span><button id="avCambia">Cambiar persona</button></div><div class="avsum" id="avSum"></div><div id="avHoras" class="box" hidden><div class="row"><span style="margin-right:auto">Horas del proyecto</span><b id="avTot"></b></div><p class="note" id="avPer"></p><form id="avHf" class="row"><input id="avH" type="text" inputmode="decimal" autocomplete="off" placeholder="Horas, p. ej. 1,5" aria-label="Horas"><button class="pri">Añadir horas</button></form><details id="avLis"><summary>Ver lo apuntado</summary><div id="avReg"></div></details></div><div id="avCaja"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
 
+<section id="falbox" role="dialog" aria-labelledby="falT" hidden><div class="hwc"><div class="row"><h2 id="falT" style="margin:0 auto 0 0;font-size:24px">Fallos</h2><button id="falX" class="pri">Cerrar</button></div><p class="note" id="falN"></p><ul id="falL"></ul></div></section>
 <section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
 <div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
@@ -421,14 +431,14 @@ const linR=new THREE.LineBasicMaterial({color:0xd81e1e,toneMapped:false}),linB=n
 const tenue=M=>{if(!M.d){M.d=M.m.clone();Object.assign(M.d,{transparent:true,opacity:M.o*.35,depthWrite:false});esc.basura.push(M.d);}return M.d;};
 function paint(){
   if(!esc)return;
-  const k=S.sel,wire=S.mode==='wire',sola=S.iso&&k>=0;
+  const k=S.sel,wire=S.mode==='wire',sola=S.iso&&k>=0,F=S.fal;
   $('stage').classList.toggle('wire',wire);scene.background=wire?null:esc.fondo;
   if(hw3d)hw3d.visible=!sola&&(wire||k>=0);
   esc.muros.forEach(q=>{q.on=!wire&&k<0;});
   esc.info.forEach(u=>{
     const m=u.m,st=u.t.st;
     if(u.k<0){m.visible=!wire&&(st?!sola:k<0);return;} // sala, accesorios y decoración: se ven, pero no son piezas
-    const on=k>=0&&(u.k===k||base(u.pc.n)===base(S.data.pieces[k].n)),dim=k>=0&&!on;
+    const on=k>=0&&(F?F.includes(u.k):u.k===k||base(u.pc.n)===base(S.data.pieces[k].n)),dim=k>=0&&!on;
     m.visible=on||!sola&&(wire||st!=='techo');
     m.material=wire?(on?rojoA:nadaM):on?rojoM:dim&&!st?tenue(u.M):u.M.m;
     m.castShadow=!wire&&!dim&&u.M.o===1;
@@ -455,13 +465,13 @@ function dims(pc){
 function select(k,fromHash){
   if(tour)tour.fin();if(mon)mon.fin();
   if(k>=0)ajustes(false);
-  S.sel=k;
+  S.sel=k;S.fal=null;
   paint();
   if(k<0){if(S.iso){S.iso=false;$('pIso').setAttribute('aria-pressed','false');paint();view(S.lastView||'iso');}reajusta(()=>{$('info').hidden=true;document.body.classList.remove('pz');});if(!fromHash&&S.cur)setHash('m'+S.cur);return;}
   const pc=S.data.pieces[k];$('pMon').hidden=!mDatos().P[k].c;
   $('pName').textContent=pc.n;
   $('pDims').textContent=dims(pc).join(' × ')+' mm · '+(k+1)+'/'+S.data.pieces.length;
-  reajusta(()=>{if(!document.body.classList.contains('pz')){document.body.classList.add('pz');detalle(false);}$('info').hidden=false;ficha(pc);if(window.estRender)estRender();});
+  reajusta(()=>{if(!document.body.classList.contains('pz')){document.body.classList.add('pz');detalle(false);}$('info').hidden=false;ficha(pc);falPieza(k);if(window.estRender)estRender();});
   if(S.iso)view(S.lastView||'iso');
   if(!fromHash&&S.cur)setHash('m'+S.cur+'-p'+k);
 }
@@ -545,7 +555,7 @@ async function open(id,piece){
   }
   $('model').value=S.cur;$('obraB').hidden=S.cur==='demo';
   S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
-  build(S.data);hwButton();if(window.estRender)estRender();
+  build(S.data);hwButton();falPon();if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
   setHash('m'+S.cur+(piece!=null&&S.data.pieces[piece]?'-p'+piece:''));
   renderAdmin();
@@ -645,7 +655,7 @@ $('save').addEventListener('click',()=>{
   S.models.unshift({id,name,file:id+'.json',pieces:S.pending.pieces.length,created:Date.now()});
   S.cache[id]=S.pending;S.pending=null;S.dirty=true;S.touched.add(id);
   $('upStatus').textContent='Añadido: '+name+', con su plan de obra. Falta publicar (paso 2).';$('obraG').hidden=false;$('file').value='';$('mName').value='';$('save').disabled=true;
-  fillSelect();open(id).then(()=>{try{const m=montajes();$('upStatus').textContent='Añadido: '+name+'. Plan de obra y montaje creados para '+m.n+' piezas (Montaje: toca una pieza). Falta publicar (paso 2).';}catch(e){console.warn('Montaje:',e);}return playRender();}).then(()=>{if(S.cur===id)recorrido();});
+  fillSelect();open(id).then(()=>{try{const m=montajes();$('upStatus').textContent='Añadido: '+name+'. Plan de obra y montaje creados para '+m.n+' piezas (Montaje: toca una pieza). '+falTxt()+' Falta publicar (paso 2).';}catch(e){console.warn('Montaje:',e);}return playRender();}).then(()=>{if(S.cur!==id)return;if(falVivos().length)falAbre();else recorrido();});
 });
 $('del').addEventListener('click',()=>{
   const m=S.models.find(x=>x.id===S.cur);if(!m)return;
@@ -702,8 +712,9 @@ $('pub').addEventListener('click',async()=>{
     note.textContent='Actualizando la lista…';
     await ghPut('muebles/lista.json',JSON.stringify(S.models.map(({id,name,file,pieces,created})=>({id,name,file,pieces,created})),null,1),tok);
     try{localStorage.setItem('ghToken',tok)}catch(e){};$('ghTok').value='';ghUi();
+    const conFal=S.models.filter(m=>S.touched.has(m.id)&&S.cache[m.id]&&falVivos(S.cache[m.id]).length).map(m=>m.name);
     S.touched.clear();S.dirty=false;
-    note.textContent='Publicado ('+S.models.length+' muebles, '+up+' nuevos o cambiados). La web se actualiza en 1 o 2 minutos.';
+    note.textContent='Publicado ('+S.models.length+' muebles, '+up+' nuevos o cambiados). La web se actualiza en 1 o 2 minutos.'+(conFal.length?' Con fallos sin resolver: '+conFal.join(', ')+'.':'');
   }catch(e){note.textContent='No se pudo publicar: '+(e.message||e);}
   $('pub').disabled=false;
 });
@@ -817,8 +828,8 @@ $('hwfile').addEventListener('change',async e=>{
   const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);
   const h=parseHw(t);
   if(!h.length){$('upStatus').textContent='No he encontrado herrajes en ese archivo.';return;}
-  S.data.herrajes=h;S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);hwButton();
-  $('upStatus').textContent=h.length+' herrajes añadidos a este mueble. Falta publicar (paso 2).';e.target.value='';
+  S.data.herrajes=h;S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);hwButton();falPon();
+  $('upStatus').textContent=h.length+' herrajes añadidos a este mueble. '+falTxt()+' Falta publicar (paso 2).';e.target.value='';
 });
 
 // ---------- render de montaje ----------
@@ -1495,6 +1506,92 @@ $('pMon').addEventListener('click',()=>{if(S.sel>=0)montaje(S.sel);});
 $('monC').addEventListener('click',()=>mon&&mon.fin());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mon)mon.fin();});
 
+// ---------- fallos del mueble ----------
+// Se buscan solos al abrir o subir un mueble, con las piezas del 3D y, si están cargadas, la lista de corte y los herrajes.
+const FAL_TAB=[2750,1830],FAL_ROCE=.95; // tablero en mm; por debajo de 1 mm de holgura, los frentes rozan
+function dentro(q,x,y,z){ // ¿está el punto (mm) dentro de la pieza? Cruces de un rayo con su malla
+  const p=q.pc.p,I=q.pc.i,mm=q.mm,n=I&&I.length?I.length:p.length/3;let c=0;
+  for(let t=0;t<n;t+=3){const [a,b,d]=[0,1,2].map(j=>(I&&I.length?I[t+j]:t+j)*3);
+    const ay=p[a+1]*mm-y,az=p[a+2]*mm-z,by=p[b+1]*mm-y,bz=p[b+2]*mm-z,dy=p[d+1]*mm-y,dz=p[d+2]*mm-z;
+    const u=by*dz-bz*dy,v=dy*az-dz*ay,w=ay*bz-az*by;if(!((u>0&&v>0&&w>0)||(u<0&&v<0&&w<0)))continue;
+    if((u*p[a]+v*p[b]+w*p[d])*mm/(u+v+w)>x)c++;}
+  return c%2===1;
+}
+function seCruzan(p,q,lo,hi){ // las cajas se pisan: mira si también se pisan las piezas (ingletes y rebajes no cuentan)
+  const G=[.093,.291,.507,.713,.911];let n=0;
+  for(const i of G)for(const j of G)for(const k of G){const v=[i,j*.997+.0011,k*1.003-.0007].map((f,a)=>lo[a]+(hi[a]-lo[a])*f);if(dentro(p,...v)&&dentro(q,...v))n++;}
+  return n>=10;
+}
+function buscaFallos(D){
+  const antes=S.data;let M;S.data=D;try{M=mDatos();}finally{S.data=antes;} // mDatos trabaja con el mueble abierto
+  const mm=D.scale||1,V=M.V.map(q=>Object.assign({mm},q)),out=[],f1=v=>(Math.round(v*10)/10).toLocaleString('es-ES'),nom=q=>q.pc.n;
+  const pon=(t,ps,txt,sub='')=>out.push({id:t+':'+ps.map(q=>q.k).join('-'),ps:ps.map(q=>q.k),txt,sub});
+  const frente=q=>/^(puerta|cfrente)$/.test(q.c),toca=new Set(),roce=new Map();
+  if(!V.length)return out;
+  const tam=[0,1,2].map(j=>Math.max(...V.map(q=>q.b[j]))-Math.min(...V.map(q=>q.a[j]))),mx=Math.max(...tam);
+  if(mx<150||mx>15000)pon('escala',[],'El mueble mide '+tam.map(v=>Math.round(v)).join(' × ')+' mm','Revisa las unidades al exportar.');
+  V.forEach((p,i)=>{for(let j=i+1;j<V.length;j++){const q=V[j],lo=[0,1,2].map(a=>Math.max(p.a[a],q.a[a])),hi=[0,1,2].map(a=>Math.min(p.b[a],q.b[a])),ov=hi.map((v,a)=>v-lo[a]);
+    if(ov.some(v=>v<-5))continue;
+    toca.add(p);toca.add(q);
+    if([0,1,2].every(a=>Math.abs(p.a[a]-q.a[a])<1&&Math.abs(p.b[a]-q.b[a])<1)){pon('doble',[p,q],nom(p)+' está dos veces en el mismo sitio','Se cortaría una pieza de más.');continue;}
+    const m=Math.min(...ov);
+    if(m>2){
+      if(Math.min(p.g,q.g)<=12.5&&p.e!==q.e&&m<=12)continue; // trasera o fondo en su ranura
+      if(seCruzan(p,q,lo,hi))pon('choca',[p,q],nom(p)+' choca con '+nom(q),'Se pisan '+f1(m)+' mm.');
+      continue;}
+    if((frente(p)||frente(q))&&[p,q].every(x=>frente(x)||x.c==='visto')&&p.e===q.e&&ov[p.e]>5){
+      const o=[0,1,2].filter(a=>a!==p.e),x=o.find(a=>ov[a]<FAL_ROCE);if(x!=null&&ov[x]>-FAL_ROCE&&ov[o.find(a=>a!==x)]>30){const h=Math.max(0,-ov[x]);
+        if(frente(p)&&frente(q))pon('roza',[p,q],nom(p)+' roza con '+nom(q),'Holgura de '+f1(h)+' mm.');
+        else{const [fijo,fr]=frente(p)?[q,p]:[p,q],g=roce.get(fijo)||roce.set(fijo,{v:[],h}).get(fijo);g.v.push(fr);g.h=Math.min(g.h,h);}}}
+  }});
+  roce.forEach((g,x)=>pon('roza',[x,...g.v],nom(x)+' roza con '+(g.v.length>1?g.v.length+' frentes':nom(g.v[0])),'Holgura de '+f1(g.h)+' mm.'));
+  V.forEach(p=>{
+    if(V.length>1&&!toca.has(p))pon('suelta',[p],nom(p)+' está suelta','No toca ninguna otra pieza.');
+    const s=p.s.slice().sort((a,b)=>b-a);
+    if(p.c!=='encimera'&&(s[0]>FAL_TAB[0]||s[1]>FAL_TAB[1]))pon('grande',[p],nom(p)+' no sale de un tablero','Mide '+f1(s[0])+' × '+f1(s[1])+' y el tablero '+FAL_TAB.join(' × ')+' mm.');
+  });
+  const mods=new Map();V.forEach(q=>{if(q.mod)(mods.get(q.mod)||mods.set(q.mod,[]).get(q.mod)).push(q);});
+  mods.forEach((v,m)=>{
+    const su=v.filter(q=>/^suelo/.test(q.n)),la=v.filter(q=>/^lat/.test(q.n)),te=v.filter(q=>/^techo/.test(q.n));
+    if(su.length&&te.length&&la.length<2*su.length)pon('lateral',su.slice(0,1),'A '+m+' le falta un lateral','Tiene '+la.length+' y hacen falta '+2*su.length+'.');
+    if(la.length&&te.length&&!su.length)pon('suelo',la.slice(0,1),'A '+m+' le falta el suelo');
+    if(la.length&&su.length&&!te.length)pon('techo',la.slice(0,1),'A '+m+' le falta el techo');
+    const hay=v.some(q=>q.c==='cfondo'),id=q=>((/caj\w* ?(\d*)(?: \[(\d+)\])?/.exec(q.n)||[]).slice(1).join());
+    if(hay)v.filter(q=>q.c==='cfrente').forEach(q=>{if(!v.some(x=>x.c==='cfondo'&&id(x)===id(q)))pon('fondo',[q],'A '+nom(q)+' le falta el fondo');});
+  });
+  const con=V.filter(q=>q.pc.cut);
+  if(con.length){con.forEach(q=>{const c=q.pc.cut;if(corteDif(q.s,c)>2)pon('corte',[q],nom(q)+' no mide lo mismo en la lista de corte','3D '+q.s.slice().sort((a,b)=>b-a).map(f1).join(' × ')+' · corte '+[c.L,c.W].map(f1).join(' × ')+(c.th?' × '+c.th:'')+' mm.');});
+    V.filter(q=>!q.pc.cut).forEach(q=>pon('sincorte',[q],nom(q)+' no está en la lista de corte'));}
+  (D.corteSobra||[]).forEach(([n,L,W],i)=>out.push({id:'sobra:'+i,ps:[],txt:(n||'Una pieza')+' está en la lista de corte y no en el 3D',sub:f1(L)+' × '+f1(W)+' mm.'}));
+  const H=D.herrajes||[],pu=V.filter(q=>q.c==='puerta').length;
+  if(H.length&&pu){const b=H.filter(h=>/bisagra/.test(base(h.n))).reduce((a,h)=>a+h.q,0);if(b<2*pu)pon('bisagra',[],b?'Faltan bisagras en la lista de herrajes':'No hay bisagras en la lista de herrajes',pu+(pu===1?' puerta y ':' puertas y ')+b+(b===1?' bisagra. ':' bisagras. ')+'Mínimo 2 por puerta.');}
+  return out;
+}
+const falC=new WeakMap();
+function fallos(D=S.data){if(!D)return [];let v=falC.get(D);if(!v){try{v=buscaFallos(D);}catch(e){console.warn('Fallos:',e);v=null;}if(!v)return null;falC.set(D,v);}return v;}
+const falVivos=(D=S.data)=>(fallos(D)||[]).filter(f=>!((D&&D.falOk)||[]).includes(f.id));
+function falTxt(){if(!fallos())return 'No se han podido buscar fallos.';const n=falVivos().length;return n?n+(n===1?' fallo encontrado':' fallos encontrados')+' (botón Fallos del visor).':'Sin fallos.';}
+function falBoton(){const mal=!fallos(),n=falVivos().length,b=$('falB');b.hidden=!S.data;b.classList.toggle('hay',n>0);b.textContent=mal?'Fallos: error':n?n+(n===1?' fallo':' fallos'):'Sin fallos';}
+function falPon(){if(S.data)falC.delete(S.data);falBoton();}
+function falPieza(k,uno){const v=uno?[uno]:falVivos().filter(f=>f.ps.includes(k)),p=$('pFal');p.hidden=!v.length;p.textContent=v.length?'⚠ '+v[0].txt+(v[0].sub?'. '+v[0].sub:'')+(v.length>1?' Y '+(v.length-1)+' más.':''):'';}
+function falVer(f){$('falbox').hidden=true;$('admin').hidden=true;select(f.ps[0]);S.fal=f.ps;paint();reajusta(()=>falPieza(f.ps[0],f));}
+function falAbre(){
+  const v=fallos(),ok=(S.data&&S.data.falOk)||[],ed=document.body.classList.contains('ed')&&S.cur!=='demo',n=falVivos().length;
+  $('falT').textContent=!v?'Fallos':n?n+(n===1?' fallo':' fallos'):'Sin fallos';
+  const D=S.data||{pieces:[]},faltan=[D.pieces.some(p=>p.cut)?'':'la lista de corte',(D.herrajes||[]).length?'':'los herrajes'].filter(Boolean);
+  $('falN').textContent=!v?'No se han podido buscar fallos en este mueble.':(($('model').selectedOptions[0]||{}).textContent||'')+'. Revisado: choques, holguras, piezas sueltas, repetidas o que faltan y tamaño de tablero.'+(faltan.length?' Sin revisar: '+faltan.join(' y ')+' (no '+(faltan.length>1||!/corte/.test(faltan[0])?'están cargados':'está cargada')+').':'');
+  $('falL').replaceChildren(...(v||[]).filter(f=>ed||!ok.includes(f.id)).sort((a,b)=>ok.includes(a.id)-ok.includes(b.id)).map(f=>{
+    const li=document.createElement('li'),p=document.createElement('p'),s=document.createElement('small'),ya=ok.includes(f.id);p.append(f.txt);s.textContent=(ya?'Marcado como correcto. ':'')+f.sub;p.append(s);p.className=ya?'ok':'';li.append(p);
+    if(f.ps.length){const b=document.createElement('button');b.textContent='Ver';b.onclick=()=>falVer(f);li.append(b);}
+    if(ed){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();};li.append(b);}
+    return li;}));
+  $('falbox').hidden=false;
+}
+$('falB').addEventListener('click',falAbre);
+$('falX').addEventListener('click',()=>$('falbox').hidden=true);
+$('falbox').addEventListener('click',e=>{if(e.target.id==='falbox')$('falbox').hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('falbox').hidden=true;});
+
 // ---------- escáner ----------
 let stream=null,scanning=false;
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -1532,11 +1629,16 @@ function parseCut(txt){const out=[];for(const line of txt.split(/\r?\n/)){const 
   const mat=(c[3]||'').trim(),th=(mat.match(/(\d+(?:[.,]\d+)?)/)||[])[1]||'';
   out.push({ref:(c[5]||'').trim(),L:nnum(c[0]),W:nnum(c[1]),th,mat,e:[c[9]==='1',c[10]==='1',c[6]==='1',c[7]==='1'],
     cn:[...new Set(c.slice(12,16).map(x=>(x||'').trim()).filter(Boolean))]});}return out;}
+const corteDif=(s,c)=>{ // mm de diferencia entre la pieza en 3D y su fila de corte
+  const a=s.slice().sort((x,y)=>y-x),L=Math.max(c.L,c.W),W=Math.min(c.L,c.W),g=nnum(c.th);return Math.max(Math.abs(a[0]-L),Math.abs(a[1]-W),g?Math.abs(a[2]-g):0);};
 function applyCut(data,rows){
-  const by={};rows.forEach(r=>{const k=keyN(r.ref);(by[k]=by[k]||[]).push(r);});const used={};let hit=0;
-  data.pieces.forEach(pc=>{const k=keyN(pc.n);let key=by[k]?k:Object.keys(by).find(x=>x&&(x.startsWith(k)||k.startsWith(x)));
-    if(!key){delete pc.cut;return;}const list=by[key],i=(used[key]||0)%list.length;used[key]=(used[key]||0)+1;const r=list[i];
-    pc.cut={L:r.L,W:r.W,th:r.th,mat:r.mat,e:r.e,cn:r.cn};hit++;});
+  const by={},usada=new Set();rows.forEach(r=>{const k=keyN(r.ref);(by[k]=by[k]||[]).push(r);});let hit=0;
+  // varias piezas se llaman igual: a cada una le toca la fila que más se parece a su medida en el 3D
+  data.pieces.forEach(pc=>{const k=keyN(pc.n),key=by[k]?k:Object.keys(by).find(x=>x&&(x.startsWith(k)||k.startsWith(x)));
+    if(!key){delete pc.cut;return;}const s=bbx(pc).s.map(v=>v*(data.scale||1));let r=null,mejor=1e9;
+    for(const x of by[key]){const d=Math.round(corteDif(s,x))+(usada.has(x)?.1:0);if(d<mejor){mejor=d;r=x;}}
+    usada.add(r);pc.cut={L:r.L,W:r.W,th:r.th,mat:r.mat,e:r.e,cn:r.cn};hit++;});
+  data.corteSobra=rows.filter(r=>!usada.has(r)&&!rows.some(x=>usada.has(x)&&x.ref===r.ref&&x.L===r.L&&x.W===r.W)).map(r=>[r.ref,r.L,r.W]);
   return {hit,total:data.pieces.length};
 }
 function ficha(pc){
@@ -1555,8 +1657,8 @@ $('cutfile').addEventListener('change',async e=>{
   if(!S.cur||S.cur==='demo'){$('upStatus').textContent='Elige primero el mueble en la lista de arriba.';return;}
   const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);
   const rows=parseCut(t);if(!rows.length){$('upStatus').textContent='No he encontrado piezas en esa lista de corte.';return;}
-  const r=applyCut(S.data,rows);S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);rAdmin();acaba();if(S.sel>=0)ficha(S.data.pieces[S.sel]);
-  $('upStatus').textContent='Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. Falta publicar (paso 2).';e.target.value='';
+  const r=applyCut(S.data,rows);S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);rAdmin();acaba();falPon();if(S.sel>=0){ficha(S.data.pieces[S.sel]);falPieza(S.sel);}
+  $('upStatus').textContent='Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. '+falTxt()+' Falta publicar (paso 2).';e.target.value='';
 });
 
 // ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del avance; avance.enc es el archivo vacío de partida) ----------
