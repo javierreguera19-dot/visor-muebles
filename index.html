@@ -22,14 +22,15 @@ button{cursor:pointer;font-weight:500}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#pags{display:flex;gap:4px 14px;margin-left:auto}#pags a{color:inherit;padding:8px 0}
+#pags{display:flex;gap:4px;margin-left:auto}#pags a{color:inherit;display:grid;place-items:center;min-width:44px;min-height:44px;font-size:22px;text-decoration:none}
+:is(#scan,#galB,#manage){font-size:22px}
 @media (max-width:600px){#pags{flex:1 0 100%;margin:0;justify-content:space-between}}
 #stage.wire{background:#34342f}#stage.wire #hint{color:#e6e6e1;background:none}
 #stage{flex:1;min-height:0;overflow:hidden;position:relative;background:var(--plane);touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 #hint{position:absolute;left:16px;bottom:10px;font-size:13px;color:#3c3c38;background:#ffffffb8;border-radius:6px;padding:2px 8px;pointer-events:none}
 #bar{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:10px max(4vw,16px);overflow-x:auto;scrollbar-width:none}
-#bar button{flex:none;min-height:40px;padding:0 12px;font-size:14px;background:var(--bg);border-color:var(--line)}
+#bar button{flex:none;min-width:44px;min-height:44px;padding:0 10px;font-size:20px;background:var(--bg);border-color:var(--line)}
 #bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #bar .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 #empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
@@ -41,14 +42,14 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .act{grid-row:1/3;grid-column:2;display:flex;gap:8px}
 #info .nav{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
 #info .nav button{flex:1;font-size:18px}
-#info .nav :is(#pPrev,#pNext){padding:0;flex:.8}#info .nav :is(#pMon,#pIso,#pScan){flex:2;font-size:14px;padding:0 4px}
+#info .nav :is(#pPrev,#pNext){padding:0;flex:.8}#info .nav :is(#pMon,#pIso,#pScan){flex:2;font-size:20px;padding:0 4px}
 /* pieza seleccionada: solo una línea abajo y, en el móvil, sin cabecera. ▴ abre la ficha entera */
 .pz #hint{display:none}
 .pz:not(.det) #info{grid-template-columns:minmax(0,1fr);grid-auto-columns:44px;gap:0 6px;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
 .pz:not(.det) #info :is(.act,.nav){display:contents}
 .pz:not(.det) #info :is(#pQr,#pIso,#pScan,.ficha,.est){display:none}
 .pz:not(.det) #info button{grid-row:1/3;padding:0;font-size:18px}
-.pz #info{position:relative}.pz:not(.det) #info #pMon{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(100% + 13px);padding:0 14px;font-size:15px}
+.pz #info{position:relative}.pz:not(.det) #info #pMon{position:absolute;right:max(4vw,16px,env(safe-area-inset-right,0px));bottom:calc(100% + 13px);padding:0 14px;font-size:22px}
 .pz:not(.det) #pPrev{grid-column:2}.pz:not(.det) #pNext{grid-column:3}.pz:not(.det) #pMas{grid-column:4}.pz:not(.det) #pClear{grid-column:5}
 .pz:not(.det) #info :is(b,small){grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz:not(.det) #info b{font-size:14px;align-self:end}.pz:not(.det) #info small{font-size:12px;align-self:start}
 #info #pFal{grid-column:1/-1;margin:2px 0 0;color:var(--acc);font-size:14px;font-weight:500;line-height:1.25}
@@ -112,7 +113,7 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 #aj[hidden]{display:none}
 #aj b{font-size:15px;font-weight:600}#aj output{color:var(--mute);font-size:15px}
 #aj .op{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}#aj .op.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
-#aj .op button{min-height:40px;padding:0 2px;font-size:14px}#aj .op button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#aj .op button{min-height:44px;padding:0 2px;font-size:20px}#aj .op button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #aj input{display:block;width:100%;height:32px;margin:0;accent-color:var(--acc);touch-action:none}
 #aj .pie{display:flex;gap:8px}#aj .pie button{flex:1}
 @media (max-width:600px){#aj{left:0;right:0;top:auto;bottom:0;width:auto;max-height:60%;border:0;border-top:3px solid var(--acc);border-radius:0;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}}
@@ -153,7 +154,7 @@ body:not(.ed) #galG .dl{display:none}
 </style>
 </head>
 <body>
-<div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="skip">Saltar</button></div>
+<div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="skip" aria-label="Saltar vídeo" title="Saltar vídeo">⏭️</button></div>
 <script>
 // Vídeo de lanzamiento. No sale al entrar por el QR de una pieza (#m…-p… / #m…-n…).
 (()=>{
@@ -189,38 +190,38 @@ body:not(.ed) #galG .dl{display:none}
 <header>
   <h1>Visor de muebles</h1>
   <select id="model" aria-label="Mueble"></select>
-  <button id="scan" class="red">Escanear</button>
-  <button id="galB">Renders</button>
-  <button id="manage" hidden>Gestionar</button>
-  <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html">Etiquetas</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
+  <button id="scan" class="red" aria-label="Escanear etiqueta" title="Escanear etiqueta">📷</button>
+  <button id="galB" aria-label="Renders" title="Renders">🖼️</button>
+  <button id="manage" hidden aria-label="Gestionar" title="Gestionar">🛠️</button>
+  <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html" aria-label="Etiquetas" title="Etiquetas">🏷️</a><a href="stock.html" aria-label="Stock" title="Stock">📦</a><a href="herrajes.html" aria-label="Herrajes" title="Herrajes">🔩</a><a href="taller.html" aria-label="Taller" title="Taller">🏭</a><a href="guia.html" aria-label="Guía: cómo funciona el visor" title="Guía">❓</a></nav>
 </header>
 <main id="stage">
   <div id="bar" role="toolbar" aria-label="Vistas">
-    <button id="mSolid" data-mode="solid" aria-pressed="true">Sólido</button>
-    <button id="mWire" data-mode="wire" aria-pressed="false">Alámbrico</button>
-    <button id="recB">Por dentro</button>
-    <button id="ajB" aria-expanded="false" aria-controls="aj">Ajustes</button>
+    <button id="mSolid" data-mode="solid" aria-pressed="true" aria-label="Sólido" title="Sólido">🎨</button>
+    <button id="mWire" data-mode="wire" aria-pressed="false" aria-label="Alámbrico" title="Alámbrico">🕸️</button>
+    <button id="recB" aria-label="Por dentro" title="Por dentro">🚶</button>
+    <button id="ajB" aria-expanded="false" aria-controls="aj" aria-label="Ajustes" title="Ajustes">⚙️</button>
     <span class="sep"></span>
-    <button data-view="iso">3D</button>
-    <button data-view="front">Frente</button>
-    <button data-view="left">Izquierda</button>
-    <button data-view="right">Derecha</button>
-    <button data-view="top">Planta</button>
-    <button data-view="back">Trasera</button>
+    <button data-view="iso" aria-label="Vista 3D" title="Vista 3D">🧊</button>
+    <button data-view="front" aria-label="Frente" title="Frente">🚪</button>
+    <button data-view="left" aria-label="Izquierda" title="Izquierda">⬅️</button>
+    <button data-view="right" aria-label="Derecha" title="Derecha">➡️</button>
+    <button data-view="top" aria-label="Planta, desde arriba" title="Planta, desde arriba">⬇️</button>
+    <button data-view="back" aria-label="Trasera" title="Trasera">🔙</button>
     <span class="sep"></span>
-    <button id="pieces">Pieza a pieza</button>
-    <button id="rendB">Render</button>
-    <button id="obraB">Plan de obra</button>
-    <button id="falB" hidden>Fallos</button>
-    <button id="hw" hidden>Herrajes</button>
-    <button id="avance" hidden>Avance</button>
+    <button id="pieces" aria-label="Pieza a pieza" title="Pieza a pieza">🧩</button>
+    <button id="rendB" aria-label="Render" title="Render">🎬</button>
+    <button id="obraB" aria-label="Plan de obra" title="Plan de obra">📐</button>
+    <button id="falB" hidden aria-label="Fallos" title="Fallos">⚠️</button>
+    <button id="hw" hidden aria-label="Herrajes" title="Herrajes">🔩</button>
+    <button id="avance" hidden aria-label="Avance" title="Avance">📊</button>
   </div>
   <div id="hint">Arrastra para girar · pellizca para zoom · toca una pieza</div>
   <div id="aj" role="group" aria-label="Ajustes de la vista" hidden>
     <div><b id="ajL1">Hora de la luz</b><div id="ajLuz" class="op" role="group" aria-labelledby="ajL1"></div></div>
     <div><b id="ajL2">Sombras en las esquinas</b><div id="ajAo" class="op tres" role="group" aria-labelledby="ajL2"></div></div>
     <div><label for="ajFov"><b>Campo de visión</b> <output id="ajFovN" for="ajFov"></output></label><input id="ajFov" type="range" min="20" max="70" step="1"></div>
-    <div class="pie"><button id="ajR">Restablecer</button><button id="ajX" class="pri">Cerrar</button></div>
+    <div class="pie"><button id="ajR" aria-label="Restablecer" title="Restablecer">🔄</button><button id="ajX" class="pri" aria-label="Cerrar" title="Cerrar">✕</button></div>
   </div>
   <button id="recX" aria-label="Salir del recorrido" hidden>×</button>
   <div id="empty" hidden>
@@ -232,8 +233,8 @@ body:not(.ed) #galG .dl{display:none}
 <section id="info" hidden>
   <b id="pName"></b>
   <small id="pDims"></small>
-  <div class="act"><button id="pMas" aria-expanded="false" aria-label="Ver ficha de la pieza">▴</button><button id="pQr">QR</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
-  <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><button id="pMon">Montaje</button><button id="pIso" aria-pressed="false">Ver sola</button><button id="pScan" class="red">Escanear</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
+  <div class="act"><button id="pMas" aria-expanded="false" aria-label="Ver ficha de la pieza">▴</button><button id="pQr" aria-label="Código QR de la pieza" title="Código QR de la pieza">🔳</button><button id="pClear" aria-label="Quitar selección">✕</button></div>
+  <div class="nav"><button id="pPrev" aria-label="Pieza anterior">‹</button><button id="pMon" aria-label="Montaje" title="Montaje">🔧</button><button id="pIso" aria-pressed="false" aria-label="Ver sola" title="Ver sola">👁️</button><button id="pScan" class="red" aria-label="Escanear etiqueta" title="Escanear etiqueta">📷</button><button id="pNext" aria-label="Pieza siguiente">›</button></div>
   <p id="pFal" role="status" hidden></p>
   <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
@@ -291,16 +292,16 @@ body:not(.ed) #galG .dl{display:none}
     </div>
   </div>
 </section>
-<section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div id="avLock" hidden></div><div class="row" id="avQuien" hidden><span style="margin-right:auto">Eres <b id="avYo"></b></span><button id="avCambia">Cambiar persona</button></div><div class="avsum" id="avSum"></div><div id="avHoras" class="box" hidden><div class="row"><span style="margin-right:auto">Horas del proyecto</span><b id="avTot"></b></div><p class="note" id="avPer"></p><form id="avHf" class="row"><input id="avH" type="text" inputmode="decimal" autocomplete="off" placeholder="Horas, p. ej. 1,5" aria-label="Horas"><button class="pri">Añadir horas</button></form><details id="avLis"><summary>Ver lo apuntado</summary><div id="avReg"></div></details></div><div id="avCaja"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
+<section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri" aria-label="Cerrar" title="Cerrar">✕</button></div><p class="note" id="avMue"></p><div id="avLock" hidden></div><div class="row" id="avQuien" hidden><span style="margin-right:auto">Eres <b id="avYo"></b></span><button id="avCambia">Cambiar persona</button></div><div class="avsum" id="avSum"></div><div id="avHoras" class="box" hidden><div class="row"><span style="margin-right:auto">Horas del proyecto</span><b id="avTot"></b></div><p class="note" id="avPer"></p><form id="avHf" class="row"><input id="avH" type="text" inputmode="decimal" autocomplete="off" placeholder="Horas, p. ej. 1,5" aria-label="Horas"><button class="pri">Añadir horas</button></form><details id="avLis"><summary>Ver lo apuntado</summary><div id="avReg"></div></details></div><div id="avCaja"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
 
-<section id="falbox" role="dialog" aria-labelledby="falT" hidden><div class="hwc"><div class="row"><h2 id="falT" style="margin:0 auto 0 0;font-size:24px">Fallos</h2><button id="falX" class="pri">Cerrar</button></div><p class="note" id="falN"></p><ul id="falL"></ul><details id="falQ"><summary>Qué se revisa</summary><div><h3>Obra</h3><ul><li>Puerta que choca al abrir con pared, techo u otra pieza</li><li>Cajón que choca al salir</li><li>Pieza que se mete en la pared, el techo o la ventana</li><li>Mueble más alto que el techo</li><li>Módulo que no se puede levantar ya montado</li><li>Lateral pegado a la pared, con menos de 5 mm</li><li>Toma de la pared tapada</li><li>Piezas de más de 25 kg</li></ul></div><div><h3>Mueble</h3><ul><li>Piezas que chocan entre sí</li><li>Frentes con menos de 1 mm de holgura</li><li>Pieza suelta o repetida</li><li>Falta un lateral, suelo, techo, trasera o fondo de cajón</li><li>Balda larga sin apoyo: 800 mm con 16, 1000 con 19, 1200 con 25, 1500 con 30</li><li>Puerta de más de 650 mm de ancho</li></ul></div><div><h3>Taller</h3><ul><li>Pieza que no sale de un tablero de 2750 × 1830</li><li>Medida distinta en la lista de corte</li><li>Pieza que falta o sobra en la lista de corte</li><li>Frente sin canto en los 4 lados</li><li>Faltan bisagras o guías en los herrajes</li><li>Pieza sin nombre</li><li>Mueble con las unidades mal exportadas</li></ul></div></details></div></section>
-<section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th>Instalación</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
-<section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
-<div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
-<div id="rend" hidden><p id="rendT"></p><button id="rendX">Saltar</button></div>
-<section id="mon" role="dialog" aria-labelledby="monT" hidden><div class="cab"><div><b id="monT"></b><small id="monS"></small></div><button id="monC">Cerrar</button></div><div id="monL"></div><div class="pie"><p id="monX" aria-live="polite"></p><div><button id="monP" aria-label="Pausa">❚❚</button><input id="monR" type="range" min="0" max="1" step="0.01" value="0" aria-label="Avance del montaje"></div></div></section>
-<div id="scanbox" hidden><video id="vid" playsinline muted></video><div class="aim"></div><div class="bot"><p id="scanMsg">Apunta al QR de la etiqueta</p><button id="scanClose" class="pri">Cerrar</button></div></div>
-<div id="qrbox" hidden><div class="card"><b id="qrT"></b><div id="qr"></div><p id="qrU"></p><button id="qrClose" class="pri">Cerrar</button></div></div>
+<section id="falbox" role="dialog" aria-labelledby="falT" hidden><div class="hwc"><div class="row"><h2 id="falT" style="margin:0 auto 0 0;font-size:24px">Fallos</h2><button id="falX" class="pri" aria-label="Cerrar" title="Cerrar">✕</button></div><p class="note" id="falN"></p><ul id="falL"></ul><details id="falQ"><summary>Qué se revisa</summary><div><h3>Obra</h3><ul><li>Puerta que choca al abrir con pared, techo u otra pieza</li><li>Cajón que choca al salir</li><li>Pieza que se mete en la pared, el techo o la ventana</li><li>Mueble más alto que el techo</li><li>Módulo que no se puede levantar ya montado</li><li>Lateral pegado a la pared, con menos de 5 mm</li><li>Toma de la pared tapada</li><li>Piezas de más de 25 kg</li></ul></div><div><h3>Mueble</h3><ul><li>Piezas que chocan entre sí</li><li>Frentes con menos de 1 mm de holgura</li><li>Pieza suelta o repetida</li><li>Falta un lateral, suelo, techo, trasera o fondo de cajón</li><li>Balda larga sin apoyo: 800 mm con 16, 1000 con 19, 1200 con 25, 1500 con 30</li><li>Puerta de más de 650 mm de ancho</li></ul></div><div><h3>Taller</h3><ul><li>Pieza que no sale de un tablero de 2750 × 1830</li><li>Medida distinta en la lista de corte</li><li>Pieza que falta o sobra en la lista de corte</li><li>Frente sin canto en los 4 lados</li><li>Faltan bisagras o guías en los herrajes</li><li>Pieza sin nombre</li><li>Mueble con las unidades mal exportadas</li></ul></div></details></div></section>
+<section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri" aria-label="Cerrar" title="Cerrar">✕</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th>Instalación</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
+<section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri" aria-label="Volver al visor" title="Volver al visor">✕</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
+<div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX" aria-label="Cerrar" title="Cerrar">✕</button></div></div>
+<div id="rend" hidden><p id="rendT"></p><button id="rendX" aria-label="Saltar" title="Saltar">⏭️</button></div>
+<section id="mon" role="dialog" aria-labelledby="monT" hidden><div class="cab"><div><b id="monT"></b><small id="monS"></small></div><button id="monC" aria-label="Cerrar" title="Cerrar">✕</button></div><div id="monL"></div><div class="pie"><p id="monX" aria-live="polite"></p><div><button id="monP" aria-label="Pausa">❚❚</button><input id="monR" type="range" min="0" max="1" step="0.01" value="0" aria-label="Avance del montaje"></div></div></section>
+<div id="scanbox" hidden><video id="vid" playsinline muted></video><div class="aim"></div><div class="bot"><p id="scanMsg">Apunta al QR de la etiqueta</p><button id="scanClose" class="pri" aria-label="Cerrar" title="Cerrar">✕</button></div></div>
+<div id="qrbox" hidden><div class="card"><b id="qrT"></b><div id="qr"></div><p id="qrU"></p><button id="qrClose" class="pri" aria-label="Cerrar" title="Cerrar">✕</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -557,7 +558,7 @@ async function open(id,piece){
     S.data=S.cache[id];
   }
   $('model').value=S.cur;$('obraB').hidden=S.cur==='demo';
-  S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
+  S.iso=false;$('pIso').setAttribute('aria-pressed','false');emo($('pIso'),'👁️','Ver sola');
   build(S.data);hwButton();falPon(false);if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
   setHash('m'+S.cur+(piece!=null&&S.data.pieces[piece]?'-p'+piece:''));
@@ -590,7 +591,9 @@ $('pScan').addEventListener('click',()=>$('scan').click());
 const step=d=>{if(!S.data)return;const n=S.data.pieces.length;select(((S.sel<0?(d>0?-1:0):S.sel)+d+n)%n);};
 $('pPrev').addEventListener('click',()=>step(-1));
 $('pNext').addEventListener('click',()=>step(1));
-function setIso(on){S.iso=on;$('pIso').setAttribute('aria-pressed',String(on));$('pIso').textContent=on?'Ver todo':'Ver sola';paint();view(S.lastView||'iso');}
+// botones con emoticono: el nombre va en aria-label y title
+function emo(b,e,t){b.textContent=e;b.title=t;b.setAttribute('aria-label',t);}
+function setIso(on){S.iso=on;$('pIso').setAttribute('aria-pressed',String(on));emo($('pIso'),on?'🗄️':'👁️',on?'Ver todo':'Ver sola');paint();view(S.lastView||'iso');}
 $('pIso').addEventListener('click',()=>setIso(!S.iso));
 $('pieces').addEventListener('click',()=>{if(!S.data)return;if(S.sel<0)select(0);setIso(true);});
 
@@ -961,13 +964,13 @@ function rEscena(data,sc,todo){ // piezas, sala, luz y encuadre: la usan el rend
 }
 // hora de la luz. c: cielo, suelo y fuerza · p: de dónde viene el sol · s: sol · r: relleno · f: fondo
 const LUCES={
-  normal:{t:'Normal',c:['#ffffff','#cfc0ac',.8],p:[-.55,1.5,1.25],s:['#fff1de',.62],r:['#ffffff',.3,.32],f:'#c8c6be'},
-  manana:{t:'Mañana',c:['#e6f0ff','#cfc6b8',.72],p:[-1.3,1,1.1],s:['#ffeccb',.85],r:['#eef4ff',.16,.22],f:'#cdd4d8'},
-  medio:{t:'Mediodía',c:['#ffffff','#d6cdbf',.85],p:[-.25,2.2,1],s:['#fffaf0',.95],r:['#ffffff',.2,.26],f:'#d8d8d3'},
-  tarde:{t:'Tarde',c:['#fff1dc','#c9b193',.66],p:[1.2,1.1,1.1],s:['#ffd9a0',.95],r:['#fff0dc',.12,.22],f:'#cfc0a6'},
-  ocaso:{t:'Atardecer',c:['#f2c6b4','#a07a62',.55],p:[1.5,.62,1.1],s:['#ff9a50',1.15],r:['#ffc6a0',.08,.18],f:'#bd8d6c'},
-  azul:{t:'Hora azul',c:['#8fb0e6','#5a6478',.72],p:[-1,1.3,1.2],s:['#9dbcf2',.4],r:['#b9cdf5',.12,.2],f:'#52658a'},
-  noche:{t:'Noche',c:['#7c8bb0','#4a423c',.52],p:[.15,2,.9],s:['#ffd6a0',.55],r:['#ffdcb0',.06,.14],f:'#1d2129'}};
+  normal:{t:'Normal',e:'💡',c:['#ffffff','#cfc0ac',.8],p:[-.55,1.5,1.25],s:['#fff1de',.62],r:['#ffffff',.3,.32],f:'#c8c6be'},
+  manana:{t:'Mañana',e:'🌅',c:['#e6f0ff','#cfc6b8',.72],p:[-1.3,1,1.1],s:['#ffeccb',.85],r:['#eef4ff',.16,.22],f:'#cdd4d8'},
+  medio:{t:'Mediodía',e:'☀️',c:['#ffffff','#d6cdbf',.85],p:[-.25,2.2,1],s:['#fffaf0',.95],r:['#ffffff',.2,.26],f:'#d8d8d3'},
+  tarde:{t:'Tarde',e:'🌤️',c:['#fff1dc','#c9b193',.66],p:[1.2,1.1,1.1],s:['#ffd9a0',.95],r:['#fff0dc',.12,.22],f:'#cfc0a6'},
+  ocaso:{t:'Atardecer',e:'🌇',c:['#f2c6b4','#a07a62',.55],p:[1.5,.62,1.1],s:['#ff9a50',1.15],r:['#ffc6a0',.08,.18],f:'#bd8d6c'},
+  azul:{t:'Hora azul',e:'🌆',c:['#8fb0e6','#5a6478',.72],p:[-1,1.3,1.2],s:['#9dbcf2',.4],r:['#b9cdf5',.12,.2],f:'#52658a'},
+  noche:{t:'Noche',e:'🌙',c:['#7c8bb0','#4a423c',.52],p:[.15,2,.9],s:['#ffd6a0',.55],r:['#ffdcb0',.06,.14],f:'#1d2129'}};
 // sombras en las esquinas: se calculan con la profundidad de la escena y se multiplican sobre la imagen ya dibujada
 function esquinas(R){
   const prof=new THREE.DepthTexture(1,1,THREE.UnsignedIntType),A=new THREE.WebGLRenderTarget(1,1,{depthTexture:prof,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),B=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
@@ -1048,7 +1051,7 @@ function playRender(mark=-1,foto=0,rec=null){ // rec: graba el montaje en vídeo
 const rFotos={};let rVez=0;
 async function galeria(){
   const g=$('galG'),vez=++rVez;$('gal').hidden=false;
-  const c=S.models.map(m=>{const c=document.createElement('div'),b=document.createElement('button'),i=document.createElement('img'),t=document.createElement('span'),x=document.createElement('button');i.alt='';t.textContent=m.name.replace(/_/g,' ');b.append(i,t);x.textContent='Descargar';x.className='dl';x.onclick=()=>descargar(m.id);c.append(b,x);
+  const c=S.models.map(m=>{const c=document.createElement('div'),b=document.createElement('button'),i=document.createElement('img'),t=document.createElement('span'),x=document.createElement('button');i.alt='';t.textContent=m.name.replace(/_/g,' ');b.append(i,t);emo(x,'⬇️','Descargar');x.className='dl';x.onclick=()=>descargar(m.id);c.append(b,x);
     b.onclick=async()=>{rSonido();if(S.cur!==m.id)await open(m.id);else select(-1);if(S.cur===m.id)playRender();};return {m,c,i};});
   g.replaceChildren(...c.map(x=>x.c));
   for(const {m,i} of c){
@@ -1131,8 +1134,8 @@ function ajPon(q){
     else{const d=cam.position.clone().sub(ctl.target).normalize();esc.encuadra(cam,Math.atan2(d.x,d.z),Math.asin(Math.max(-1,Math.min(1,d.y))),AJ.fov,1.12,1.25);ctl.target.copy(esc.ce);ctl.update();}} // mismo lado, mueble entero
   pide(true);
 }
-{const op=(id,k,l)=>$(id).append(...l.map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.dataset.v=v;b.onclick=()=>ajPon({[k]:v});return b;}));
-op('ajLuz','luz',Object.entries(LUCES).map(([k,q])=>[k,q.t]));op('ajAo','ao',[[0,'No'],[1,'Suaves'],[2,'Fuertes']]);ajPon({});}
+{const op=(id,k,l)=>$(id).append(...l.map(([v,t,e])=>{const b=document.createElement('button');emo(b,e,t);b.dataset.k=k;b.dataset.v=v;b.onclick=()=>ajPon({[k]:v});return b;}));
+op('ajLuz','luz',Object.entries(LUCES).map(([k,q])=>[k,q.t,q.e]));op('ajAo','ao',[[0,'No','🚫'],[1,'Suaves','🌥️'],[2,'Fuertes','🌑']]);ajPon({});}
 $('ajB').addEventListener('click',()=>{if($('aj').hidden&&S.sel>=0)select(-1);ajustes($('aj').hidden);});
 $('ajX').addEventListener('click',()=>ajustes(false));
 $('ajFov').addEventListener('input',e=>ajPon({fov:+e.target.value}));
@@ -1647,8 +1650,8 @@ const bisPuerta=h=>h<=900?2:h<=1600?3:h<=2000?4:5; // las mismas que dibuja el v
 const falC=new WeakMap();
 function fallos(D=S.data){if(!D)return [];let v=falC.get(D);if(!v){try{const o=buscaObra(D);v=[...o,...buscaFallos(D)];v.haySala=o.haySala;}catch(e){console.warn('Fallos:',e);v=null;}if(!v)return null;falC.set(D,v);}return v;}
 const falVivos=(D=S.data)=>(fallos(D)||[]).filter(f=>!f.av&&!((D&&D.falOk)||[]).includes(f.id));
-function falTxt(){if(!fallos())return 'No se han podido buscar fallos.';const n=falVivos().length;return n?n+(n===1?' fallo encontrado':' fallos encontrados')+' (botón Fallos del visor).':'Sin fallos.';}
-function falBoton(){const mal=!fallos(),n=falVivos().length,b=$('falB');b.hidden=!S.data;b.classList.toggle('hay',n>0);b.textContent=mal?'Fallos: error':n?n+(n===1?' fallo':' fallos'):'Sin fallos';}
+function falTxt(){if(!fallos())return 'No se han podido buscar fallos.';const n=falVivos().length;return n?n+(n===1?' fallo encontrado':' fallos encontrados')+' (botón ⚠️ del visor).':'Sin fallos.';}
+function falBoton(){const mal=!fallos(),n=falVivos().length,b=$('falB');b.hidden=!S.data;b.classList.toggle('hay',n>0);emo(b,mal?'⚠️ ?':n?'⚠️ '+n:'✅',mal?'Fallos: error':n?n+(n===1?' fallo':' fallos'):'Sin fallos');}
 let falT=0;
 function falPon(ya=true){const D=S.data;if(D)falC.delete(D);clearTimeout(falT);if(ya)return falBoton();$('falB').hidden=true;falT=setTimeout(()=>{if(S.data===D)falBoton();},250);} // al abrir, primero sale el mueble
 function falPieza(k,uno){const v=uno?[uno]:falVivos().filter(f=>f.ps.includes(k)),p=$('pFal');p.hidden=!v.length;p.textContent=v.length?'⚠ '+v[0].txt+(v[0].sub?'. '+v[0].sub:'')+(v.length>1?' Y '+(v.length-1)+' más.':''):'';}
@@ -1660,8 +1663,8 @@ function falAbre(){
   $('falN').textContent=!v?'No se han podido buscar fallos en este mueble.':(($('model').selectedOptions[0]||{}).textContent||'')+'.'+(faltan.length?' Sin datos de: '+faltan.join(', ')+'.':'');
   $('falL').replaceChildren(...(v||[]).filter(f=>ed||!ok.includes(f.id)).sort((a,b)=>ok.includes(a.id)-ok.includes(b.id)||(a.av||0)-(b.av||0)||(b.obra||0)-(a.obra||0)).map(f=>{
     const li=document.createElement('li'),p=document.createElement('p'),s=document.createElement('small'),ya=ok.includes(f.id);p.append(f.txt);s.textContent=(ya?'Marcado como correcto. ':'')+(f.av?'Aviso, no es un fallo. ':f.obra?'Obra. ':'')+f.sub;p.append(s);p.className=ya?'ok':'';li.append(p);
-    if(f.ps.length){const b=document.createElement('button');b.textContent='Ver';b.onclick=()=>falVer(f);li.append(b);}
-    if(ed&&!f.av){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();$('falN').textContent='Cambiado. Para que quede guardado, pulsa Publicar en Gestionar.';};li.append(b);}
+    if(f.ps.length){const b=document.createElement('button');emo(b,'👁️','Ver en el mueble');b.onclick=()=>falVer(f);li.append(b);}
+    if(ed&&!f.av){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();$('falN').textContent='Cambiado. Para que quede guardado, pulsa Publicar en 🛠️ Gestionar.';};li.append(b);}
     return li;}));
   $('falbox').hidden=false;
 }
