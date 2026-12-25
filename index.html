@@ -31,7 +31,6 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #bar{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:10px max(4vw,16px);overflow-x:auto;scrollbar-width:none}
 #bar button{flex:none;min-height:40px;padding:0 12px;font-size:14px;background:var(--bg);border-color:var(--line)}
 #bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#bar button.emo{min-width:44px;padding:0 10px;font-size:20px;line-height:1}
 #bar .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 #empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
 #empty h2{font-size:32px;line-height:1.05;margin:0}
@@ -197,22 +196,22 @@ body:not(.ed) #galG .dl{display:none}
 </header>
 <main id="stage">
   <div id="bar" role="toolbar" aria-label="Vistas">
-    <button id="mSolid" data-mode="solid" aria-pressed="true" class="emo" aria-label="Sólido" title="Sólido">🎨</button>
-    <button id="mWire" data-mode="wire" aria-pressed="false" class="emo" aria-label="Alámbrico" title="Alámbrico">🕸️</button>
+    <button id="mSolid" data-mode="solid" aria-pressed="true">Sólido</button>
+    <button id="mWire" data-mode="wire" aria-pressed="false">Alámbrico</button>
     <button id="recB">Por dentro</button>
-    <button id="ajB" aria-expanded="false" aria-controls="aj" class="emo" aria-label="Ajustes" title="Ajustes">⚙️</button>
+    <button id="ajB" aria-expanded="false" aria-controls="aj">Ajustes</button>
     <span class="sep"></span>
-    <button data-view="iso" class="emo" aria-label="Vista 3D" title="Vista 3D">🧊</button>
-    <button data-view="front" class="emo" aria-label="Frente" title="Frente">🚪</button>
-    <button data-view="left" class="emo" aria-label="Izquierda" title="Izquierda">⬅️</button>
-    <button data-view="right" class="emo" aria-label="Derecha" title="Derecha">➡️</button>
-    <button data-view="top" class="emo" aria-label="Planta, desde arriba" title="Planta, desde arriba">⬇️</button>
-    <button data-view="back" class="emo" aria-label="Trasera" title="Trasera">🔙</button>
+    <button data-view="iso">3D</button>
+    <button data-view="front">Frente</button>
+    <button data-view="left">Izquierda</button>
+    <button data-view="right">Derecha</button>
+    <button data-view="top">Planta</button>
+    <button data-view="back">Trasera</button>
     <span class="sep"></span>
     <button id="pieces">Pieza a pieza</button>
     <button id="rendB">Render</button>
     <button id="obraB">Plan de obra</button>
-    <button id="falB" hidden class="emo" aria-label="Fallos" title="Fallos">⚠️</button>
+    <button id="falB" hidden>Fallos</button>
     <button id="hw" hidden>Herrajes</button>
     <button id="avance" hidden>Avance</button>
   </div>
@@ -1648,8 +1647,8 @@ const bisPuerta=h=>h<=900?2:h<=1600?3:h<=2000?4:5; // las mismas que dibuja el v
 const falC=new WeakMap();
 function fallos(D=S.data){if(!D)return [];let v=falC.get(D);if(!v){try{const o=buscaObra(D);v=[...o,...buscaFallos(D)];v.haySala=o.haySala;}catch(e){console.warn('Fallos:',e);v=null;}if(!v)return null;falC.set(D,v);}return v;}
 const falVivos=(D=S.data)=>(fallos(D)||[]).filter(f=>!f.av&&!((D&&D.falOk)||[]).includes(f.id));
-function falTxt(){if(!fallos())return 'No se han podido buscar fallos.';const n=falVivos().length;return n?n+(n===1?' fallo encontrado':' fallos encontrados')+' (botón ⚠️ del visor).':'Sin fallos.';}
-function falBoton(){const mal=!fallos(),n=falVivos().length,b=$('falB');b.hidden=!S.data;b.classList.toggle('hay',n>0);b.textContent=mal?'⚠️ ?':n?'⚠️ '+n:'✅';b.title=mal?'Fallos: error':n?n+(n===1?' fallo':' fallos'):'Sin fallos';b.setAttribute('aria-label',b.title);}
+function falTxt(){if(!fallos())return 'No se han podido buscar fallos.';const n=falVivos().length;return n?n+(n===1?' fallo encontrado':' fallos encontrados')+' (botón Fallos del visor).':'Sin fallos.';}
+function falBoton(){const mal=!fallos(),n=falVivos().length,b=$('falB');b.hidden=!S.data;b.classList.toggle('hay',n>0);b.textContent=mal?'Fallos: error':n?n+(n===1?' fallo':' fallos'):'Sin fallos';}
 let falT=0;
 function falPon(ya=true){const D=S.data;if(D)falC.delete(D);clearTimeout(falT);if(ya)return falBoton();$('falB').hidden=true;falT=setTimeout(()=>{if(S.data===D)falBoton();},250);} // al abrir, primero sale el mueble
 function falPieza(k,uno){const v=uno?[uno]:falVivos().filter(f=>f.ps.includes(k)),p=$('pFal');p.hidden=!v.length;p.textContent=v.length?'⚠ '+v[0].txt+(v[0].sub?'. '+v[0].sub:'')+(v.length>1?' Y '+(v.length-1)+' más.':''):'';}
