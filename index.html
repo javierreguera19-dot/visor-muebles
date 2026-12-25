@@ -1652,7 +1652,7 @@ function falAbre(){
   $('falL').replaceChildren(...(v||[]).filter(f=>ed||!ok.includes(f.id)).sort((a,b)=>ok.includes(a.id)-ok.includes(b.id)||(a.av||0)-(b.av||0)||(b.obra||0)-(a.obra||0)).map(f=>{
     const li=document.createElement('li'),p=document.createElement('p'),s=document.createElement('small'),ya=ok.includes(f.id);p.append(f.txt);s.textContent=(ya?'Marcado como correcto. ':'')+(f.av?'Aviso, no es un fallo. ':f.obra?'Obra. ':'')+f.sub;p.append(s);p.className=ya?'ok':'';li.append(p);
     if(f.ps.length){const b=document.createElement('button');b.textContent='Ver';b.onclick=()=>falVer(f);li.append(b);}
-    if(ed&&!f.av){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();};li.append(b);}
+    if(ed&&!f.av){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();$('falN').textContent='Cambiado. Para que quede guardado, pulsa Publicar en Gestionar.';};li.append(b);}
     return li;}));
   $('falbox').hidden=false;
 }
