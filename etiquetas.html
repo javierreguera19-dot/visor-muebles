@@ -6,13 +6,16 @@
 <title>Etiquetas de piezas</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Archivo+Narrow:wght@700&display=block" rel="stylesheet">
 <style>
-:root{--ink:#141414;--mute:#6b6b66;--line:#c4c4bf;--acc:#d81e1e;--bg:#eceae6}
+:root{--ink:#141414;--mute:#5c5c57;--line:#c4c4bf;--acc:#d81e1e;--bg:#eceae6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",sans-serif}
 .ui{max-width:1000px;margin:0 auto;padding:16px max(4vw,16px) 24px;display:grid;gap:14px}
 h1{font-size:28px;margin:0}
+input[type=file]{padding:5px;line-height:32px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:500;height:32px;margin:0 10px 0 0;padding:0 12px;border:0;border-radius:6px;background:#ecece8;color:inherit;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pags{display:flex;gap:14px}.pags a{padding:10px 0}
 label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 input,select,button{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;color:var(--ink)}
 button{cursor:pointer;font-weight:600}
@@ -43,8 +46,8 @@ body.roll .lab .dw span{font-size:8pt}
 body.roll .lab .q img,body.roll .lab .q canvas{width:30mm!important;height:30mm!important}
 
 .gwrap{margin:10px 0 4px}.gwrap b{font-size:15px}
-.gal{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.dcard{border:2px solid transparent;background:#fff;border-radius:8px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px Arial,sans-serif;color:#222;box-shadow:0 1px 3px #0002}
+.gal{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dcard{border:2px solid transparent;background:#fff;border-radius:8px;padding:5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px Arial,sans-serif;color:#222;box-shadow:0 1px 3px #0002}
 .dcard.on{border-color:#d81e1e;box-shadow:0 0 0 2px #d81e1e33}
 .dcard .mini{width:42mm;height:21mm;overflow:hidden;position:relative;pointer-events:none}
 .dcard .mini .s1{width:100mm;height:50mm;display:grid;grid-template-columns:100mm;grid-template-rows:50mm;background:#fff;transform:scale(.42);transform-origin:0 0;position:absolute;left:0;top:0}
@@ -140,7 +143,7 @@ body.roll .lab.lN .q .qr,body.roll .lab.lP .q .qr{width:21mm}body.roll .lab.lO .
 <body>
 
 <div class="ui">
-  <div class="row"><h1 style="margin-right:auto">Etiquetas de piezas</h1><a href="stock.html">Stock</a><a href="./">Volver al visor</a></div>
+  <div class="row"><h1 style="margin-right:auto">Etiquetas de piezas</h1><nav class="pags" aria-label="Otras páginas"><a href="./">Visor</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="guia.html">Guía</a></nav></div>
   <div class="row">
     <label>Lista de corte de PolyBoard (.csv)<input id="csv" type="file" accept=".csv,.txt"></label>
     <label>Proyecto<input id="proj" type="text" placeholder="P2412 · Cocina García"></label>
@@ -163,6 +166,7 @@ body.roll .lab.lN .q .qr,body.roll .lab.lP .q .qr{width:21mm}body.roll .lab.lO .
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+function sinAlt(el,deco){el.querySelectorAll('img').forEach(i=>{i.alt=deco?'':'Código QR';});}
 {
 const $=id=>document.getElementById(id);
 let rows=[],models=[];
@@ -282,7 +286,7 @@ function render(){
   const sheets=[];
   for(let i=0;i<cells.length;i+=per)sheets.push(cells.slice(i,i+per));
   $('sheets').innerHTML=sheets.map((sh,si)=>'<div class="sheet">'+sh.map(r=>r&&roll&&$('dis').value==='mod'?lab2(r,si+1,list.length,proj):r&&roll&&'JKLMNOP'.includes($('dis').value)&&$('dis').value.length===1?labX($('dis').value,r,si+1,list.length,proj):r?labC(r,proj):'<div class="lab"></div>').join('')+'</div>').join('');
-  document.querySelectorAll('.qr[data-q]').forEach(el=>{try{new QRCode(el,{text:el.dataset.q,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.textContent='QR';}});
+  document.querySelectorAll('.qr[data-q]').forEach(el=>{try{new QRCode(el,{text:el.dataset.q,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});sinAlt(el);}catch(e){el.textContent='QR';}});
   $('print').disabled=!list.length;
   $('msg').textContent=roll?list.length+' etiquetas de 100 × 50 mm, una por página.':list.length+' etiquetas en '+sheets.length+' hoja'+(sheets.length>1?'s':'')+'.';
 }
@@ -303,7 +307,7 @@ function gallery(){
   document.body.classList.toggle('roll',$('fmt').value==='roll');
   const r=rows[0]||SAMPLE,proj=$('proj').value.trim()||'P000 · Proyecto';
   $('galD').innerHTML=DIS.map(([v,n])=>`<button type="button" class="dcard${$('dis').value===v?' on':''}" data-d="${v}"><div class="mini"><div class="s1">${oneLab(v,r,proj).replace(/data-q=/g,'data-g=')}</div></div>${n}</button>`).join('');
-  $('galD').querySelectorAll('.qr[data-g]').forEach(el=>{try{new QRCode(el,{text:'https://javierreguera19-dot.github.io/visor-muebles/',width:96,height:96,correctLevel:QRCode.CorrectLevel.L});}catch(e){}});
+  $('galD').querySelectorAll('.qr[data-g]').forEach(el=>{try{new QRCode(el,{text:'https://javierreguera19-dot.github.io/visor-muebles/',width:96,height:96,correctLevel:QRCode.CorrectLevel.L});sinAlt(el,1);}catch(e){}});
   $('galS').innerHTML=Object.entries(GUYS).map(([k,[n,s]])=>`<button type="button" class="dcard${$('sil').value===k?' on':''}" data-s="${k}"><div class="gm">${s||'<svg class="guy" viewBox="0 0 120 120"><path d="M20 20 L100 100 M100 20 L20 100" stroke="#bbb" stroke-width="6"/></svg>'}</div>${k==='0'?'Ninguna':k}</button>`).join('');
   $('gwS').style.display=['mod','M','O'].includes($('dis').value)?'':'none';
 }

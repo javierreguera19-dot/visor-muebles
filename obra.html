@@ -13,6 +13,7 @@
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif}
 header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) max(4vw,16px) 10px;border-bottom:1px solid var(--line)}
 header select{flex:1 1 200px}
+@media (max-width:600px){header select{flex-basis:100%}header :is(button,.bt){flex:1 1 auto}}
 select,button,input,.bt{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
 button,.bt{cursor:pointer;font-weight:500;text-decoration:none;display:inline-grid;place-items:center}
 .red{background:var(--acc);color:#fff;border-color:var(--acc)}
