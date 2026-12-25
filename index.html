@@ -673,7 +673,7 @@ $('zip').addEventListener('click',async()=>{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
     for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html','guia.html','herrajes.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
     const hj=await hwLista();if(!hj)throw new Error('No encuentro los herrajes');const fh=z.folder('herrajes');fh.file('lista.json',JSON.stringify(hj,null,1));
-    await Promise.all(hj.flatMap(h=>[0,...h.pasos.map((_,i)=>i+1)].map(async i=>{const n=h.id+'-'+i+'.webp',q=await fetch('herrajes/'+n);if(!q.ok)throw new Error('No encuentro '+n);fh.file(n,await q.blob());})));
+    await Promise.all(hj.flatMap(h=>[...[0,...h.pasos.map((_,i)=>i+1)].map(i=>i+'.webp'),...(h.anim||[]).map(i=>i+'.mp4')].map(async i=>{const n=h.id+'-'+i,q=await fetch('herrajes/'+n);if(!q.ok)throw new Error('No encuentro '+n);fh.file(n,await q.blob());})));
     const f=z.folder('muebles');
     for(const m of S.models){
       if(!S.cache[m.id]){const r=await fetch('muebles/'+m.file);S.cache[m.id]=await r.json();}
