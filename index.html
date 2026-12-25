@@ -206,6 +206,7 @@ body:not(.ed) #galG .dl{display:none}
     <span class="sep"></span>
     <button id="pieces">Pieza a pieza</button>
     <button id="rendB">Render</button>
+    <button id="obraB">Plan de obra</button>
     <button id="falB" hidden>Fallos</button>
     <button id="hw" hidden>Herrajes</button>
     <button id="avance" hidden>Avance</button>
@@ -262,12 +263,13 @@ body:not(.ed) #galG .dl{display:none}
         <input id="cutfile" type="file" accept=".csv,.txt">
       </div>
       <p class="note" id="upStatus">En PolyBoard: Archivo → Exportar 3DS. Cada pieza debe salir con su nombre. Para entrar aquí: añade ?editar al final de la dirección.</p>
+      <div class="row" id="obraG" hidden><button id="obraV" class="pri">Ver plan de obra</button></div>
     </div>
 
     <div class="box">
       <h3>2 · Publicar en la web</h3>
       <div class="row"><input id="ghTok" type="password" placeholder="Clave de GitHub (solo la primera vez)" autocomplete="off" hidden><button id="pub" class="red">Publicar</button><button id="zip">Descargar copia (.zip)</button><button id="ghForget" hidden>Cambiar clave</button></div>
-      <p class="note" id="pubNote">Los muebles nuevos solo se guardan al pulsar Publicar. La web se actualiza en 1 o 2 minutos.</p>
+      <p class="note" id="pubNote">Al guardar un mueble, o al añadirle herrajes o lista de corte, se publica solo. Publicar hace falta tras borrar o cambiar colores. La web se actualiza en 1 o 2 minutos.</p>
       <p class="note" id="zipNote"></p>
     </div>
 
@@ -551,7 +553,7 @@ async function open(id,piece){
     }
     S.data=S.cache[id];
   }
-  $('model').value=S.cur;
+  $('model').value=S.cur;$('obraB').hidden=S.cur==='demo';
   S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
   build(S.data);hwButton();falPon();if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
@@ -652,8 +654,8 @@ $('save').addEventListener('click',()=>{
   const name=$('mName').value.trim()||'Mueble',id=slug(name);
   S.models.unshift({id,name,file:id+'.json',pieces:S.pending.pieces.length,created:Date.now()});
   S.cache[id]=S.pending;S.pending=null;S.dirty=true;S.touched.add(id);
-  $('upStatus').textContent='Añadido: '+name+'. Falta publicar (paso 2).';$('file').value='';$('mName').value='';$('save').disabled=true;
-  fillSelect();open(id).then(()=>{try{const m=montajes();$('upStatus').textContent='Añadido: '+name+'. Montaje en obra creado para '+m.n+' piezas (tócalas y pulsa Montaje). '+falTxt()+' Falta publicar (paso 2).';}catch(e){console.warn('Montaje:',e);}return playRender();}).then(()=>{if(S.cur!==id)return;if(falVivos().length)falAbre();else recorrido();});
+  subido('Añadido: '+name+', con su plan de obra.');$('obraG').hidden=false;$('file').value='';$('mName').value='';$('save').disabled=true;
+  fillSelect();open(id).then(()=>{publica(true);try{const m=montajes();subido('Añadido: '+name+'. Plan de obra y montaje creados para '+m.n+' piezas (Montaje: toca una pieza). '+falTxt());}catch(e){console.warn('Montaje:',e);}return playRender();}).then(()=>{if(S.cur!==id)return;if(falVivos().length)falAbre();else recorrido();});
 });
 $('del').addEventListener('click',()=>{
   const m=S.models.find(x=>x.id===S.cur);if(!m)return;
@@ -666,7 +668,7 @@ $('zip').addEventListener('click',async()=>{
   const z=new JSZip(),note=$('zipNote');note.textContent='Preparando…';
   try{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
-    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
     const f=z.folder('muebles');
     for(const m of S.models){
       if(!S.cache[m.id]){const r=await fetch('muebles/'+m.file);S.cache[m.id]=await r.json();}
@@ -677,6 +679,11 @@ $('zip').addEventListener('click',async()=>{
     note.textContent='Descargado visor-muebles.zip con '+S.models.length+' muebles y las etiquetas (copia de seguridad).';
   }catch(e){note.textContent='Error al preparar el zip: '+(e.message||e);}
 });
+// ---------- plan de obra ----------
+// obra.html lo calcula con las piezas del mueble. Si aún no está publicado, se las pide a esta pestaña.
+window.visorDatos=id=>{const m=S.models.find(x=>x.id===id);return m&&S.cache[id]?{name:m.name,data:S.cache[id]}:null;};
+const verObra=()=>{if(S.cur&&S.cur!=='demo')window.open('obra.html?m='+S.cur,'_blank');};
+$('obraB').addEventListener('click',verObra);$('obraV').addEventListener('click',verObra);
 // ---------- publicar en GitHub ----------
 S.touched=new Set();
 const GH={owner:'javierreguera19-dot',repo:'visor-muebles',branch:'main'};
@@ -695,22 +702,32 @@ async function ghPut(path,text,tok){
   if(!r.ok)throw new Error('GitHub respondió '+r.status+' al subir '+path);
   return true;
 }
-$('pub').addEventListener('click',async()=>{
-  const note=$('pubNote');let tok=ghTok();
-  if(!tok){tok=$('ghTok').value.trim();if(!tok){note.textContent='Pega primero la clave de GitHub.';$('ghTok').focus();return;}}
-  $('pub').disabled=true;note.textContent='Publicando…';
+// Al guardar un mueble o añadirle datos se publica solo (auto). El botón Publicar hace lo mismo a mano.
+let subTxt='',subPub='',pubVa=false,pubOtra=false;
+const subPinta=()=>{$('upStatus').textContent=subTxt+(subPub?' '+subPub:'');};
+function subido(t){subTxt=t;subPinta();}
+async function publica(auto){
+  if(pubVa){pubOtra=true;return;} // al acabar la subida en curso, sale otra con lo nuevo
+  const note=$('pubNote'),di=t=>{note.textContent=t;if(subTxt){subPub=t;subPinta();}if(auto)$('hint').textContent=t;};
+  const tok=ghTok()||$('ghTok').value.trim();
+  if(!tok){if(auto)di('Sin publicar: falta la clave de GitHub en este aparato. Pégala en el paso 2 y pulsa Publicar (solo la primera vez).');else{note.textContent='Pega primero la clave de GitHub.';$('ghTok').focus();}return;}
+  pubVa=true;pubOtra=false;$('pub').disabled=true;di('Publicando…');
+  const van=S.models.filter(m=>S.touched.has(m.id)&&S.cache[m.id]);
   try{
     let up=0;
-    for(const m of S.models){if(S.touched.has(m.id)&&S.cache[m.id]){note.textContent='Subiendo '+m.name+'…';if(await ghPut('muebles/'+m.file,JSON.stringify(S.cache[m.id]),tok))up++;}}
+    for(const m of van){S.touched.delete(m.id);note.textContent='Subiendo '+m.name+'…';if(await ghPut('muebles/'+m.file,JSON.stringify(S.cache[m.id]),tok))up++;}
     note.textContent='Actualizando la lista…';
-    await ghPut('muebles/lista.json',JSON.stringify(S.models.map(({id,name,file,pieces,created})=>({id,name,file,pieces,created})),null,1),tok);
+    const lista=()=>JSON.stringify(S.models.map(({id,name,file,pieces,created})=>({id,name,file,pieces,created})),null,1),l=lista();
+    await ghPut('muebles/lista.json',l,tok);
     try{localStorage.setItem('ghToken',tok)}catch(e){};$('ghTok').value='';ghUi();
-    const conFal=S.models.filter(m=>S.touched.has(m.id)&&S.cache[m.id]&&falVivos(S.cache[m.id]).length).map(m=>m.name);
-    S.touched.clear();S.dirty=false;
-    note.textContent='Publicado ('+S.models.length+' muebles, '+up+' nuevos o cambiados). La web se actualiza en 1 o 2 minutos.'+(conFal.length?' Con fallos sin resolver: '+conFal.join(', ')+'.':'');
-  }catch(e){note.textContent='No se pudo publicar: '+(e.message||e);}
-  $('pub').disabled=false;
-});
+    const conFal=van.filter(m=>falVivos(S.cache[m.id]).length).map(m=>m.name);
+    S.dirty=S.touched.size>0||lista()!==l;
+    di('Publicado ('+S.models.length+' muebles, '+up+' nuevos o cambiados). La web se actualiza en 1 o 2 minutos.'+(conFal.length?' Con fallos sin resolver: '+conFal.join(', ')+'.':''));
+  }catch(e){van.forEach(m=>S.touched.add(m.id));pubOtra=false;di('No se pudo publicar: '+String(e.message||e).replace(/\.?$/,'.')+' Pulsa Publicar para repetir.');}
+  pubVa=false;$('pub').disabled=false;
+  if(pubOtra)publica(true);
+}
+$('pub').addEventListener('click',()=>publica());
 addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
 
 // ---------- enlace para el cliente ----------
@@ -822,7 +839,7 @@ $('hwfile').addEventListener('change',async e=>{
   const h=parseHw(t);
   if(!h.length){$('upStatus').textContent='No he encontrado herrajes en ese archivo.';return;}
   S.data.herrajes=h;S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);hwButton();falPon();
-  $('upStatus').textContent=h.length+' herrajes añadidos a este mueble. '+falTxt()+' Falta publicar (paso 2).';e.target.value='';
+  subido(h.length+' herrajes añadidos a este mueble. '+falTxt());publica(true);e.target.value='';
 });
 
 // ---------- render de montaje ----------
@@ -1651,7 +1668,7 @@ $('cutfile').addEventListener('change',async e=>{
   const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);
   const rows=parseCut(t);if(!rows.length){$('upStatus').textContent='No he encontrado piezas en esa lista de corte.';return;}
   const r=applyCut(S.data,rows);S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);rAdmin();acaba();falPon();if(S.sel>=0){ficha(S.data.pieces[S.sel]);falPieza(S.sel);}
-  $('upStatus').textContent='Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. '+falTxt()+' Falta publicar (paso 2).';e.target.value='';
+  subido('Lista de corte cargada: '+r.hit+' de '+r.total+' piezas con su medida, material y cantos. '+falTxt());publica(true);e.target.value='';
 });
 
 // ---------- estado de las piezas en el taller (rama "estado", cifrado con la clave del avance; avance.enc es el archivo vacío de partida) ----------
