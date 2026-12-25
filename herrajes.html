@@ -32,9 +32,8 @@ img{display:block;width:100%;height:auto;aspect-ratio:5/4;background:var(--foto)
 <body>
 <header><a class="bt" id="atras" href="#" hidden>‹ Herrajes</a><button id="imp" hidden>Imprimir</button><a class="bt red" href="index.html">Abrir visor</a></header>
 <main>
-<section id="lista"><h1 tabindex="-1">Herrajes</h1><p>Toca uno para ver cómo se instala.</p>
-<h2>De tu lista de PolyBoard</h2><div class="rej" id="g1"></div>
-<h2>De los muebles y el stock del visor</h2><div class="rej" id="g2"></div>
+<section id="lista"><h1 tabindex="-1">Herrajes</h1><p>Los de tus muebles de PolyBoard, con sus taladros. Toca uno para ver cómo se instala.</p>
+<div id="grupos"></div>
 <h2>Si falta alguno</h2><p class="note">PolyBoard → Listas de Corte → Exportar Herrajes, con un mueble que lo lleve. Los que no tengan render salen marcados en el botón Herrajes de ese mueble.</p></section>
 <section id="ficha" hidden><h1 tabindex="-1" id="fN"></h1><p id="fM"></p><img id="portada" width="1100" height="880" alt=""><h2>Cómo se instala</h2><ol id="pasos"></ol><p class="note" id="fO" style="margin-top:22px"></p><div class="nav"><a class="bt" id="ant"></a><a class="bt" id="sig"></a></div></section>
 <p id="mal" role="alert" hidden>No se han podido cargar los herrajes. Recarga la página.</p>
@@ -54,7 +53,7 @@ function pinta(ini){
 $('imp').onclick=async()=>{const v=[...document.querySelectorAll('#ficha img')];v.forEach(i=>{i.loading='eager';});await Promise.all(v.map(i=>i.decode().catch(()=>{})));print();};
 addEventListener('hashchange',()=>pinta());
 fetch('herrajes/lista.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{L=d;
-  [['g1',1],['g2',0]].forEach(([g,p])=>$(g).replaceChildren(...L.filter(h=>!!h.pb===!!p).map(h=>{const a=el('a');a.href='#'+h.id;a.append(img(foto(h,0),''),el('b',h.n),el('small',h.med));return a;})));pinta(true);}).catch(()=>{$('mal').hidden=false;$('lista').hidden=true;});
+  $('grupos').replaceChildren(...[...new Set(L.map(h=>h.g))].flatMap(g=>{const d=el('div');d.className='rej';d.append(...L.filter(h=>h.g===g).map(h=>{const a=el('a');a.href='#'+h.id;a.append(img(foto(h,0),''),el('b',h.n),el('small',h.med));return a;}));return [el('h2',g),d];}));pinta(true);}).catch(()=>{$('mal').hidden=false;$('lista').hidden=true;});
 </script>
 </body>
 </html>

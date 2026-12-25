@@ -2,60 +2,238 @@
  {
   "id": "excentrica",
   "n": "Excéntrica simple 19",
-  "pb": 1,
-  "re": "excentrica|minifix|cam ?lock",
-  "med": "Ø15 · tablero de 19 mm",
+  "g": "Uniones",
+  "re": "excentrica|minifix|rafix|cam ?lock",
+  "med": "Ø20 × 14,5 · a 9,5 del canto",
   "pasos": [
-   "Taladra:\nEstante, cara de abajo: Ø15 × 14 mm, centro a 24 mm del canto.\nEstante, canto: Ø8 hasta la excéntrica.\nLateral: Ø5 × 12 mm.",
+   "Taladra:\nEstante, cara de abajo: Ø20 × 14,5 mm, centro a 9,5 mm del canto.\nLateral: Ø5 × 12 mm.",
    "Rosca el perno en el lateral hasta el tope.",
-   "Mete la excéntrica por debajo del estante, con la flecha hacia el lateral.",
-   "Junta las piezas y gira la excéntrica media vuelta a la derecha con PZ2."
+   "Mete la excéntrica por debajo del estante, con la ranura hacia el lateral.",
+   "Baja el estante sobre los pernos.",
+   "Gira la excéntrica a la derecha hasta que apriete."
   ],
-  "nota": "Con perno largo, el centro va a 34 mm en vez de 24. El suelo del mueble se amarra por arriba."
+  "nota": "En tablero de 16 (Excéntrica simple 16) la cazoleta va a 13 mm de fondo. El suelo del mueble se amarra por arriba."
+ },
+ {
+  "id": "clavija",
+  "n": "Clavija 8 × 35",
+  "g": "Uniones",
+  "re": "clavija|espiga|\\btacos?\\b",
+  "med": "Ø8 · cara 12, canto 23",
+  "pasos": [
+   "Taladra:\nCara: Ø8 × 12 mm.\nCanto: Ø8 × 23 mm, centrado en el grueso.",
+   "Pon cola en el agujero del canto y mete la clavija.",
+   "Pon cola en el otro agujero, junta las piezas y aprieta con sargento."
+  ],
+  "nota": "Tu regla en PolyBoard: a 60 mm de delante y de detrás. En bajos de cocina, 60 delante y 100 detrás."
+ },
+ {
+  "id": "tornillo_4",
+  "n": "Tornillo pasante Ø4",
+  "g": "Uniones",
+  "re": "tornillo|confirmat",
+  "med": "Ø4 desde el costado",
+  "pasos": [
+   "Taladra:\nLateral: Ø4 pasante, avellanado por fuera.\nCanto: Ø4 × 30 mm, centrado en el grueso.",
+   "Junta las piezas a escuadra y atornilla desde el costado.",
+   "Aprieta hasta que la cabeza quede a ras."
+  ],
+  "nota": "Tu regla en PolyBoard: a 50 mm de delante y de detrás. En bajos de cocina, 50 delante y 90 detrás. El largo no viene en el archivo: en el render, 4 × 50."
+ },
+ {
+  "id": "bisagra_acodada",
+  "n": "Bisagra Hettich acodada",
+  "g": "Puertas",
+  "re": "bisagra.*acodada|bisagra hettich estante",
+  "med": "Cazoleta Ø35 a 33,5 · placa a 37",
+  "pasos": [
+   "Taladra la puerta:\nCazoleta: Ø35 × 13 mm, centro a 33,5 mm del canto.\nTacos: Ø10 × 12 mm, a 52 mm entre sí y 5,5 mm por detrás del centro.",
+   "Mete la cazoleta con sus tacos a presión y aprieta los dos tornillos.",
+   "Fija la placa en el lateral: a 37 mm del canto delantero, dos agujeros Ø5 × 13 mm a 32 mm.",
+   "Engancha el brazo en la placa y aprieta hacia el lateral."
+  ],
+  "nota": "Revisa el 33,5: tu bisagra recta va a 23,5 y en una acodada esa distancia suele ser la misma, porque la diferencia está en el brazo."
+ },
+ {
+  "id": "bisagra_blum",
+  "n": "Bisagra Blum CLIP top 110°",
+  "g": "Puertas",
+  "re": "(bisagra.*blum|blum.*bisagra|clip ?top)",
+  "med": "Cazoleta Ø35 a 22,5 · placa a 37",
+  "pasos": [
+   "Taladra la puerta:\nCazoleta: Ø35 × 13 mm, centro a 22,5 mm del canto.\nTacos: Ø8 × 13 mm, a 45 mm entre sí y 9,5 mm por detrás del centro.",
+   "Mete la cazoleta con sus tacos a presión y aprieta los dos tornillos.",
+   "Fija la placa en el lateral: a 37 mm del canto delantero, dos agujeros Ø11 × 12,5 mm a 32 mm.",
+   "Engancha el brazo en la placa y aprieta hacia el lateral.",
+   "Regula la puerta:\nTornillo delantero: hacia los lados.\nTornillo trasero: fondo.\nTornillos de la placa: altura."
+  ],
+  "nota": "Es la de tus cocinas."
  },
  {
   "id": "bisagra",
   "n": "Bisagra Hettich",
-  "pb": 1,
+  "g": "Puertas",
   "re": "bisagra|sensys|intermat",
-  "med": "Cazoleta Ø35 · placa a 37 mm",
+  "med": "Cazoleta Ø35 a 23,5 · placa a 37",
   "pasos": [
-   "Taladra la puerta:\nCazoleta: Ø35 × 13 mm, centro a 21,5 mm del canto.\nTornillos: a 45 mm entre sí, 9,5 mm por detrás del centro.",
-   "Mete la cazoleta y atornilla con dos tornillos de 3,5 × 15.",
-   "Atornilla la placa en el lateral: a 37 mm del canto delantero, agujeros a 32 mm.",
+   "Taladra la puerta:\nCazoleta: Ø35 × 13 mm, centro a 23,5 mm del canto.\nTacos: Ø10 × 12 mm, a 52 mm entre sí y 5,5 mm por detrás del centro.",
+   "Mete la cazoleta con sus tacos a presión y aprieta los dos tornillos.",
+   "Fija la placa en el lateral: a 37 mm del canto delantero, dos agujeros Ø5 × 13 mm a 32 mm.",
    "Engancha el brazo en la placa y aprieta hacia el lateral.",
    "Regula la puerta:\nTornillo delantero: hacia los lados.\nTornillo trasero: fondo.\nTornillos de la placa: altura."
   ],
-  "nota": "Hasta 900 mm de puerta, 2 bisagras; hasta 1600, 3; hasta 2000, 4; más, 5. PolyBoard solo da «Bisagra Hettich», sin modelo: medidas de una Sensys 110° atornillada (45 × 9,5). Compruébalas en la caja."
+  "nota": "Hasta 900 mm de puerta, 2 bisagras; hasta 1600, 3; hasta 2000, 4; más, 5. PolyBoard no dice el modelo."
+ },
+ {
+  "id": "puerta_corredera",
+  "n": "Puerta corredera de 2 hojas",
+  "g": "Puertas",
+  "re": "hf3|corredero|puertas? corredera|carril",
+  "med": "Carril doble arriba y abajo",
+  "pasos": [
+   "Atornilla el carril de arriba al techo y el de abajo al suelo, alineados.",
+   "Encaja las ruedas en el canto de abajo de cada hoja.",
+   "Mete la hoja en el carril de arriba y bájala sobre el de abajo. Primero la de detrás.",
+   "Regula la altura con el tornillo de cada rueda hasta que la hoja quede a plomo."
+  ],
+  "nota": "PolyBoard da el nombre (guía HF3), no los taladros de las ruedas: usa la plantilla del fabricante. El render es orientativo."
+ },
+ {
+  "id": "guia_quadro",
+  "n": "Guía Hettich Quadro V6",
+  "g": "Cajones",
+  "re": "quadro",
+  "med": "Tornillos a 57 y 217",
+  "pasos": [
+   "Atornilla la guía al lateral: a 57 y a 217 mm del canto delantero.",
+   "Atornilla los enganches debajo del cajón, detrás del frente.",
+   "Saca las guías y apoya el cajón encima.",
+   "Empuja hasta que enganche a los dos lados."
+  ],
+  "nota": "Las medidas del cajón de madera dependen del largo de la guía: míralas en la ficha de Hettich."
+ },
+ {
+  "id": "cajon_nio5",
+  "n": "Cajón Nobatech NIO5",
+  "g": "Cajones",
+  "re": "nobatech|novatech|nio ?5|legra|guia|corredera|cajon",
+  "med": "Guía a 37, 165 y 261",
+  "pasos": [
+   "Atornilla la guía al lateral: a 37, 165 y 261 mm del canto delantero.",
+   "Corta en tablero de 16:\nTrasera: hueco − 38 mm.\nFondo: hueco − 35 × largo de guía − 10.\nRebaja el fondo por debajo a 8 mm, 38 mm de ancho a cada lado.",
+   "Atornilla los costados al fondo y a la trasera.",
+   "Atornilla las fijaciones al frente: a 22 y 54 mm de altura y a 30,5 mm del borde. Encaja el frente.",
+   "Apoya el cajón en las guías y empuja hasta que enganche."
+  ],
+  "nota": "30,5 es con frente superpuesto. Con frente interior, 13,5. Guía de 500 en cocinas y de 400 en armarios. La guía «Nobatech Interior» lleva los tornillos a 57 y 281. La forma del costado en el render es orientativa."
+ },
+ {
+  "id": "perfil_canto",
+  "n": "Perfil tirador de canto",
+  "g": "Tiradores",
+  "re": "perfil[ _]canto",
+  "med": "200 mm · sin taladro en la cara",
+  "pasos": [
+   "Apoya el perfil en el canto de arriba del frente, centrado.",
+   "Atorníllalo por detrás con dos tornillos de 3,5 × 15.",
+   "Comprueba que queda recto y que no roza al abrir."
+  ],
+  "nota": "Es el de tus tres cocinas de muestra. PolyBoard no trae sus taladros."
+ },
+ {
+  "id": "fingerpull",
+  "n": "Fingerpull embutido",
+  "g": "Tiradores",
+  "re": "finger ?pull",
+  "med": "Rebaje 30 × 15",
+  "pasos": [
+   "Rebaja el canto de arriba del frente, por la cara vista: 30 mm de alto × 15 de fondo.",
+   "Pega el perfil en el rebaje con adhesivo de montaje.",
+   "Limpia el sobrante y sujeta hasta que seque."
+  ],
+  "nota": "Lo tienes de 300, 400, 450, 600, 800 y 900 mm, en negro, inox y blanco."
+ },
+ {
+  "id": "unero_embutido",
+  "n": "Uñero embutido 160 × 40",
+  "g": "Tiradores",
+  "re": "u[nñ]ero",
+  "med": "Cajeado 160 × 40 × 12",
+  "pasos": [
+   "Fresa el cajeado en la puerta: 160 × 40 × 12 mm.",
+   "Pon adhesivo en el fondo y mete el uñero hasta que el ala apoye.",
+   "Limpia el sobrante y deja secar."
+  ]
+ },
+ {
+  "id": "tirador",
+  "n": "Tirador de barra negro",
+  "g": "Tiradores",
+  "re": "tirador|\\basas?\\b",
+  "med": "1000: 800 entre agujeros · 400: 320",
+  "pasos": [
+   "Marca con plantilla y taladra Ø5 pasante. 800 mm entre centros en el de 1000; 320 en el de 400. Pon un taco detrás para no astillar.",
+   "Pasa los tornillos M4 desde dentro.",
+   "Aprieta los dos y comprueba que queda recto."
+  ]
+ },
+ {
+  "id": "pata_zocalo",
+  "n": "Pata de zócalo 100",
+  "g": "Patas y colgadores",
+  "re": "pata.*zocalo",
+  "med": "Cocinas · 100 mm",
+  "pasos": [
+   "Atornilla la pata debajo del suelo del mueble con cuatro tornillos.",
+   "Pon el mueble en pie y gira el pie hasta nivelar.",
+   "Pon la pinza en el zócalo y encájala en la pata."
+  ]
  },
  {
   "id": "pata_regulable",
   "n": "Pata, 1 agujero a 22 del pilar",
-  "pb": 1,
-  "re": "\\bpatas?\\b",
-  "med": "1 agujero a 22 mm",
+  "g": "Patas y colgadores",
+  "re": "pata",
+  "med": "Ø10 × 12 a 22 mm · altura 45",
   "pasos": [
-   "Taladra el suelo del mueble por debajo: un agujero con el centro a 22 mm de la cara interior del lateral.",
-   "Mete la espiga de la pata hasta que el plato apoye en el suelo del mueble.",
-   "Pon el mueble en pie y gira el pie de la pata hasta nivelar."
+   "Taladra el suelo del mueble por debajo: Ø10 × 12 mm, centro a 22 mm de la cara interior del lateral.",
+   "Mete la espiga hasta que el plato apoye.",
+   "Pon el mueble en pie y gira el pie hasta nivelar."
   ],
-  "nota": "El nombre de PolyBoard no dice el diámetro del agujero ni la altura: en el render, Ø10 y 100 mm. Mide la espiga antes de taladrar."
+  "nota": "Patasimple: Ø8 pasante a 22 mm. PatasimplePrioritario: Ø8 a 35 mm."
+ },
+ {
+  "id": "colgador",
+  "n": "Colgador de mueble alto",
+  "g": "Patas y colgadores",
+  "re": "colgador|fijacion alto",
+  "med": "4 × Ø10 × 10 cada 32",
+  "pasos": [
+   "Taladra el lateral por dentro: cuatro agujeros Ø10 × 10 mm, cada 32 mm, a 12 mm del canto trasero. El primero, a 70 mm de arriba.",
+   "Mete el colgador a presión en los cuatro agujeros.",
+   "Atornilla la pletina a la pared, a nivel, con tacos para ese tipo de pared.",
+   "Cuelga el mueble y regula con los dos tornillos: altura y fondo."
+  ],
+  "nota": "En la vitrina el primer agujero va a 76 mm."
  },
  {
   "id": "portaestantes",
-  "n": "Portaestantes",
-  "re": "portaestante|soporte.*(balda|estante)",
-  "med": "Espiga Ø5",
+  "n": "Portaestante 3 taladros",
+  "g": "Interior y luz",
+  "re": "portaestante|soporte.*(balda|estante)|cremallera",
+  "med": "Ø5 × 10 · a 37 y cada 32",
   "pasos": [
    "Taladra los laterales: Ø5 × 10 mm, a 37 mm del canto y cada 32 mm.",
    "Mete a mano la espiga, con la pletina plana arriba. Cuatro por balda.",
    "Apoya la balda y comprueba que no baila."
-  ]
+  ],
+  "nota": "En bajos de cocina, el de detrás va a 77 mm."
  },
  {
   "id": "barra_de_colgar",
   "n": "Barra de colgar y soporte",
-  "re": "barra|soporte.*barra|colgar",
+  "g": "Interior y luz",
+  "re": "barra|colgar",
   "med": "Barra oval 30 × 15",
   "pasos": [
    "Atornilla los dos soportes a la misma altura, en el centro del fondo.",
@@ -65,52 +243,28 @@
   ]
  },
  {
-  "id": "cajon_legrabox",
-  "n": "Cajón Blum LEGRABOX",
-  "re": "legrabox|legra|guia|corredera|cajon",
-  "med": "NL 400 · altura M",
+  "id": "perfil_led",
+  "n": "Perfil LED en ranura 18 × 7",
+  "g": "Interior y luz",
+  "re": "\\bled\\b|ranura led|perfil_led",
+  "med": "A 30 mm del frontal",
   "pasos": [
-   "Atornilla la guía al lateral: primer tornillo a 37 mm del canto delantero y otro 224 mm más atrás.",
-   "Corta en tablero de 16:\nTrasera: hueco − 38 × 63 mm.\nFondo: hueco − 35 × (NL − 10).\nRebaja el fondo por debajo a 8 mm, 38 mm de ancho a cada lado.",
-   "Atornilla los costados al fondo y a la trasera con tornillos de 4 × 15.",
-   "Atornilla las fijaciones al frente y encaja el frente en los costados.",
-   "Apoya el cajón en las guías y empuja hasta que enganche."
-  ],
-  "nota": "Deducido: los fondos y traseras de tus cajones dan justo las medidas de LEGRABOX. NL es el largo de la guía; el mueble necesita NL + 3 mm de fondo libre."
- },
- {
-  "id": "tirador",
-  "n": "Tirador de barra",
-  "re": "tirador|\\basas?\\b",
-  "med": "160 mm entre agujeros",
-  "pasos": [
-   "Marca con plantilla y taladra Ø5 pasante, 160 mm entre centros. Pon un taco detrás para no astillar.",
-   "Pasa los tornillos M4 × 25 desde dentro.",
-   "Sujeta el tirador, aprieta los dos tornillos y comprueba que queda recto."
-  ],
-  "nota": "Mide la distancia entre agujeros de tu tirador: 160 mm es la del render."
- },
- {
-  "id": "tornillo_7x50",
-  "n": "Tornillo de ensamblar 7 × 50",
-  "re": "tornillo|confirmat",
-  "med": "Llave Allen de 4",
-  "pasos": [
-   "Taladra:\nLateral: Ø7 pasante, con avellanado.\nCanto del estante: Ø5 × 34 mm, centrado en el grueso.",
-   "Junta las piezas a escuadra y enrosca a la derecha.",
-   "Aprieta hasta que la cabeza quede a ras."
-  ]
- },
- {
-  "id": "perfil_led_17x8",
-  "n": "Perfil LED empotrado 17 × 8",
-  "re": "\\bled\\b",
-  "med": "Ranura 17 × 8",
-  "pasos": [
-   "Fresa una ranura de 17 × 8 mm.",
+   "Fresa una ranura de 18 × 7 mm, a 30 mm del canto delantero.",
    "Pega la tira LED en el perfil, saca el cable por un extremo y mete el perfil.",
    "Encaja el difusor a presión.",
    "Conecta al transformador y prueba antes de cerrar el mueble."
+  ]
+ },
+ {
+  "id": "foco_85",
+  "n": "Foco empotrado 85",
+  "g": "Interior y luz",
+  "re": "foco",
+  "med": "Taladro Ø75",
+  "pasos": [
+   "Taladra con corona Ø75 el tablero o el techo.",
+   "Conecta el cable, dobla las pinzas hacia arriba y mete el foco.",
+   "Suelta: las pinzas lo sujetan. Prueba la luz."
   ]
  }
 ]
