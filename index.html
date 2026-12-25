@@ -55,6 +55,7 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #falbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:7;display:grid;place-items:end center;padding:16px}
 #falbox .hwc{background:var(--bg);width:min(720px,100%);max-height:80vh;overflow:auto;border-radius:12px;padding:16px;display:grid;gap:10px}
 #falL{list-style:none;margin:0;padding:0}#falL li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#falQ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;border-top:1px solid var(--line)}#falQ summary::after{content:'▾';margin-left:8px}#falQ h3{margin:6px 0 2px;font-size:15px}#falQ ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}
 #falL p{flex:1 1 260px;margin:0;line-height:1.3}#falL small{display:block;color:var(--mute);font-size:13px;margin-top:2px}#falL .ok{opacity:.55}
 @media (min-width:601px) and (min-height:501px){#pScan{display:none}}
 @media (max-width:600px),(max-height:500px){.pz header{display:none}.pz #bar{padding-top:calc(10px + env(safe-area-inset-top,0px))}}
@@ -291,7 +292,7 @@ body:not(.ed) #galG .dl{display:none}
 </section>
 <section id="avbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Avance</h2><button id="avClose" class="pri">Cerrar</button></div><p class="note" id="avMue"></p><div id="avLock" hidden></div><div class="row" id="avQuien" hidden><span style="margin-right:auto">Eres <b id="avYo"></b></span><button id="avCambia">Cambiar persona</button></div><div class="avsum" id="avSum"></div><div id="avHoras" class="box" hidden><div class="row"><span style="margin-right:auto">Horas del proyecto</span><b id="avTot"></b></div><p class="note" id="avPer"></p><form id="avHf" class="row"><input id="avH" type="text" inputmode="decimal" autocomplete="off" placeholder="Horas, p. ej. 1,5" aria-label="Horas"><button class="pri">Añadir horas</button></form><details id="avLis"><summary>Ver lo apuntado</summary><div id="avReg"></div></details></div><div id="avCaja"><table><thead><tr id="avHead"></tr></thead><tbody id="avTab"></tbody></table></div><p class="note" id="avNote"></p></div></section>
 
-<section id="falbox" role="dialog" aria-labelledby="falT" hidden><div class="hwc"><div class="row"><h2 id="falT" style="margin:0 auto 0 0;font-size:24px">Fallos</h2><button id="falX" class="pri">Cerrar</button></div><p class="note" id="falN"></p><ul id="falL"></ul></div></section>
+<section id="falbox" role="dialog" aria-labelledby="falT" hidden><div class="hwc"><div class="row"><h2 id="falT" style="margin:0 auto 0 0;font-size:24px">Fallos</h2><button id="falX" class="pri">Cerrar</button></div><p class="note" id="falN"></p><ul id="falL"></ul><details id="falQ"><summary>Qué se revisa</summary><div><h3>Obra</h3><ul><li>Puerta que choca al abrir con pared, techo u otra pieza</li><li>Cajón que choca al salir</li><li>Pieza que se mete en la pared, el techo o la ventana</li><li>Mueble más alto que el techo</li><li>Módulo que no se puede levantar ya montado</li><li>Lateral pegado a la pared, con menos de 5 mm</li><li>Toma de la pared tapada</li><li>Piezas de más de 25 kg</li></ul></div><div><h3>Mueble</h3><ul><li>Piezas que chocan entre sí</li><li>Frentes con menos de 1 mm de holgura</li><li>Pieza suelta o repetida</li><li>Falta un lateral, suelo, techo, trasera o fondo de cajón</li><li>Balda larga sin apoyo: 800 mm con 16, 1000 con 19, 1200 con 25, 1500 con 30</li><li>Puerta de más de 650 mm de ancho</li></ul></div><div><h3>Taller</h3><ul><li>Pieza que no sale de un tablero de 2750 × 1830</li><li>Medida distinta en la lista de corte</li><li>Pieza que falta o sobra en la lista de corte</li><li>Frente sin canto en los 4 lados</li><li>Faltan bisagras o guías en los herrajes</li><li>Pieza sin nombre</li><li>Mueble con las unidades mal exportadas</li></ul></div></details></div></section>
 <section id="hwbox" hidden><div class="hwc"><div class="row"><h2 style="margin:0 auto 0 0;font-size:24px">Herrajes</h2><button id="hwClose" class="pri">Cerrar</button></div><p class="note" id="hwMue"></p><div class="scroll"><table><thead><tr><th>Herraje</th><th>Ref.</th><th style="text-align:right">Cant.</th></tr></thead><tbody id="hwtab"></tbody></table></div><p class="note" id="hwTot"></p></div></section>
 <section id="gal" hidden><div class="row"><h2>Renders</h2><button id="galX" class="pri">Volver al visor</button></div><p class="note">Toca un mueble para ver su montaje.</p><div id="galG"></div></section>
 <div id="dlbox" hidden><div class="card" role="dialog" aria-labelledby="dlT"><h2 id="dlT"></h2><button id="dlI" class="pri">Guardar imagen</button><button id="dlV">Crear vídeo</button><p class="note" id="dlN"></p><button id="dlX">Cerrar</button></div></div>
@@ -556,7 +557,7 @@ async function open(id,piece){
   }
   $('model').value=S.cur;$('obraB').hidden=S.cur==='demo';
   S.iso=false;$('pIso').setAttribute('aria-pressed','false');$('pIso').textContent='Ver sola';
-  build(S.data);hwButton();falPon();if(window.estRender)estRender();
+  build(S.data);hwButton();falPon(false);if(window.estRender)estRender();
   select(piece!=null&&S.data.pieces[piece]?piece:-1,true);
   setHash('m'+S.cur+(piece!=null&&S.data.pieces[piece]?'-p'+piece:''));
   renderAdmin();
@@ -1561,40 +1562,98 @@ function buscaFallos(D){
     const s=p.s.slice().sort((a,b)=>b-a);
     if(p.c!=='encimera'&&(s[0]>FAL_TAB[0]||s[1]>FAL_TAB[1]))pon('grande',[p],nom(p)+' no sale de un tablero','Mide '+f1(s[0])+' × '+f1(s[1])+' y el tablero '+FAL_TAB.join(' × ')+' mm.');
   });
+  // baldas largas: tramo más largo sin apoyo
+  V.filter(p=>p.e===1&&/^(vit|mes)?(est?(ante|fij|mov)|balda)/.test(p.n)).forEach(p=>{const j=p.s[0]>=p.s[2]?0:2,w=2-j,max=p.g<18?800:p.g<22?1000:p.g<28?1200:1500;if(p.s[j]<=max)return;
+    const A=V.filter(q=>q!==p&&q.e!==1&&!frente(q)&&Math.min(p.b[w],q.b[w])-Math.max(p.a[w],q.a[w])>5&&q.b[1]>p.a[1]-3&&q.a[1]<p.a[1]-1&&q.b[j]>p.a[j]-3&&q.a[j]<p.b[j]+3).sort((a,b)=>a.a[j]-b.a[j]);
+    let x=p.a[j],l=0;A.forEach(q=>{l=Math.max(l,q.a[j]-x);x=Math.max(x,q.b[j]);});l=Math.max(l,p.b[j]-x);
+    if(l>max)pon('flecha',[p],nom(p)+' se puede combar','Tiene '+f1(l)+' mm sin apoyo. Con '+f1(p.g)+' mm de grueso, máximo '+max+'.');});
+  V.filter(q=>q.c==='puerta').forEach(p=>{const w=Math.max(p.s[0],p.s[2]);if(w>650&&p.s[1]>w*.6)pon('ancha',[p],nom(p)+' es muy ancha','Mide '+f1(w)+' mm. A partir de 650 se puede descolgar.');});
+  const sn=V.filter(q=>/^(pieza \d+|layer_object|mesh|object)/.test(q.n));if(sn.length)pon('nombre',sn,sn.length===1?nom(sn[0])+' no tiene nombre de pieza':sn.length+' piezas sin nombre','La etiqueta no dirá qué pieza es.');
   const mods=new Map();V.forEach(q=>{if(q.mod)(mods.get(q.mod)||mods.set(q.mod,[]).get(q.mod)).push(q);});
   mods.forEach((v,m)=>{
     const su=v.filter(q=>/^suelo/.test(q.n)),la=v.filter(q=>/^lat/.test(q.n)),te=v.filter(q=>/^techo/.test(q.n));
     if(su.length&&te.length&&la.length<2*su.length)pon('lateral',su.slice(0,1),'A '+m+' le falta un lateral','Tiene '+la.length+' y hacen falta '+2*su.length+'.');
     if(la.length&&te.length&&!su.length)pon('suelo',la.slice(0,1),'A '+m+' le falta el suelo');
     if(la.length&&su.length&&!te.length)pon('techo',la.slice(0,1),'A '+m+' le falta el techo');
+    if(la.length&&su.length&&te.length&&!v.some(q=>/tras/.test(q.n))&&!/freg|lavav|horno|frigo|placa|abierto/.test(plano(m)))pon('trasera',la.slice(0,1),'A '+m+' le falta la trasera');
     const hay=v.some(q=>q.c==='cfondo'),id=q=>((/caj\w* ?(\d*)(?: \[(\d+)\])?/.exec(q.n)||[]).slice(1).join());
     if(hay)v.filter(q=>q.c==='cfrente').forEach(q=>{if(!v.some(x=>x.c==='cfondo'&&id(x)===id(q)))pon('fondo',[q],'A '+nom(q)+' le falta el fondo');});
   });
   const con=V.filter(q=>q.pc.cut);
   if(con.length){con.forEach(q=>{const c=q.pc.cut;if(corteDif(q.s,c)>2)pon('corte',[q],nom(q)+' no mide lo mismo en la lista de corte','3D '+q.s.slice().sort((a,b)=>b-a).map(f1).join(' × ')+' · corte '+[c.L,c.W].map(f1).join(' × ')+(c.th?' × '+c.th:'')+' mm.');});
+    con.filter(frente).forEach(q=>{const n=(q.pc.cut.e||[]).filter(Boolean).length;if(n<4)pon('canto',[q],nom(q)+(n?' no lleva canto en los 4 lados':' no lleva canto'),'En la lista de corte tiene '+n+' de 4.');});
     V.filter(q=>!q.pc.cut).forEach(q=>pon('sincorte',[q],nom(q)+' no está en la lista de corte'));}
   (D.corteSobra||[]).forEach(([n,L,W],i)=>out.push({id:'sobra:'+i,ps:[],txt:(n||'Una pieza')+' está en la lista de corte y no en el 3D',sub:f1(L)+' × '+f1(W)+' mm.'}));
-  const H=D.herrajes||[],pu=V.filter(q=>q.c==='puerta').length;
-  if(H.length&&pu){const b=H.filter(h=>/bisagra/.test(base(h.n))).reduce((a,h)=>a+h.q,0);if(b<2*pu)pon('bisagra',[],b?'Faltan bisagras en la lista de herrajes':'No hay bisagras en la lista de herrajes',pu+(pu===1?' puerta y ':' puertas y ')+b+(b===1?' bisagra. ':' bisagras. ')+'Mínimo 2 por puerta.');}
+  const H=D.herrajes||[],pu=V.filter(q=>q.c==='puerta');
+  if(H.length&&pu.length){const b=H.filter(h=>/bisagra/.test(base(h.n))).reduce((a,h)=>a+h.q,0),pide=pu.reduce((a,q)=>a+bisPuerta(q.s[1]),0);if(b<pide)pon('bisagra',[],b?'Faltan bisagras en la lista de herrajes':'No hay bisagras en la lista de herrajes','Hay '+b+' y por la altura de las puertas hacen falta '+pide+'.');}
+  const cj=V.filter(q=>q.c==='cfrente').length;if(H.length&&cj&&!H.some(h=>/guia|corredera|cajon|tandem|blum|legra|merivo|antaro/.test(plano(h.n))))pon('guias',[],'No hay guías de cajón en la lista de herrajes','El mueble tiene '+cj+(cj===1?' cajón.':' cajones.'));
   return out;
 }
+// Fallos de obra: lo que no se ve hasta estar montando. Usan la sala que trae el 3D (paredes, techo, ventanas y tomas).
+function buscaObra(D){
+  const antes=S.data;let M;S.data=D;try{M=mDatos();}finally{S.data=antes;}
+  const mm=D.scale||1,out=[],V=M.V.map(q=>Object.assign({mm},q)),f0=v=>Math.round(v).toLocaleString('es-ES',{useGrouping:false}),nom=q=>q.pc.n;
+  const pon=(t,ps,txt,sub)=>out.push({id:'obra-'+t+':'+ps.map(q=>q.k).join('-'),ps:ps.map(q=>q.k),txt,sub,obra:1});
+  const caja=(pc,st)=>{const q=bbx(pc);return {pc,mm,st,a:q.a.map(v=>v*mm),b:q.b.map(v=>v*mm),s:q.s.map(v=>v*mm)};};
+  const todo=[...(D.sala||[]).map(x=>caja(x,x.t)),...M.P.filter(q=>!q.c).map(q=>caja(q.pc,rTipoEn(D,q)))],tomas=todo.filter(q=>q.st==='pared'&&Math.max(...q.s)<90),sala=todo.filter(q=>!tomas.includes(q)&&q.st!=='suelo'),muros=sala.filter(q=>q.st!=='obj');
+  const nSala=q=>q.st==='techo'?'el techo':q.st==='obj'?'la ventana o el remate de la sala':'la pared';
+  const roza=(p,q)=>[0,1,2].every(j=>Math.min(p.b[j],q.b[j])-Math.max(p.a[j],q.a[j])>3);
+  // 1 · piezas metidas en la pared o en el techo
+  V.forEach(p=>{const q=sala.find(q=>roza(p,q)&&seCruzan(p,q,[0,1,2].map(j=>Math.max(p.a[j],q.a[j])),[0,1,2].map(j=>Math.min(p.b[j],q.b[j]))));
+    if(q)pon('pared',[p],nom(p)+' se mete en '+nSala(q),'Entra '+f0(Math.min(...[0,1,2].map(j=>Math.min(p.b[j],q.b[j])-Math.max(p.a[j],q.a[j]))))+' mm.');});
+  // 2 · puertas y cajones que chocan al abrir
+  const pt=(q,n)=>{const e=q.e,o=[0,1,2].filter(j=>j!==e),L=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=[0,0,0];v[e]=q.m[e];v[o[0]]=q.a[o[0]]+q.s[o[0]]*(.02+.96*i/(n-1));v[o[1]]=q.a[o[1]]+q.s[o[1]]*(.02+.96*j/(n-1));L.push(v);}return L;};
+  const toca=(P,quieto)=>{const n=new Map();for(const v of P)for(const q of quieto)if(v[0]>q.a[0]+2&&v[0]<q.b[0]-2&&v[1]>q.a[1]+2&&v[1]<q.b[1]-2&&v[2]>q.a[2]+2&&v[2]<q.b[2]-2&&dentro(q,v[0],v[1]+.0013,v[2]+.0007)){const c=(n.get(q)||0)+1;if(c>1)return q;n.set(q,c);}return null;};
+  const que=q=>q.st?nSala(q):nom(q);
+  V.filter(q=>q.c==='puerta'&&q.mv!=null&&M.def[q.mv]&&M.def[q.mv].t==='g').forEach(p=>{
+    const d=M.def[p.mv],quieto=[...V.filter(q=>q.mv!==p.mv),...sala],P=pt(p,12),ej={x:0,y:1,z:2}[d.ax],eje=new THREE.Vector3(...[0,1,2].map(j=>j===ej?1:0));
+    const abre=(o,sg)=>{for(let g=10;g<80;g+=5){const q=toca(P.map(v=>{const w=new THREE.Vector3(v[0]-o[0],v[1]-o[1],v[2]-o[2]).applyAxisAngle(eje,sg*g*Math.PI/180);return [w.x+o[0],w.y+o[1],w.z+o[2]];}),quieto);if(q)return {g:g-5,q};}return null;};
+    const x=abre(d.o,Math.sign(d.a));if(!x)return;
+    let sub='Solo abre '+(x.g<10?'unos pocos':x.g)+' grados.';
+    if(ej===1&&!/doble/.test(p.n)){const w=p.s[0]<p.s[2]?2:0,o=d.o.slice();o[w]=p.a[w]+p.b[w]-o[w];sub+=abre(o,-Math.sign(d.a))?' Con las bisagras al otro lado tampoco abre.':' Con las bisagras al otro lado abre bien.';}
+    pon('abre',x.q.st?[p]:[p,x.q],nom(p)+' choca al abrir con '+que(x.q),sub);});
+  M.def.forEach((d,i)=>{if(d.t!=='c')return;const F=V.filter(q=>q.mv===i);if(!F.length)return;const fr=F.find(q=>q.c==='cfrente')||F[0];
+    const quieto=[...V.filter(q=>q.mv!==i&&!(q.c==='puerta'&&(d.p||[]).includes(q.mv))),...sala],P=F.flatMap(q=>pt(q,7)),L=Math.hypot(...d.d);
+    for(let k=1;k<=8;k++){const q=toca(P.map(v=>v.map((x,j)=>x+d.d[j]*k/8)),quieto);if(q){pon('sale',q.st?[fr]:[fr,q],nom(fr)+' choca al salir con '+que(q),'Solo sale unos '+f0(L*(k-1)/8)+' mm de '+f0(L)+'.');break;}}});
+  // 3 · altura: que quepa y que se pueda levantar ya montado
+  const su=todo.filter(q=>q.st==='suelo').map(q=>q.b[1]),y0=su.length?Math.max(...su):0,te=muros.filter(q=>q.st==='techo').map(q=>q.a[1]),pa=muros.filter(q=>q.st==='pared'&&q.s[1]>2000).map(q=>q.b[1]);
+  const alto=(te.length?Math.min(...te):pa.length?Math.max(...pa):0)-y0,tol=te.length?1:15; // sin techo en el 3D, la altura sale de las paredes, que pueden contar el grueso del suelo
+  if(alto>2000){
+    const top=V.reduce((a,q)=>q.b[1]>a.b[1]?q:a,V[0]);if(top.b[1]-y0>alto+tol)pon('alto',[top],nom(top)+' pasa del techo','Llega a '+f0(top.b[1]-y0)+' mm y el techo está a '+f0(alto)+'.');
+    const G=new Map();V.filter(q=>/^(mes)?lat|^cost/.test(q.n)&&q.c==='cuerpo'&&q.e!==1).forEach(q=>{const dg=Math.hypot(q.s[1],Math.max(q.s[0],q.s[2])),x=G.get(q.mod);if(dg>alto+tol-10&&(!x||dg>x.dg))G.set(q.mod,{q,dg});});
+    G.forEach(({q,dg},m)=>pon('levanta',[q],(m||'El mueble')+' no se puede levantar montado','En diagonal mide '+f0(dg)+' mm y el techo está a '+f0(alto)+'. Móntalo de pie.'));}
+  // 4 · laterales pegados a la pared, sin margen si está torcida
+  V.filter(q=>/lat/.test(q.n)&&q.c==='cuerpo'&&q.e!==1&&Math.max(q.s[0],q.s[2])>200).forEach(p=>{const o=[0,1,2].filter(j=>j!==p.e);
+    for(const sg of [-1,1]){const lado=sg<0?p.a[p.e]-5:p.b[p.e]+5;let n=0;for(const i of [.1,.5,.9])for(const j of [.1,.5,.9]){const v=[0,0,0];v[p.e]=lado;v[o[0]]=p.a[o[0]]+p.s[o[0]]*i+.0013;v[o[1]]=p.a[o[1]]+p.s[o[1]]*j+.0007;if(muros.some(q=>v.every((x,a)=>x>q.a[a]&&x<q.b[a])&&dentro(q,...v)))n++;}
+      if(n>=6){pon('margen',[p],nom(p)+' va pegado a la pared','Menos de 5 mm de margen. Si la pared está torcida, no entra.');break;}}});
+  // 5 · peso
+  const W=V.map(q=>({q,k:pesoKg(q)})).filter(x=>x.k>25).sort((a,b)=>b.k-a.k);
+  if(W.length){pon('peso',W.map(x=>x.q),W.length===1?nom(W[0].q)+' pesa más de 25 kg':W.length+' piezas pesan más de 25 kg',W.length===1?'Unos '+f0(W[0].k)+' kg. Moverla entre dos.':'La mayor, '+nom(W[0].q)+', unos '+f0(W[0].k)+' kg. Moverlas entre dos.');out[out.length-1].av=1;} // aviso: no cuenta como fallo
+  // 6 · tomas tapadas
+  tomas.forEach((x,i)=>{const c=[0,1,2].map(j=>(x.a[j]+x.b[j])/2),q=V.find(q=>q.e!==1&&[0,1,2].every(j=>j===q.e?Math.abs(c[j]-q.m[j])<q.g/2+100:c[j]>q.a[j]&&c[j]<q.b[j]));if(q)out.push({id:'obra-toma:'+i,ps:[q.k],obra:1,txt:nom(q)+' tapa una toma de la pared',sub:'Está a '+f0(c[1]-y0)+' mm del suelo. Hay que hacer hueco.'});});
+  out.haySala=muros.length>0;return out;
+}
+function rTipoEn(D,q){const antes=S.data;S.data=D;try{return rTipo(q.pc,bbx(q.pc)).st||'suelo';}finally{S.data=antes;}}
+const pesoKg=q=>q.s[0]*q.s[1]*q.s[2]/1e9*(/cristal|vidrio|espejo/.test(plano(rKey(q.pc,{key:''})))?2500:/marmol|granito|piedra|silestone|encimera (clara|negra)/.test(plano(rKey(q.pc,{key:''})))?2600:680);
+const bisPuerta=h=>h<=900?2:h<=1600?3:h<=2000?4:5; // las mismas que dibuja el visor
 const falC=new WeakMap();
-function fallos(D=S.data){if(!D)return [];let v=falC.get(D);if(!v){try{v=buscaFallos(D);}catch(e){console.warn('Fallos:',e);v=null;}if(!v)return null;falC.set(D,v);}return v;}
-const falVivos=(D=S.data)=>(fallos(D)||[]).filter(f=>!((D&&D.falOk)||[]).includes(f.id));
+function fallos(D=S.data){if(!D)return [];let v=falC.get(D);if(!v){try{const o=buscaObra(D);v=[...o,...buscaFallos(D)];v.haySala=o.haySala;}catch(e){console.warn('Fallos:',e);v=null;}if(!v)return null;falC.set(D,v);}return v;}
+const falVivos=(D=S.data)=>(fallos(D)||[]).filter(f=>!f.av&&!((D&&D.falOk)||[]).includes(f.id));
 function falTxt(){if(!fallos())return 'No se han podido buscar fallos.';const n=falVivos().length;return n?n+(n===1?' fallo encontrado':' fallos encontrados')+' (botón Fallos del visor).':'Sin fallos.';}
 function falBoton(){const mal=!fallos(),n=falVivos().length,b=$('falB');b.hidden=!S.data;b.classList.toggle('hay',n>0);b.textContent=mal?'Fallos: error':n?n+(n===1?' fallo':' fallos'):'Sin fallos';}
-function falPon(){if(S.data)falC.delete(S.data);falBoton();}
+let falT=0;
+function falPon(ya=true){const D=S.data;if(D)falC.delete(D);clearTimeout(falT);if(ya)return falBoton();$('falB').hidden=true;falT=setTimeout(()=>{if(S.data===D)falBoton();},250);} // al abrir, primero sale el mueble
 function falPieza(k,uno){const v=uno?[uno]:falVivos().filter(f=>f.ps.includes(k)),p=$('pFal');p.hidden=!v.length;p.textContent=v.length?'⚠ '+v[0].txt+(v[0].sub?'. '+v[0].sub:'')+(v.length>1?' Y '+(v.length-1)+' más.':''):'';}
 function falVer(f){$('falbox').hidden=true;$('admin').hidden=true;select(f.ps[0]);S.fal=f.ps;paint();reajusta(()=>falPieza(f.ps[0],f));}
 function falAbre(){
   const v=fallos(),ok=(S.data&&S.data.falOk)||[],ed=document.body.classList.contains('ed')&&S.cur!=='demo',n=falVivos().length;
   $('falT').textContent=!v?'Fallos':n?n+(n===1?' fallo':' fallos'):'Sin fallos';
-  const D=S.data||{pieces:[]},faltan=[D.pieces.some(p=>p.cut)?'':'la lista de corte',(D.herrajes||[]).length?'':'los herrajes'].filter(Boolean);
-  $('falN').textContent=!v?'No se han podido buscar fallos en este mueble.':(($('model').selectedOptions[0]||{}).textContent||'')+'. Revisado: choques, holguras, piezas sueltas, repetidas o que faltan y tamaño de tablero.'+(faltan.length?' Sin revisar: '+faltan.join(' y ')+' (no '+(faltan.length>1||!/corte/.test(faltan[0])?'están cargados':'está cargada')+').':'');
-  $('falL').replaceChildren(...(v||[]).filter(f=>ed||!ok.includes(f.id)).sort((a,b)=>ok.includes(a.id)-ok.includes(b.id)).map(f=>{
-    const li=document.createElement('li'),p=document.createElement('p'),s=document.createElement('small'),ya=ok.includes(f.id);p.append(f.txt);s.textContent=(ya?'Marcado como correcto. ':'')+f.sub;p.append(s);p.className=ya?'ok':'';li.append(p);
+  const D=S.data||{pieces:[]},faltan=[v&&!v.haySala?'la sala':'',D.pieces.some(p=>p.cut)?'':'la lista de corte',(D.herrajes||[]).length?'':'los herrajes'].filter(Boolean);
+  $('falN').textContent=!v?'No se han podido buscar fallos en este mueble.':(($('model').selectedOptions[0]||{}).textContent||'')+'.'+(faltan.length?' Sin datos de: '+faltan.join(', ')+'.':'');
+  $('falL').replaceChildren(...(v||[]).filter(f=>ed||!ok.includes(f.id)).sort((a,b)=>ok.includes(a.id)-ok.includes(b.id)||(a.av||0)-(b.av||0)||(b.obra||0)-(a.obra||0)).map(f=>{
+    const li=document.createElement('li'),p=document.createElement('p'),s=document.createElement('small'),ya=ok.includes(f.id);p.append(f.txt);s.textContent=(ya?'Marcado como correcto. ':'')+(f.av?'Aviso, no es un fallo. ':f.obra?'Obra. ':'')+f.sub;p.append(s);p.className=ya?'ok':'';li.append(p);
     if(f.ps.length){const b=document.createElement('button');b.textContent='Ver';b.onclick=()=>falVer(f);li.append(b);}
-    if(ed){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();};li.append(b);}
+    if(ed&&!f.av){const b=document.createElement('button');b.textContent=ya?'Sí es fallo':'No es fallo';b.onclick=()=>{S.data.falOk=ya?ok.filter(x=>x!==f.id):[...ok,f.id];S.dirty=true;S.touched.add(S.cur);falBoton();falAbre();$('falN').textContent='Cambiado. Para que quede guardado, pulsa Publicar en Gestionar.';};li.append(b);}
     return li;}));
   $('falbox').hidden=false;
 }
