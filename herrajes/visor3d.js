@@ -10,7 +10,7 @@
   const MAT = {
     blanco: ['#eceae5', .42], zinc: ['#c9ccce', .3, 1], acero: ['#b4b8bb', .36, 1], niquel: ['#d4d3cf', .24, 1], laton: ['#c9a45a', .32, 1], negro: ['#1c1c1d', .42], gris: ['#55585b', .5],
     antra: ['#3c4043', .4, .5], hueco: ['#17120e', 1], opal: ['#f7f5ef', .5], luz: ['#fff0d2', .5, 0, .9], led: ['#f6e7b0', .4, 0, .3], cobre: ['#c8803c', .32, 1], papel: ['#f3f1ec', .6],
-    plata: ['#b4b7b9', .38, .65], naranja: ['#d9701e', .45], goma: ['#d8d9d6', .3], rojo2: ['#b3261e', .45], taladro: ['#6f5133', .95],
+    plata: ['#b4b7b9', .38, .65], naranja: ['#d9701e', .45], goma: ['#d8d9d6', .3], rojo2: ['#b3261e', .45], carmin: ['#c62420', .45], verde: ['#2f8f4e', .45], ladrillo: ['#b3664b', .9], yeso: ['#e4e1da', .85], vidrio: ['#cfe6e1', .05], canto: ['#6fb0a2', .1], taladro: ['#6f5133', .95],
     agl: ['#c0a077', .9, 0, 0, 'agl'], roblex: ['#c9a477', .5, 0, 0, 'x'], robley: ['#c9a477', .5, 0, 0, 'y'], roblez: ['#c9a477', .5, 0, 0, 'z']
   };
   // roble y aglomerado sin imagen: ruido según la posición (ejes de glTF: z del render = y)
@@ -33,6 +33,7 @@ varying vec3 vPos3;`;
     const [c, r, me = 0, emi = 0, t] = MAT[n] || MAT.gris;
     const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: r, metalness: me, side: THREE.DoubleSide });
     if (emi) { m.emissive = m.color.clone(); m.emissiveIntensity = emi; }
+    if (n === 'vidrio' || n === 'canto') { m.transparent = true; m.opacity = n === 'vidrio' ? .3 : .75; m.depthWrite = false; }
     if (t) madera(m, t);
     return m;
   };
