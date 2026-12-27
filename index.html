@@ -145,6 +145,10 @@ body:not(.ed) #galG .dl{display:none}
 #mon .pie{background:#fff;border-top:3px solid var(--acc);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
 #monX{margin:0 0 6px;font-weight:500;line-height:1.25;min-height:2.5em;display:flex;align-items:center}
 #mon .pie div{display:flex;gap:12px;align-items:center}#monP{width:52px;padding:0}#monR{flex:1;padding:0;border:0;background:none;accent-color:var(--acc)}
+#can{position:absolute;left:max(4vw,16px,env(safe-area-inset-left,0px));bottom:44px;z-index:3;width:min(300px,calc(100% - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:auto}
+#can iframe{display:block;width:100%;height:200px;border:0;background:#000}
+#can div{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;font-size:14px;line-height:1.25}#can a{color:inherit;flex:1}
+#galB+#canB[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #intro{position:fixed;inset:0;z-index:20;background:#c8c6be;transition:opacity .5s}
 #intro.off{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
@@ -191,6 +195,7 @@ body:not(.ed) #galG .dl{display:none}
   <select id="model" aria-label="Mueble"></select>
   <button id="scan" class="red">Escanear</button>
   <button id="galB">Renders</button>
+  <button id="canB" aria-expanded="false" aria-controls="can">Música</button>
   <button id="manage" hidden>Gestionar</button>
   <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html">Etiquetas</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="puertas.html">Puertas</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
 </header>
@@ -222,6 +227,7 @@ body:not(.ed) #galG .dl{display:none}
     <div><label for="ajFov"><b>Campo de visión</b> <output id="ajFovN" for="ajFov"></output></label><input id="ajFov" type="range" min="20" max="70" step="1"></div>
     <div class="pie"><button id="ajR">Restablecer</button><button id="ajX" class="pri">Cerrar</button></div>
   </div>
+  <section id="can" aria-label="Música" hidden><div><a id="canA" target="_blank" rel="noopener"></a><button id="canX">Cerrar</button></div></section>
   <button id="recX" aria-label="Salir del recorrido" hidden>×</button>
   <div id="empty" hidden>
     <h2>Aún no hay muebles</h2>
@@ -918,6 +924,7 @@ const RMUS=[['jazz','Jazz café'],['acustica','Acústica'],['elegante','Elegante
 function rMusCarga(k='jazz'){if(!rAudio||k==='no'||!RMUS.some(m=>m[0]===k))return Promise.resolve(null);
   return rMusB[k]=rMusB[k]||fetch('musica/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,ko)=>rAudio.decodeAudioData(b,ok,ko))).catch(()=>{delete rMusB[k];return null;});}
 function musica(dur){ // empieza con el render y se apaga al terminar; devuelve cómo cortarla antes
+  if(rCfg().mus!=='no')cancionPausa(); // que no suenen las dos a la vez
   rSonido();rToque=0;const A=rAudio,ini=performance.now();let g=null,src=null,fuera=false;if(!A)return ()=>{};
   Promise.all([rMusCarga(rCfg().mus),rSuena(A)]).then(([b])=>{const q=dur-(performance.now()-ini)/1000;if(fuera||!b||q<1)return;
     const t=A.currentTime;g=A.createGain();g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+q-1);g.gain.linearRampToValueAtTime(0,t+q);
@@ -1126,6 +1133,18 @@ $('dlX').addEventListener('click',dlFin);
 $('dlbox').addEventListener('click',e=>{if(e.target.id==='dlbox')dlFin();});
 $('rDl').addEventListener('click',()=>S.cur&&S.cur!=='demo'&&descargar(S.cur));
 $('galB').addEventListener('click',galeria);
+// Canción con el reproductor oficial de YouTube: el audio no está en esta web. Para cambiarla: id del vídeo y título.
+const CANCION={id:'XVvaBNIqMpM',t:'We Do What We Want, Alan Fitzpatrick'};
+function cancion(abrir){
+  const c=$('can'),f=c.querySelector('iframe');$('canB').setAttribute('aria-expanded',abrir);c.hidden=!abrir;
+  if(!abrir){if(f)f.remove();return;}
+  if(f)return;
+  $('canA').textContent=CANCION.t;$('canA').href='https://www.youtube.com/watch?v='+CANCION.id;
+  const n=document.createElement('iframe');n.title=CANCION.t;n.allow='autoplay; encrypted-media; picture-in-picture';n.referrerPolicy='strict-origin-when-cross-origin';
+  n.src='https://www.youtube.com/embed/'+CANCION.id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&loop=1&playlist='+CANCION.id+'&origin='+encodeURIComponent(location.origin);c.prepend(n);
+}
+function cancionPausa(){const f=$('can').querySelector('iframe');if(f)f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}','https://www.youtube.com');}
+$('canB').addEventListener('click',()=>cancion($('can').hidden));$('canX').addEventListener('click',()=>{cancion(false);$('canB').focus();});
 $('galX').addEventListener('click',()=>$('gal').hidden=true);
 $('rendX').addEventListener('click',()=>rNow&&rNow());
 $('rend').addEventListener('click',()=>{if(rNow&&!(rToque&&performance.now()-rToque<700))rNow();});
