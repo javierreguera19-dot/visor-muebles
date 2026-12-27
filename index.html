@@ -724,6 +724,7 @@ async function publica(auto){
     note.textContent='Actualizando la lista…';
     const lista=()=>JSON.stringify(S.models.map(({id,name,file,pieces,created})=>({id,name,file,pieces,created})),null,1),l=lista();
     await ghPut('muebles/lista.json',l,tok);
+    await hwApunta(van,tok).catch(e=>console.warn('Herrajes nuevos:',e)); // no frena la publicación: la revisión diaria mira también los muebles
     try{localStorage.setItem('ghToken',tok)}catch(e){};$('ghTok').value='';ghUi();
     const conFal=van.filter(m=>falVivos(S.cache[m.id]).length).map(m=>m.name);
     S.dirty=S.touched.size>0||lista()!==l;
@@ -830,12 +831,27 @@ function hwButton(){const h=S.data&&S.data.herrajes;$('hw').hidden=!(h&&h.length
 // herrajes con render (herrajes.html): se casan por el nombre de PolyBoard con el campo «re» de herrajes/lista.json
 let hwCat=null;
 const hwLista=()=>hwCat||(hwCat=fetch('herrajes/lista.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{hwCat=null;console.warn('Herrajes:',e);return null;}));
-const hwDe=(L,n)=>{const p=plano(n).replace(/^\s*javi - /,'').trim();return L.find(h=>(h.var||[]).some(v=>plano(v[0])===p))||L.find(h=>new RegExp(h.re).test(p));};
+const hwPl=n=>plano(n).replace(/^\s*javi - /,'').trim();
+// «al» = nombres ya revisados que van a esa ficha aunque no estén en la biblioteca de PolyBoard
+const hwExacto=(L,n)=>{const p=hwPl(n);return L.find(h=>[h.n,...(h.var||[]).map(v=>v[0]),...(h.al||[])].some(x=>hwPl(x)===p));};
+const hwDe=(L,n)=>hwExacto(L,n)||L.find(h=>new RegExp(h.re).test(hwPl(n)));
+// Herrajes sin ficha: al publicar se apuntan en herrajes/pendientes.json. De ahí sale su ficha con render, animación y 3D; mientras, herrajes.html los lista.
+const hwNuevos=(L,H)=>(H||[]).filter((h,i)=>!hwDe(L,h.n)&&H.findIndex(x=>hwPl(x.n)===hwPl(h.n))===i);
+async function hwApunta(van,tok){
+  const con=van.filter(m=>(S.cache[m.id].herrajes||[]).length);if(!con.length)return 0;
+  hwCat=null;const L=await hwLista();if(!L)throw new Error('sin lista de herrajes');
+  const g=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/herrajes/pendientes.json?ref='+GH.branch,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+  if(!g.ok&&g.status!==404)throw new Error('GitHub respondió '+g.status);
+  const P=(g.ok?await g.json():[]).filter(x=>!hwDe(L,x.n)),ya=new Set(P.map(x=>hwPl(x.n)));let mas=0;
+  for(const m of con)for(const h of hwNuevos(L,S.cache[m.id].herrajes))if(!ya.has(hwPl(h.n))){ya.add(hwPl(h.n));P.push({n:h.n,ref:h.ref,m:m.id});mas++;}
+  if(mas)await ghPut('herrajes/pendientes.json',JSON.stringify(P,null,1),tok);
+  return mas;
+}
 async function showHw(){
   const L=await hwLista();
   const h=(S.data&&S.data.herrajes)||[];
   $('hwMue').textContent=($('model').selectedOptions[0]||{}).textContent||'';
-  $('hwtab').replaceChildren(...h.map(r=>{const tr=document.createElement('tr');const c=L&&hwDe(L,r.n);[r.n,r.ref,c?'Ver':L?'Sin render':'',Number.isInteger(r.q)?r.q:r.q.toFixed(2)].forEach((t,i)=>{const td=document.createElement('td');if(i===2&&c){const a=document.createElement('a');a.href='herrajes.html#'+c.id;a.textContent=t;a.style.color='inherit';a.setAttribute('aria-label','Ver cómo se instala: '+r.n);td.append(a);}else td.textContent=t;tr.append(td);});return tr;}));
+  $('hwtab').replaceChildren(...h.map(r=>{const tr=document.createElement('tr');const c=L&&hwDe(L,r.n);[r.n,r.ref,c?'Ver':L?'En camino':'',Number.isInteger(r.q)?r.q:r.q.toFixed(2)].forEach((t,i)=>{const td=document.createElement('td');if(i===2&&c){const a=document.createElement('a');a.href='herrajes.html#'+c.id;a.textContent=t;a.style.color='inherit';a.setAttribute('aria-label','Ver cómo se instala: '+r.n);td.append(a);}else td.textContent=t;tr.append(td);});return tr;}));
   $('hwTot').textContent=h.length+' tipos de herraje · '+h.reduce((a,r)=>a+r.q,0)+' unidades';
   $('hwbox').hidden=false;
 }
@@ -849,7 +865,8 @@ $('hwfile').addEventListener('change',async e=>{
   const h=parseHw(t);
   if(!h.length){$('upStatus').textContent='No he encontrado herrajes en ese archivo.';return;}
   S.data.herrajes=h;S.cache[S.cur]=S.data;S.dirty=true;S.touched.add(S.cur);hwButton();falPon();
-  subido(h.length+' herrajes añadidos a este mueble. '+falTxt());publica(true);e.target.value='';
+  const L=await hwLista(),nu=L?hwNuevos(L,h):[];
+  subido(h.length+' herrajes añadidos a este mueble. '+(nu.length?(nu.length===1?'1 sin ficha, se crea sola: ':nu.length+' sin ficha, se crean solas: ')+nu.map(x=>x.n).join(', ')+'. ':'')+falTxt());publica(true);e.target.value='';
 });
 
 // ---------- render de montaje ----------
