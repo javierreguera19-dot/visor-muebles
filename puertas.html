@@ -39,6 +39,9 @@ input[aria-invalid=true]{border:2px solid var(--acc)}
 .fila{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:end}.fila label{flex:0 0 84px}.fila>button,.fila>.bt{flex:1 1 auto}
 #pal{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}#pal button{height:44px;padding:0;position:relative}#pal button[aria-pressed=true]{background:var(--c);border-color:var(--line);outline:3px solid var(--ink);outline-offset:1px}#pal button{background:var(--c)}
 #don button{display:inline-flex;align-items:center;gap:8px}#don i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
+input[type=file]{padding:5px;line-height:32px}
+.xl{list-style:none;margin:0;padding:0;grid-column:1/-1}.xl li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.xl span{flex:1;overflow-wrap:anywhere;line-height:1.25}.xl small{display:block;color:var(--mute);font-size:13px}
+#xF,#xM{grid-column:1/-1}#xF{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;border:1px solid var(--line);border-radius:8px;padding:14px}#xF>:is(b,p,.t){grid-column:1/-1}#xF>b{overflow-wrap:anywhere}summary{cursor:pointer;min-height:32px}
 input[type=color]{padding:4px;cursor:pointer}
 #rec{background:#f1efe9;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}#rec p{margin:0;flex:1 1 260px}
 #sum{padding-bottom:6px}#sum table{margin-top:16px}#sum ul{margin:6px 0 0;padding-left:20px}
@@ -125,6 +128,16 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
   <label class="ck" id="lC"><input type="checkbox" id="con">Con condena</label>
   <label>Altura desde el suelo<input id="alt" inputmode="decimal"></label><label>Holgura con el suelo<input id="hs" inputmode="decimal"></label>
  </fieldset>
+ <fieldset id="hx"><legend>Herrajes de PolyBoard</legend>
+  <p class="note">Sube tu biblioteca, elige un herraje y saldrá en las listas de Modelo, Cierre o Manilla.</p>
+  <label class="t">Archivo de PolyBoard<input type="file" id="xf"></label>
+  <details class="note" style="grid-column:1/-1"><summary>Dónde está el archivo</summary>En el ordenador de PolyBoard, pega esta ruta en la ventana de elegir archivo: <span style="overflow-wrap:anywhere;color:var(--ink)">C:\ProgramData\Boole &amp; Partners\PolyBoard 8\FittingHardwares.pb-lib</span>. También vale el .csv de Listas de Corte, Exportar Herrajes: trae los nombres, sin medidas.</details>
+  <label class="t" id="xB" hidden>Buscar en el archivo<input type="search" id="xq"></label>
+  <p class="note" id="xn" role="status"></p>
+  <ul id="xl" class="xl"></ul>
+  <div id="xF" hidden></div>
+  <div id="xM" hidden><h3 style="margin:6px 0">Subidos</h3><ul id="xT" class="xl"></ul></div>
+ </fieldset>
 </form>
 </div>
 <section id="sum"><div class="cab"><div><h2 id="sT"></h2><p id="sN" style="margin:0"></p></div><button type="button" class="nopr" id="imp">Imprimir todas</button></div>
@@ -173,17 +186,36 @@ const rayasT=d=>[[d.rv,'vertical'],[d.rh,'horizontal']].filter(x=>x[0]).map(([n,
 // guarnición: los laterales suben enteros y la de arriba va entre ellos; RG = lo que se deja ver del marco en cada cara
 const RG=[8,5],guar=d=>d.gu?[{n:4,h:d.H+d.gm,g:d.gl},{n:2,h:d.W+d.gm,g:d.ga}]:[];
 const guarT=d=>{const [l,a]=guar(d),c=x=>`${co(x.h)} × ${co(d.gw)} × ${co(x.g)}`;return l?`4 laterales de ${c(l)} y 2 de arriba de ${c(a)}`:'';};
+// herrajes subidos desde PolyBoard: HX = {clave: datos}. Se suman a BIS, CIE y MAN
+// campos por tipo: [clave, texto, mínimo, máximo, de partida]
+const XT={bis:['Bisagra',[['h','Alto',20,300,100],['a','Ancho',5,60,20],['f','Fondo',1,40,3],['w0','Desde la cara',0,40,0],['r','Radio esquinas',0,30,0],['h2','Caja, alto',0,300,0],['a2','Caja, ancho',0,60,0],['f2','Caja, fondo',0,45,0]]],
+ cie:['Cerradura',[['h','Frente, alto',60,400,196],['a','Frente, ancho',10,40,18],['f','Frente, fondo',1,10,3],['h2','Caja, alto',40,300,150],['a2','Caja, ancho',8,30,16],['f2','Caja, fondo',20,150,78],['E','Entrada',20,100,50],['z','Centro bajo la nueca',-100,150,45],['cn','Nueca a condena',40,120,96],['h3','Cerradero, alto',30,300,112],['a3','Cerradero, ancho',10,40,24],['f3','Cerradero, fondo',1,30,3]]],
+ man:['Manilla con roseta',[]]};
+const HX={},xSin=n=>n.replace(/^\s*javi - /i,'').trim();
+function xVale(x){if(!x||typeof x!=='object'||typeof x.t!=='string'||!Object.hasOwn(XT,x.t)||typeof x.n!=='string'||!x.n.trim())return null;const o={t:x.t,n:x.n.trim().slice(0,80)};for(const [k,,a,b] of XT[x.t][1]){if(typeof x[k]!=='number'||!(x[k]>=a&&x[k]<=b))return null;o[k]=x[k];}return o;}
+function xPon(k,x){
+  if(!/^x[0-9a-z]{1,12}$/.test(k)||!(x=xVale(x)))return false;xQuita(k);HX[k]=x;
+  const c2=x.h2&&x.a2&&x.f2;
+  if(x.t==='bis'){const j=[{n:'rebaje',h:x.h,a:x.a,f:x.f,r:Math.min(x.r,x.a/2)}];if(c2)j.push({n:'caja',h:x.h2,a:x.a2,f:x.f2,r:Math.min(x.r,x.a2/2),w:x.w0+x.a/2});if(!x.w0)j[0].ab=1;BIS[k]={n:x.n,h:x.h,w0:x.w0,a:x.a,j,tmin:Math.ceil(x.w0+x.a+4),kg:{},...(x.w0?{}:{eje:[6.5,6]})};}
+  if(x.t==='cie')CIE[k]={n:x.n,fr:{h:x.h,a:x.a,f:x.f,r:2,z:-x.z},ca:{h:x.h2,a:x.a2,f:x.f2,r:x.a2/2,z:-x.z},con:x.cn,E:[x.E],cdo:{z:0,apZ:1,j:[{n:'pletina',h:x.h3,a:x.a3,f:x.f3,r:2}]},man:['flat','plane','sena',...Object.keys(HX).filter(q=>HX[q].t==='man')]};
+  if(x.t==='man'){MAN[k]={n:x.n,ros:1};for(const c of Object.values(CIE))if(c.con)c.man.push(k);}
+  VAL[x.t].push(k);return true;}
+function xQuita(k){const x=HX[k];if(!x)return;delete HX[k];delete {bis:BIS,cie:CIE,man:MAN}[x.t][k];VAL[x.t]=VAL[x.t].filter(q=>q!==k);if(x.t==='man')for(const c of Object.values(CIE))c.man=c.man.filter(q=>q!==k);}
+const xUsa=d=>[d.bis,d.cie,d.man].filter(k=>k in HX);
 // una puerta guardada o recibida: solo entra lo que tiene sentido
 function limpia(g,i){const d={...BASE};if(g&&typeof g==='object')for(const k in BASE){let v=g[k];if(k==='aca')v=VIEJO[v]||v;if(typeof v!==typeof BASE[k])continue;if(LIM[k]?v>=LIM[k][0]&&v<=LIM[k][1]&&(!INT.includes(k)||Number.isInteger(v)):/^ac[abcr]$/.test(k)?esAca(v)||v===''&&k!=='aca':VAL[k]?VAL[k].includes(v):true)d[k]=k==='nom'?v.slice(0,60):v;}
   if(!d.nom.trim())d.nom='Puerta '+(i+1);casa(d);return d;}
 function casa(d){const c=CIE[d.cie];if(!c.man.includes(d.man))d.man=c.man[0];const E=MAN[d.man].E||c.E||[];if(E.length&&!E.includes(+d.E))d.E=String(E.includes(50)?50:E[0]);return E;} // solo lo que casa entre sí
 // enlace: cada puerta lleva solo lo que cambia respecto a la anterior
 const KS=Object.keys(BASE); // es el formato del enlace: claves nuevas, solo al final de BASE
-const empaqueta=()=>{let a=BASE;const l=P.map(d=>{const o={};KS.forEach((k,i)=>{if(d[k]!==a[k])o[i.toString(36)]=d[k];});a=d;return o;});return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([obra,...l])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
-const abrePaquete=t=>{const [o,...l]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));let a=BASE;return [String(o||'').slice(0,60),l.slice(0,TOPE).map((x,i)=>{const d={...a};KS.forEach((k,j)=>{const q=j.toString(36);if(x&&q in x)d[k]=x[q];});a=d;return limpia(d,i);})];};
+const xLleva=()=>{const h={};P.forEach(d=>xUsa(d).forEach(k=>h[k]=HX[k]));return Object.keys(h).length?{o:obra,h}:obra;}; // la obra sola, o con los herrajes subidos que usan estas puertas
+const empaqueta=()=>{let a=BASE;const l=P.map(d=>{const o={};KS.forEach((k,i)=>{if(d[k]!==a[k])o[i.toString(36)]=d[k];});a=d;return o;});return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([xLleva(),...l])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const abrePaquete=t=>{let [o,...l]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(o&&typeof o==='object'){for(const k in o.h||{})xPon(k,o.h[k]);o=o.o;}let a=BASE;return [String(o||'').slice(0,60),l.slice(0,TOPE).map((x,i)=>{const d={...a};KS.forEach((k,j)=>{const q=j.toString(36);if(x&&q in x)d[k]=x[q];});a=d;return limpia(d,i);})];};
 let P=[],k0=0,obra='',recibido=false,roto=false,S;
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
 const mias=()=>{const g=lee('puertasPaso'),u=lee('puertaPaso');return g&&Array.isArray(g.p)&&g.p.length?[String(g.obra||'').slice(0,60),g.p.slice(0,TOPE).map(limpia)]:['',u?[limpia(u,0)]:[]];}; // «puertaPaso» es de cuando solo había una
+const xMios=()=>{const g=lee('puertasHerrajes')||{};return {x:g.x&&typeof g.x==='object'?g.x:{},pend:Array.isArray(g.pend)?g.pend:[]};}; // pend = aún sin subir al visor
+{const {x}=xMios();for(const k in x)xPon(k,x[k]);}
 if(location.hash.startsWith('#p=')){try{[obra,P]=abrePaquete(location.hash.slice(3));recibido=P.length>0;}catch(e){}roto=!recibido;}
 if(!recibido)[obra,P]=mias();if(!P.length)P=[limpia(null,0)];S=P[0];
 const guarda=()=>{if(!recibido)try{localStorage.setItem('puertasPaso',JSON.stringify({obra,p:P}));}catch(e){}};
@@ -194,7 +226,7 @@ function calc(){
   const {W,H,T}=S,b=BIS[S.bis],c=CIE[S.cie],m=MAN[S.man],E=+S.E+(c.dE||0),av=[],h=[],k=[],kg=W*H*T*1e-9*S.int;
   let n=+S.nb;if(!n){n=kg<=(b.kg[2]||40)?2:3;if(H>2100)n=3;}
   const bv=[...Array(n)].map((_,i)=>H-S.bA-(H-S.bA-S.bB)*i/(n-1));
-  for(const j of b.j){const e={g:'bis',vs:bv,w:b.w0+j.a/2,...j,n:'Bisagra, '+j.n,wt:j.ab?'abierto por la cara':'a '+co(b.w0)+' de la cara'};h.push({...e,l:'B',u:0});k.push({...e,l:'C',u:-J,f:j.fc||j.f});}
+  for(const j of b.j){const e={g:'bis',vs:bv,w:b.w0+j.a/2,...j,n:'Bisagra, '+j.n};e.wt=j.ab?'abierto por la cara':'a '+co(e.w-j.a/2)+' de la cara';h.push({...e,l:'B',u:0});k.push({...e,l:'C',u:-J,f:j.fc||j.f});}
   const lim=b.kg[n];
   if(lim&&kg>lim)av.push(`La hoja pesa ≈ ${co(Math.round(kg))} kg y ${n} bisagras de este modelo llevan ${lim} kg. ${S.bis==='eclipse'?'Pon la Eclipse 3.2 HD o más bisagras.':'Pon otro modelo.'}`);
   else if(!lim)av.push(`Sin peso de catálogo para ${n} unidades de esta bisagra. La hoja pesa ≈ ${co(Math.round(kg))} kg.`);
@@ -235,7 +267,7 @@ const dim=(q,s)=>q.d?`${q.ap?'≈ ':''}Ø${co(q.d)} ${q.pas?'pasante':'× '+co(q
 
 // ---------- formulario ----------
 const ops=(s,l)=>$(s).replaceChildren(...l.map(([v,t])=>new Option(t,v)));
-ops('bis',Object.entries(BIS).map(([k,b])=>[k,b.n]));ops('cie',Object.entries(CIE).map(([k,b])=>[k,b.n]));
+const xOps=()=>{ops('bis',Object.entries(BIS).map(([k,b])=>[k,b.n]));ops('cie',Object.entries(CIE).map(([k,b])=>[k,b.n]));};xOps();
 function ajusta(){
   const E=casa(S),c=CIE[S.cie];ops('man',c.man.map(k=>[k,MAN[k].n]));ops('E',E.map(e=>[e,e+' mm']));
   {const v=S.rv>0,h=S.rh>0,D=(i,x)=>{$(i).hidden=!x;$(i).style.display=x?'contents':'none';};D('dG',S.gu);D('dV',v);D('dH',h);D('dR',v||h);$('lX').hidden=!(v&&h);for(const e of document.querySelectorAll('.mV'))e.hidden=S.rvr!=='medida';for(const e of document.querySelectorAll('.mH'))e.hidden=S.rhr!=='medida';}
@@ -308,9 +340,87 @@ $('igualA').onclick=aTodas(KS.filter(k=>/^(ac[abcr]|r[a-z]+)$/.test(k)),'Acabado
 $('igualG').onclick=aTodas(['gu','gl','ga','gw','gm'],'Guarnición puesta en todas.');
 $('cop').onclick=()=>navigator.clipboard.writeText(enlace()).then(()=>avisa('Enlace copiado.'),()=>avisa('No se ha podido copiar. Usa Enviar por WhatsApp.'));
 $('rec').hidden=!recibido;
-$('guarda').onclick=()=>{const [o,m]=mias();recibido=false;const p=m.length;if(!obra.trim()||(p&&o))obra=o||obra;P=[...m,...P];const so=P.length-TOPE;P=P.slice(0,TOPE);history.replaceState(null,'',location.pathname+location.search);$('rec').hidden=true;$('obra').value=obra;elige(Math.min(p,P.length-1));avisa(so>0?`Guardadas, menos ${so}: caben ${TOPE}.`:p?'Guardadas, detrás de las que ya tenías.':'Guardadas en este aparato.');};
+$('guarda').onclick=()=>{xGuarda(g=>P.forEach(d=>xUsa(d).forEach(k=>g.x[k]=HX[k])));const [o,m]=mias();recibido=false;const p=m.length;if(!obra.trim()||(p&&o))obra=o||obra;P=[...m,...P];const so=P.length-TOPE;P=P.slice(0,TOPE);history.replaceState(null,'',location.pathname+location.search);$('rec').hidden=true;$('obra').value=obra;elige(Math.min(p,P.length-1));avisa(so>0?`Guardadas, menos ${so}: caben ${TOPE}.`:p?'Guardadas, detrás de las que ya tenías.':'Guardadas en este aparato.');};
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#p='))location.reload();});
 $('obra').value=obra;if(roto)avisa('El enlace está incompleto. Pide que te lo manden otra vez.');
+
+// ---------- herrajes de PolyBoard ----------
+// Biblioteca .pb-lib: cadenas UTF-16 tras ff fe ff + longitud; grupo y nombre van pegados, luego 8 enteros (el último, cuántos mecanizados) y los mecanizados
+function leeLib(buf){
+  const b=new Uint8Array(buf),v=new DataView(buf),td=new TextDecoder('utf-16le'),C=[],R=[],T=[];
+  for(let i=0;i<b.length-4;i++)if(b[i]===255&&b[i+1]===254&&b[i+2]===255){let n=b[i+3],j=i+4;if(n===255){if(j+2>b.length)break;n=v.getUint16(j,true);j+=2;}T.push(i);if(j+2*n<=b.length)C.push({i,n,j,z:j+2*n});i+=3;}
+  const txt=c=>td.decode(b.subarray(c.j,c.z));
+  for(let k=0;k<C.length-1;k++){const g=C[k],o=C[k+1];if(!g.n||!o.n||o.i!==g.z||o.z+32>b.length)continue;
+    const N=v.getUint32(o.z+28,true);if(N>200)continue;
+    const m=[];let q=o.z+32,ti=T.findIndex(x=>x>=q);
+    for(let a=0;a<N&&ti>=0&&ti<T.length;a++){const e=T[ti],f=v.getUint32(q,true),t=f&15,s=f>>>8;if(!((t===1||t===2)&&s===0x14)&&!(t===6&&(s===0x14||s===0x1014)))break;
+      const d=[];for(let x=q+4;x+8<=e;x+=8)d.push(v.getFloat64(x,true));m.push([t,f>>4&15,d]);const c=C.find(x=>x.i===e);if(!c)break;q=c.z;while(ti<T.length&&T[ti]<q)ti++;}
+    R.push({g:txt(g),n:txt(o),m});}
+  return R;}
+const leeCsv=t=>t.split(/\r?\n/).flatMap(l=>{const c=l.split(l.includes(';')?';':l.includes('\t')?'\t':',').map(x=>x.replace(/^"|"$/g,'').trim()),num=x=>/^\d+([.,]\d+)?$/.test(x);if(!c.some(num))return [];const n=c.find(x=>x&&!num(x));return n?[{g:'',n,m:[]}]:[];});
+// taladros [fondo, Ø, , a lo largo, a la cara] y ranuras [fondo, ancho, largo entre centros, …, a la cara]: lo que ocupa cada fondo en una pieza
+function xMide(m){const q=m.filter(([t,,d])=>t<3&&d.length>=5&&d[0]>1&&d[0]<200&&d[1]>0&&d[1]<200);if(!q.length)return [];const c=q.reduce((a,b)=>b[2][1]>a[2][1]?b:a)[1],F=new Map();
+  for(const [t,k,d] of q)if(k===c){const f=+d[0].toFixed(1),o=F.get(f)||{f,a:0,x0:1e9,x1:-1e9,y:d[d.length-1]},x=t===1?d[3]:0,l=(t===1?0:d[2])/2+d[1]/2;o.a=Math.max(o.a,d[1]);o.x0=Math.min(o.x0,x-l);o.x1=Math.max(o.x1,x+l);F.set(f,o);}
+  return [...F.values()].map(o=>({f:o.f,a:+o.a.toFixed(1),h:+(o.x1-o.x0).toFixed(1),y:Math.abs(o.y)})).filter(o=>isFinite(o.h)).sort((a,b)=>b.h-a.h);}
+const pla=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const XP=/cerrad|cerroj|picaport|resbal|manill|manivel|pomo|pernio|ocult|embutid|scomp|bross|vici|eclipse|condena|puertas? de paso|\bpaso\b|\bagb\b|\btesa\b|bisagra de libro|tectus|koblenz|anselmi/;
+let XL=[];
+const xDi=t=>{$('xn').textContent=t;};
+function xLista(){const p=pla($('xq').value).split(/\s+/).filter(Boolean),r=p.length?XL.filter(h=>p.every(x=>pla(h.g+' '+h.n).includes(x))):XL.filter(h=>XP.test(pla(h.g+' '+h.n))),v=r.slice(0,20);
+  xDi(!XL.length?'':(p.length?`${r.length} de ${XL.length} con ese nombre.`:r.length?`${XL.length} herrajes en el archivo. Estos ${r.length} parecen de puertas de paso; el resto, buscando.`:`${XL.length} herrajes en el archivo. Ninguno parece de puertas de paso: búscalo por su nombre.`)+(r.length>20?' Salen los 20 primeros.':''));
+  $('xl').replaceChildren(...v.map(h=>{const l=el('li'),t=el('span',xSin(h.n)),b=el('button','Elegir',{type:'button',onclick:()=>xAbre(h)});b.setAttribute('aria-label','Elegir '+h.n);if(h.g)t.append(el('small',h.g.replace(/\\/g,' · ')));l.append(t,b);return l;}));}
+$('xq').oninput=xLista;
+$('xf').onchange=async()=>{const f=$('xf').files[0];if(!f)return;$('xF').hidden=true;XL=[];xDi('Leyendo…');
+  try{const buf=await f.arrayBuffer();let r=leeLib(buf);if(!r.length&&!/\.pb-/i.test(f.name)){let t=new TextDecoder().decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);if(!t.includes('\0'))r=leeCsv(t);}
+    const ya=new Set();XL=r.filter(h=>{const k=pla(h.g+'|'+h.n);return !ya.has(k)&&ya.add(k);});}catch(e){console.error(e);}
+  $('xB').hidden=!XL.length;$('xq').value='';xLista();if(!XL.length)xDi('No encuentro herrajes en ese archivo. Usa FittingHardwares.pb-lib o el .csv de Exportar Herrajes.');$('xf').value='';};
+const xClave=(t,n)=>{let h=5381;for(const c of t+pla(xSin(n)))h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(36);};
+function xAbre(h){
+  const m=xMide(h.m),t0=/cerrad|cerroj|picaport|resbal|condena/.test(pla(h.n+' '+h.g))?'cie':/manill|manivel|pomo/.test(pla(h.n+' '+h.g))?'man':'bis',F=$('xF'),pinta=(t,vi)=>{
+    const ya=HX[xClave(t,h.n)],lei=t==='bis'&&!ya&&m.length?{h:m[0].h,a:m[0].a,f:m[0].f,w0:Math.max(0,+(m[0].y-m[0].a/2).toFixed(1)),r:m[0].a/2,...(m[1]?{h2:m[1].h,a2:m[1].a,f2:m[1].f}:{})}:{};
+    const s=el('select');s.append(...Object.entries(XT).map(([k,[n]])=>new Option(n,k)));s.value=t;s.onchange=()=>pinta(s.value);const ls=el('label','Qué es',{className:'t'});ls.append(s);
+    const cs=XT[t][1].map(([k,n,a,b,v])=>{const l=el('label',n),i=el('input',null,{inputMode:'decimal'}),x=ya?ya[k]:lei[k]>=a&&lei[k]<=b?lei[k]:v;i.value=co(x);l.append(i);return {k,a,b,i,l};});
+    const ok=el('button','Subir al visor',{type:'button',className:'red t',onclick:()=>{let mal=null;const x={t,n:xSin(h.n)};for(const c of cs){const n=parseFloat(c.i.value.replace(',','.')),v=n>=c.a&&n<=c.b;c.i.setAttribute('aria-invalid',!v);const q=c.l.querySelector('.er');q&&q.remove();if(!v){c.l.append(el('span',`De ${c.a} a ${c.b}`,{className:'er'}));mal=mal||c.i;}x[c.k]=n;}
+      if(mal)return mal.focus();
+      if(t==='bis'&&[x.h2,x.a2,x.f2].some(Boolean)&&![x.h2,x.a2,x.f2].every(Boolean)){const c=cs.find(c=>/2$/.test(c.k)&&!x[c.k]);c.i.setAttribute('aria-invalid',true);c.l.append(el('span','Falta, o pon las tres a 0',{className:'er'}));return c.i.focus();}
+      xSube(xClave(t,h.n),x);}});
+    F.replaceChildren(el('b',xSin(h.n)),ls,el('p',t==='man'?'Usa los taladros de roseta: nueca y pasantes. En el 3D sale con una forma genérica.':ya?'Ya está subido: cambia lo que haga falta.':Object.keys(lei).length?'Medidas sacadas del archivo, en mm. Repásalas con el herraje delante.':'El archivo no trae estas medidas: las que salen son de ejemplo. Pon las del herraje, en mm.',{className:'note'}),...cs.map(c=>c.l),ok);F.hidden=false;if(!vi)s.focus();};
+  pinta(h.t||t0,true);F.scrollIntoView({block:'nearest'});}
+// guardar: en este aparato y, con la clave de GitHub de Gestionar, en herrajes/puertas.json para todos
+const xGuarda=f=>{const g=xMios();f(g);try{localStorage.setItem('puertasHerrajes',JSON.stringify(g));}catch(e){}return g;};
+const xApi='https://api.github.com/repos/javierreguera19-dot/visor-muebles/contents/herrajes/',xTok=()=>{try{return localStorage.getItem('ghToken')||'';}catch(e){return '';}};
+async function xRepo(f,vacio,cambia){ // lee, cambia y sube; si otro lo ha tocado a la vez, repite
+  const h={Authorization:'Bearer '+xTok(),Accept:'application/vnd.github+json'};
+  for(let i=0;;i++){const g=await fetch(xApi+f+'?ref=main',{headers:h,cache:'no-store'});if(g.status===401||g.status===403)throw Error('La clave de GitHub no vale.');if(!g.ok&&g.status!==404)throw Error('GitHub respondió '+g.status+'.');
+    const j=g.ok?await g.json():null,d=j?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0)))):vacio;if(await cambia(d)===false)return;
+    const r=await fetch(xApi+f,{method:'PUT',headers:h,body:JSON.stringify({message:'Visor: herrajes/'+f,branch:'main',sha:j?j.sha:undefined,content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d,null,1))))})});
+    if(r.ok)return;if(r.status!==409||i>2)throw Error('GitHub respondió '+r.status+'.');}}
+async function xPublica(){
+  const pend=xMios().pend.filter(k=>k in HX);if(!pend.length)return true;if(!xTok())return false;
+  const van=Object.fromEntries(pend.map(k=>[k,HX[k]]));
+  await xRepo('puertas.json',{},d=>{Object.assign(d,van);});
+  xGuarda(g=>{g.pend=g.pend.filter(k=>!(k in van)||HX[k]!==van[k]);});
+  // los que no tienen ficha se apuntan para que se les cree, como los de los muebles
+  const L=await fetch('herrajes/lista.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(L)await xRepo('pendientes.json',[],d=>{const p=n=>pla(xSin(n)),nu=Object.values(van).filter(x=>!L.some(h=>[h.n,...(h.var||[]).map(v=>v[0]),...(h.al||[])].some(y=>p(y)===p(x.n)))&&!d.some(y=>p(y.n)===p(x.n)));if(!nu.length)return false;d.push(...nu.map(x=>({n:x.n,ref:'',m:'puertas de paso',puerta:x})));}).catch(e=>console.warn('Fichas:',e));
+  return true;}
+async function xSube(k,x){
+  if(!xPon(k,x))return xDi('No se ha podido guardar: revisa las medidas.');
+  xGuarda(g=>{g.x[k]=HX[k];if(!g.pend.includes(k))g.pend.push(k);});xOps();
+  if(x.t==='man'&&!CIE[S.cie].man.includes(k))S.cie='polaris';S[x.t]=k;$('xF').hidden=true;xPinta();todo();
+  const q=`«${x.n}» puesto en ${nombre(S,P.indexOf(S))}. `;xDi(q+'Subiendo…');$('xn').scrollIntoView({block:'nearest'});
+  try{xDi(q+(await xPublica()?'Subido al visor: en los demás aparatos sale en 1 o 2 minutos.':'Solo está en este aparato: para subirlo, pega la clave de GitHub en el visor, en Gestionar, y vuelve a abrir esta página.'));}catch(e){xDi(q+'No se ha podido subir: '+e.message+' Se vuelve a intentar al abrir esta página.');}}
+function xPinta(){const ks=Object.keys(HX);$('xM').hidden=!ks.length;$('xT').replaceChildren(...ks.map(k=>{const x=HX[k],l=el('li'),t=el('span',x.n),b=el('button','Quitar',{type:'button',onclick:()=>xBorra(k)}),c=el('button','Cambiar',{type:'button',onclick:()=>xAbre({g:'',n:x.n,m:[],t:x.t})});t.append(el('small',XT[x.t][0]));b.setAttribute('aria-label','Quitar '+x.n);c.setAttribute('aria-label','Cambiar '+x.n);l.append(t);if(XT[x.t][1].length)l.append(c);l.append(b);return l;}));}
+async function xBorra(k){const x=HX[k],d=P.find(d=>xUsa(d).includes(k));if(d)return xDi(`«${x.n}» está puesto en ${nombre(d,P.indexOf(d))}: cámbialo allí antes de quitarlo.`);
+  const sin=xMios().pend.includes(k);if(!sin&&!xTok())return xDi('Para quitarlo del visor hace falta la clave de GitHub en este aparato.');
+  try{if(!sin||xTok())await xRepo('puertas.json',{},d=>{if(!(k in d))return false;delete d[k];});xQuita(k);xGuarda(g=>{delete g.x[k];g.pend=g.pend.filter(q=>q!==k);});xOps();xPinta();todo();xDi(`Quitado «${x.n}».`);}catch(e){xDi('No se ha podido quitar: '+e.message);}}
+// al abrir: los del visor, más los que falten por subir y los que ya estén puestos en alguna puerta
+async function xTrae(){
+  // con clave se lee de GitHub, que va por delante de la web uno o dos minutos
+  const t=xTok(),d=await (t?fetch(xApi+'puertas.json?ref=main',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github.raw+json'},cache:'no-store'}):fetch('herrajes/puertas.json',{cache:'no-cache'})).then(r=>r.ok?r.json():r.status===404?{}:null).catch(()=>null);
+  if(d&&typeof d==='object'){const usa=new Set(P.flatMap(xUsa)),{pend}=xMios();for(const k of Object.keys(HX))if(!(k in d)&&!usa.has(k)&&!pend.includes(k))xQuita(k);for(const k in d)if(!pend.includes(k)&&!(recibido&&usa.has(k)))xPon(k,d[k]);
+    xGuarda(g=>{const x={};for(const k in HX)if(!recibido||k in d||k in g.x)x[k]=HX[k];g.x=x;});xOps();xPinta();todo();}
+  if(xMios().pend.length&&xTok())try{await xPublica();}catch(e){console.warn('Herrajes sin subir:',e);}}
 
 // ---------- hoja de taller ----------
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -440,11 +550,11 @@ function arranca(){
     }
   }
   function herrajes(ho,ce,mad,mad2){
-    const {W,T}=S,b=D.b,ocu=!b.eje,s=.4,v=D.v,c=D.c;
+    const {W,T}=S,b=D.b,ocu=!b.eje,wb=b.w0+b.a/2,s=.4,v=D.v,c=D.c;
     brazos=[];
     for(const y of D.bv){
-      if(ocu){for(const [p,l,u,d] of[[ho,'B',0,-1],[ce,'C',-J,1]]){pon(p,ex(rr(22.8,114.8,11.4),2),M.niq,l,u+d*s,y,16.5);pon(p,ex(rr(17.6,58,5),1),M.neg,l,u+d*(s+.3),y,16.5,0);for(const q of[-51,51])tor(p,l,u+d*(s+.2),y+q,16.5);}
-        for(const z of[-19,-6.5,6.5,19]){const q=new THREE.Mesh(new THREE.BoxGeometry(11,11.5,1),M.ace);q.castShadow=true;ce.add(q);brazos.push([q,y+z]);}}
+      if(ocu){for(const [p,l,u,d] of[[ho,'B',0,-1],[ce,'C',-J,1]]){pon(p,ex(rr(b.a-.2,b.h-.2,b.j[0].r-.1),2),M.niq,l,u+d*s,y,wb);pon(p,ex(rr(b.a*.765,b.h/2,Math.min(5,b.a/4)),1),M.neg,l,u+d*(s+.3),y,wb,0);for(const q of[-1,1])tor(p,l,u+d*(s+.2),y+q*b.h*.443,wb);}
+        for(const z of[-19,-6.5,6.5,19].map(z=>z*b.h/115)){const q=new THREE.Mesh(new THREE.BoxGeometry(Math.min(11,b.a*.48),b.h*.1,1),M.ace);q.castShadow=true;ce.add(q);brazos.push([q,y+z]);}}
       else{const [e,r]=b.eje,h=b.h/2;for(const [p,l,u,d] of[[ho,'B',0,-1],[ce,'C',-J,1]]){pon(p,ex(rr(b.a-1,b.h-.6,b.j[0].r),1),M.ace,l,u+d*s,y,b.a/2);for(const [a,z] of[[b.a*.38,h*.7],[b.a*.7,h*.28],[b.a*.7,-h*.28],[b.a*.38,-h*.7]])tor(p,l,u+d*(s+.2),y+z,a);}
         ci(ce,M.ace,r,b.h,-J/2,y,-e);for(const q of[-1,1])ci(ce,M.ace,r*.8,3,-J/2,y+q*(h+1.5),-e);cj(ce,M.ace,-J/2-1,-J/2+1,y-h,y+h,-e,.6);}
     }
@@ -461,7 +571,7 @@ function arranca(){
       const z=x=>w+d*x; // sale x mm de la cara
       if(D.m.ros){
         ci(ho,M.niq,26,5,u,v,z(2.5),'z');
-        if(S.man==='flat'){ci(ho,M.niq,10.5,54,u,v,z(31),'z');cj(ho,M.niq,u-121.5,u+13.5,v-12.5,v+12.5,Math.min(z(54),z(66)),Math.max(z(54),z(66)));}
+        if(S.man==='flat'||S.man in HX){ci(ho,M.niq,10.5,54,u,v,z(31),'z');cj(ho,M.niq,u-121.5,u+13.5,v-12.5,v+12.5,Math.min(z(54),z(66)),Math.max(z(54),z(66)));}
         if(S.man==='plane'){ci(ho,M.niq,10,46,u,v,z(26),'z');pon(ho,ex(rr(136,30,14.8),8),M.niq,l,u-53,v,z(54));}
         if(S.man==='sena'){const q=new THREE.CatmullRomCurve3([[0,5],[0,34],[-1,46],[-8,50],[-22,50.3],[-130,50.3]].map(([a,x])=>new THREE.Vector3(u+a,v,-z(x))),false,'catmullrom',.2),g=new THREE.Mesh(new THREE.TubeGeometry(q,60,9.5,24),M.ace);g.castShadow=true;ho.add(g);ci(ho,M.ace,9.5,.6,u-130,v,z(50.3),'x');}
       }
@@ -498,7 +608,7 @@ function arranca(){
   }
   function pon3(){ // gira la hoja y estira los brazos de la bisagra oculta
     hojaG.rotation.y=-ang*Math.PI/180;const a=ang*Math.PI/180;
-    brazos.forEach(([q,y],i)=>{const s=i%2?4:-4,A=new THREE.Vector2(-J,-(16.5+s)),dx=-ej[0]+0,dz=ej[1]-(16.5-s),B=new THREE.Vector2(ej[0]+dx*Math.cos(a)-dz*Math.sin(a),-ej[1]+dx*Math.sin(a)+dz*Math.cos(a)),L=A.distanceTo(B);
+    brazos.forEach(([q,y],i)=>{const s=(i%2?4:-4)*Math.min(1,D.b.a/23),wb=D.b.w0+D.b.a/2,A=new THREE.Vector2(-J,-(wb+s)),dx=-ej[0]+0,dz=ej[1]-(wb-s),B=new THREE.Vector2(ej[0]+dx*Math.cos(a)-dz*Math.sin(a),-ej[1]+dx*Math.sin(a)+dz*Math.cos(a)),L=A.distanceTo(B);
       q.scale.z=L+6;q.position.set((A.x+B.x)/2,y,(A.y+B.y)/2);q.rotation.y=Math.atan2(B.x-A.x,B.y-A.y);});
     if(raiz)raiz.updateMatrixWorld(true);otra();
   }
@@ -528,7 +638,7 @@ function arranca(){
   cam.aspect=caj.clientWidth/caj.clientHeight;cam.updateProjectionMatrix();
   tres={monta};monta();ang=0;encuadra('toda',true);new ResizeObserver(mide).observe(caj);mide();
 }
-todo();
+xPinta();todo();xTrae();
 guion('build/three.min.js').then(()=>guion('examples/js/controls/OrbitControls.js')).then(arranca).catch(e=>{console.error(e);const c=$('carga');if(c)c.textContent='No se ha podido cargar el 3D. Comprueba la conexión y recarga la página.';});
 }
 </script>
