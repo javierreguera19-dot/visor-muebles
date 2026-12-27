@@ -305,7 +305,7 @@ function arranca(){
   function monta(){
     if(raiz){es.remove(raiz);raiz.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
     const {W,H,T,hs}=S,F=modo==='F',mad=hechos[S.aca]=hechos[S.aca]||ACA[S.aca](),mh=F?M.vH:mad,mc=F?M.vC:mad,iz=S.mano==='izq'?1:-1;
-    raiz=new THREE.Group();raiz.scale.set(.001*iz,.001,.001);raiz.position.x=-W/2*.001*iz;
+    sol.castShadow=!F;raiz=new THREE.Group();raiz.scale.set(.001*iz,.001,.001);raiz.position.x=-W/2*.001*iz;
     const ce=new THREE.Group();ce.position.y=hs;raiz.add(ce); // v=0 es el canto de abajo de la hoja
     const eje=new THREE.Group();ej=[-J/2,D.b.eje?-D.b.eje[0]:0];eje.position.set(ej[0],hs,-ej[1]);raiz.add(eje);hojaG=eje;
     const ho=new THREE.Group();ho.position.set(-ej[0],0,ej[1]);eje.add(ho);
