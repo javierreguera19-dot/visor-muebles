@@ -145,10 +145,7 @@ body:not(.ed) #galG .dl{display:none}
 #mon .pie{background:#fff;border-top:3px solid var(--acc);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
 #monX{margin:0 0 6px;font-weight:500;line-height:1.25;min-height:2.5em;display:flex;align-items:center}
 #mon .pie div{display:flex;gap:12px;align-items:center}#monP{width:52px;padding:0}#monR{flex:1;padding:0;border:0;background:none;accent-color:var(--acc)}
-#can{position:absolute;left:max(4vw,16px,env(safe-area-inset-left,0px));bottom:44px;z-index:3;width:min(300px,calc(100% - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:auto}
-#can iframe{display:block;width:100%;height:200px;border:0;background:#000}
-#can div{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;font-size:14px;line-height:1.25}#can a{color:inherit;flex:1}
-#galB+#canB[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#miL{display:grid;place-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-weight:500;cursor:pointer}#miL:focus-within{outline:3px solid var(--acc);outline-offset:2px}#miF{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 #intro{position:fixed;inset:0;z-index:20;background:#c8c6be;transition:opacity .5s}
 #intro.off{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block}
@@ -157,14 +154,46 @@ body:not(.ed) #galG .dl{display:none}
 </style>
 </head>
 <body>
+<script>
+// Copia propia de la canción para la intro y los renders. Se queda en este aparato (IndexedDB): ni se sube ni la oyen los demás.
+// Solo se guarda el trozo que suena: 24 s desde MI_INICIO.
+const MI_INICIO=129,MI_DUR=24;
+const miCancion=(()=>{
+  let b=null,A=null;
+  const db=(modo,fn)=>new Promise((ok,ko)=>{const o=indexedDB.open('visor-musica',1);o.onupgradeneeded=()=>o.result.createObjectStore('c');o.onerror=()=>ko(o.error);
+    o.onsuccess=()=>{const d=o.result,t=d.transaction('c',modo),q=fn(t.objectStore('c'));t.oncomplete=()=>{d.close();ok(q.result);};t.onerror=t.onabort=()=>{d.close();ko(t.error);};};});
+  const monta=g=>{if(!g)return null;const x=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,g.sr).createBuffer(g.c.length,g.c[0].length,g.sr);
+    g.c.forEach((c,i)=>{const d=x.getChannelData(i);for(let j=0;j<c.length;j++)d[j]=c[j]/32767;});return x;};
+  const lista=Promise.resolve().then(()=>db('readonly',s=>s.get('mi'))).then(g=>{b=monta(g);}).catch(()=>{});
+  return {
+    lista,get b(){return b;},
+    async guarda(file){
+      const x=await new Promise(async(ok,ko)=>{try{new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100).decodeAudioData(await file.arrayBuffer(),ok,ko);}catch(e){ko(e);}});
+      const sr=x.sampleRate,i0=x.duration>MI_INICIO+8?MI_INICIO*sr:0,n=Math.min(MI_DUR*sr,x.length-i0),c=[]; // un archivo ya recortado suena desde el principio
+      let pico=.01;for(let k=0;k<Math.min(2,x.numberOfChannels);k++){const d=x.getChannelData(k).subarray(i0,i0+n);for(const v of d)pico=Math.max(pico,Math.abs(v));c.push(d);}
+      const g={sr,c:c.map(d=>Int16Array.from(d,v=>v/pico*.89*32767))};await db('readwrite',s=>s.put(g,'mi'));b=monta(g);return i0>0;
+    },
+    async quita(){await db('readwrite',s=>s.delete('mi'));b=null;},
+    // suena ya o, si el navegador no deja, en el primer toque. Devuelve cómo pararla.
+    suena(){
+      const T=['touchend','click','keydown'];let src=null,g=null,fin=false;
+      try{A=A||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return ()=>{};}
+      const va=()=>{if(fin||src||A.state!=='running')return;g=A.createGain();g.gain.value=.7;src=A.createBufferSource();src.buffer=b;src.connect(g);g.connect(A.destination);src.start();quita();};
+      const toque=()=>{A.resume().then(va).catch(()=>{});},quita=()=>T.forEach(t=>removeEventListener(t,toque));
+      T.forEach(t=>addEventListener(t,toque));toque();
+      return ()=>{fin=true;quita();if(src)try{g.gain.setValueAtTime(.7,A.currentTime);g.gain.linearRampToValueAtTime(0,A.currentTime+.5);src.stop(A.currentTime+.55);}catch(e){}};
+    }
+  };
+})();
+</script>
 <div id="intro" hidden><video playsinline preload="auto"></video><button type="button" class="skip">Saltar</button></div>
 <script>
 // Vídeo de lanzamiento. No sale al entrar por el QR de una pieza (#m…-p… / #m…-n…).
 (()=>{
   const box=document.getElementById('intro'),v=box.querySelector('video');
   if(/^#m[A-Za-z0-9]+-[pn]/.test(location.hash)){box.remove();return;}
-  let done=false;
-  const end=()=>{if(done)return;done=true;v.muted=true;clearTimeout(guard);box.classList.add('off');setTimeout(()=>box.remove(),550);};
+  let done=false,calla=()=>{};
+  const end=()=>{if(done)return;done=true;v.muted=true;calla();clearTimeout(guard);box.classList.add('off');setTimeout(()=>box.remove(),550);};
   let guard=setTimeout(end,4000); // si no arranca en 4 s, directo al visor
   v.addEventListener('playing',()=>{clearTimeout(guard);guard=setTimeout(end,(v.duration||9)*1000+3000);},{once:true});
   v.addEventListener('ended',end);v.addEventListener('error',end);
@@ -179,13 +208,18 @@ body:not(.ed) #galG .dl{display:none}
     if(done)return callar();
     v.muted=false;play().then(()=>{if(!v.muted)callar();},()=>{if(!done){v.muted=true;play().catch(end);}});
   }
-  play().catch(e=>{
+  const conTechno=()=>play().catch(e=>{
     if(done)return;
     if(e.name!=='NotAllowedError')throw e;
     v.muted=true;
     TOQUES.forEach(t=>addEventListener(t,suena));
     return play();
   }).catch(end);
+  Promise.race([miCancion.lista,new Promise(k=>setTimeout(k,600))]).then(()=>{
+    if(done)return;
+    if(!miCancion.b)return conTechno();
+    v.muted=true;calla=miCancion.suena();return play().catch(end); // con copia propia, el vídeo va mudo y suena ella
+  });
 })();
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -195,7 +229,6 @@ body:not(.ed) #galG .dl{display:none}
   <select id="model" aria-label="Mueble"></select>
   <button id="scan" class="red">Escanear</button>
   <button id="galB">Renders</button>
-  <button id="canB" aria-expanded="false" aria-controls="can">Música</button>
   <button id="manage" hidden>Gestionar</button>
   <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html">Etiquetas</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="puertas.html">Puertas</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
 </header>
@@ -227,7 +260,6 @@ body:not(.ed) #galG .dl{display:none}
     <div><label for="ajFov"><b>Campo de visión</b> <output id="ajFovN" for="ajFov"></output></label><input id="ajFov" type="range" min="20" max="70" step="1"></div>
     <div class="pie"><button id="ajR">Restablecer</button><button id="ajX" class="pri">Cerrar</button></div>
   </div>
-  <section id="can" aria-label="Música" hidden><div><a id="canA" target="_blank" rel="noopener"></a><button id="canX">Cerrar</button></div></section>
   <button id="recX" aria-label="Salir del recorrido" hidden>×</button>
   <div id="empty" hidden>
     <h2>Aún no hay muebles</h2>
@@ -292,6 +324,7 @@ body:not(.ed) #galG .dl{display:none}
     <div class="box">
       <h3>4 · Render de montaje <span id="rNom"></span></h3>
       <div class="row"><button id="rVer" class="pri">Ver render</button><button id="rDl">Descargar</button><button id="rReset">Colores automáticos</button><label class="row" style="min-height:44px"><input id="rScan" type="checkbox" style="min-height:0;width:20px;height:20px"> Mostrarlo al escanear sus pegatinas</label><label class="row" style="min-height:44px">Música <select id="rMus"></select></label></div>
+      <div class="row" style="margin-top:10px"><label id="miL"><input id="miF" type="file" accept="audio/*,.mp3,.m4a,.wav,.aif,.aiff,.flac">Cargar mi canción</label><button id="miQ" hidden>Quitar mi canción</button><span id="miT" class="note" role="status" style="flex:1 1 220px"></span></div>
       <div id="rCols" class="row"></div>
       <p class="note" id="rNote">Se crea solo al guardar un mueble. Los colores salen del material de la lista de corte; sin ella, elige aquí el del cuerpo y el de los frentes.</p>
     </div>
@@ -920,11 +953,11 @@ let rToque=0;
 for(const t of ['touchend','click'])addEventListener(t,()=>{if(!rAudio||rAudio.state==='running')return;rAudio.resume().catch(()=>{});if(rNow&&!rToque&&rCfg().mus!=='no')rToque=performance.now();},true);
 const rSuena=A=>new Promise(ok=>{const f=()=>{if(A.state!=='running')return;A.removeEventListener('statechange',f);ok();};A.addEventListener('statechange',f);f();});
 // música del render: techno si el mueble no tiene otra elegida
-const RMUS=[['techno','Techno'],['jazz','Jazz café'],['acustica','Acústica'],['elegante','Elegante'],['piano','Piano'],['moderna','Moderna'],['no','Sin música']],rMusB={};
-function rMusCarga(k='techno'){if(!rAudio||k==='no'||!RMUS.some(m=>m[0]===k))return Promise.resolve(null);
+const RMUS=[['techno','Mi canción o techno'],['jazz','Jazz café'],['acustica','Acústica'],['elegante','Elegante'],['piano','Piano'],['moderna','Moderna'],['no','Sin música']],rMusB={};
+function rMusCarga(k='techno',graba=!!rSal){if(k==='techno'&&miCancion.b&&!graba)return Promise.resolve(miCancion.b); // la copia propia no va en los vídeos descargados
+  if(!rAudio||k==='no'||!RMUS.some(m=>m[0]===k))return Promise.resolve(null);
   return rMusB[k]=rMusB[k]||fetch('musica/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,ko)=>rAudio.decodeAudioData(b,ok,ko))).catch(()=>{delete rMusB[k];return null;});}
 function musica(dur){ // empieza con el render y se apaga al terminar; devuelve cómo cortarla antes
-  if(rCfg().mus!=='no')cancionPausa(); // que no suenen las dos a la vez
   rSonido();rToque=0;const A=rAudio,ini=performance.now();let g=null,src=null,fuera=false;if(!A)return ()=>{};
   Promise.all([rMusCarga(rCfg().mus),rSuena(A)]).then(([b])=>{const q=dur-(performance.now()-ini)/1000;if(fuera||!b||q<1)return;
     const t=A.currentTime;g=A.createGain();g.gain.setValueAtTime(.7,t);g.gain.setValueAtTime(.7,t+q-1);g.gain.linearRampToValueAtTime(0,t+q);
@@ -1122,7 +1155,7 @@ $('dlI').addEventListener('click',()=>dImg&&guardaArchivo(dImg));
 $('dlV').addEventListener('click',async()=>{
   if(dVid)return guardaArchivo(dVid);
   rSonido();const id=dId,n=dN,nom=$('dlT').textContent;$('dlV').disabled=true;$('dlV').textContent='Grabando…';
-  const G=grabador();let b=null;try{const d=await datosDe(id);if(S.cur!==id)await open(id);else select(-1);if(S.data===d){await rMusCarga(rCfg().mus);b=await playRender(-1,0,G);}}catch(e){}
+  const G=grabador();let b=null;try{const d=await datosDe(id);if(S.cur!==id)await open(id);else select(-1);if(S.data===d){await rMusCarga(rCfg().mus,true);b=await playRender(-1,0,G);}}catch(e){}
   if(n!==dN)return;$('dlV').disabled=false;
   if(!b||!b.size){$('dlV').textContent='Crear vídeo';$('dlN').textContent='El vídeo no se ha creado. Déjalo terminar sin tocar la pantalla.';return;}
   const mp4=/mp4/.test(b.type);dVid=new File([b],archivo(nom)+(mp4?'.mp4':'.webm'),{type:b.type.split(';')[0]});
@@ -1133,18 +1166,11 @@ $('dlX').addEventListener('click',dlFin);
 $('dlbox').addEventListener('click',e=>{if(e.target.id==='dlbox')dlFin();});
 $('rDl').addEventListener('click',()=>S.cur&&S.cur!=='demo'&&descargar(S.cur));
 $('galB').addEventListener('click',galeria);
-// Canción con el reproductor oficial de YouTube: el audio no está en esta web. Para cambiarla: id del vídeo, título y segundo de inicio.
-const CANCION={id:'XVvaBNIqMpM',t:'We Do What We Want, Alan Fitzpatrick',s:129};
-function cancion(abrir){
-  const c=$('can'),f=c.querySelector('iframe');$('canB').setAttribute('aria-expanded',abrir);c.hidden=!abrir;
-  if(!abrir){if(f)f.remove();return;}
-  if(f)return;
-  $('canA').textContent=CANCION.t;$('canA').href='https://www.youtube.com/watch?v='+CANCION.id+'&t='+CANCION.s+'s';
-  const n=document.createElement('iframe');n.title=CANCION.t;n.allow='autoplay; encrypted-media; picture-in-picture';n.referrerPolicy='strict-origin-when-cross-origin';
-  n.src='https://www.youtube.com/embed/'+CANCION.id+'?start='+CANCION.s+'&autoplay=1&playsinline=1&rel=0&enablejsapi=1&loop=1&playlist='+CANCION.id+'&origin='+encodeURIComponent(location.origin);c.prepend(n);
-}
-function cancionPausa(){const f=$('can').querySelector('iframe');if(f)f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}','https://www.youtube.com');}
-$('canB').addEventListener('click',()=>cancion($('can').hidden));$('canX').addEventListener('click',()=>{cancion(false);$('canB').focus();});
+const miPinta=t=>{$('miT').textContent=t||(miCancion.b?'Tu copia suena en la intro y los renders de este aparato.':'Suena en la intro y los renders, solo en este aparato.');$('miL').hidden=!!miCancion.b;$('miQ').hidden=!miCancion.b;};
+miCancion.lista.then(()=>miPinta());
+$('miF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;miPinta('Preparando…');
+  try{const desde=await miCancion.guarda(f);miPinta(desde?'Lista, desde 2:09. Suena en la intro y los renders.':'Lista. El archivo es corto: suena desde el principio.');}catch(x){miPinta('No se pudo leer. Usa un MP3 o M4A sin protección.');}});
+$('miQ').addEventListener('click',async()=>{try{await miCancion.quita();miPinta();}catch(x){miPinta('No se pudo quitar.');}});
 $('galX').addEventListener('click',()=>$('gal').hidden=true);
 $('rendX').addEventListener('click',()=>rNow&&rNow());
 $('rend').addEventListener('click',()=>{if(rNow&&!(rToque&&performance.now()-rToque<700))rNow();});
