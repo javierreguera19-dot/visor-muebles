@@ -170,7 +170,7 @@ body:not(.ed) #galG .dl{display:none}
   v.addEventListener('ended',end);v.addEventListener('error',end);
   box.querySelector('.skip').addEventListener('click',end);
   addEventListener('keydown',e=>{if(e.key==='Escape')end();});
-  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.src=cual+'.mp4?v=3';
+  const cual='video/intro-'+(innerHeight>innerWidth?'vertical':'horizontal');v.src=cual+'.mp4?v=4';
   box.hidden=false;
   try{navigator.audioSession.type='playback';}catch(e){} // iPhone: que suene aunque esté en silencio
   // Arranca solo y con música. Si el navegador no la deja sonar sin tocar la pantalla, la música entra al primer toque.
@@ -919,9 +919,9 @@ function rSonido(){try{rAudio=rAudio||new (window.AudioContext||window.webkitAud
 let rToque=0;
 for(const t of ['touchend','click'])addEventListener(t,()=>{if(!rAudio||rAudio.state==='running')return;rAudio.resume().catch(()=>{});if(rNow&&!rToque&&rCfg().mus!=='no')rToque=performance.now();},true);
 const rSuena=A=>new Promise(ok=>{const f=()=>{if(A.state!=='running')return;A.removeEventListener('statechange',f);ok();};A.addEventListener('statechange',f);f();});
-// música del render: jazz si el mueble no tiene otra elegida
-const RMUS=[['jazz','Jazz café'],['acustica','Acústica'],['elegante','Elegante'],['piano','Piano'],['moderna','Moderna'],['no','Sin música']],rMusB={};
-function rMusCarga(k='jazz'){if(!rAudio||k==='no'||!RMUS.some(m=>m[0]===k))return Promise.resolve(null);
+// música del render: techno si el mueble no tiene otra elegida
+const RMUS=[['techno','Techno'],['jazz','Jazz café'],['acustica','Acústica'],['elegante','Elegante'],['piano','Piano'],['moderna','Moderna'],['no','Sin música']],rMusB={};
+function rMusCarga(k='techno'){if(!rAudio||k==='no'||!RMUS.some(m=>m[0]===k))return Promise.resolve(null);
   return rMusB[k]=rMusB[k]||fetch('musica/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,ko)=>rAudio.decodeAudioData(b,ok,ko))).catch(()=>{delete rMusB[k];return null;});}
 function musica(dur){ // empieza con el render y se apaga al terminar; devuelve cómo cortarla antes
   if(rCfg().mus!=='no')cancionPausa(); // que no suenen las dos a la vez
@@ -1285,7 +1285,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&tour)tour.fin();});
 async function pegatina(k){select(-1,true);if(rCfg().scan!==false)await playRender(k);if(k>=0&&S.data&&S.data.pieces[k]){select(k);reajusta(()=>detalle(true));}} // con la ficha abierta, para marcar el avance
 function rAdmin(){
   cAdmin();
-  const ok=S.data&&S.cur&&S.cur!=='demo',ed=$('rCols');$('rVer').disabled=!S.data;$('rScan').disabled=$('rReset').disabled=!ok;$('rScan').checked=rCfg().scan!==false;$('rMus').disabled=!ok;$('rMus').value=rCfg().mus||'jazz';
+  const ok=S.data&&S.cur&&S.cur!=='demo',ed=$('rCols');$('rVer').disabled=!S.data;$('rScan').disabled=$('rReset').disabled=!ok;$('rScan').checked=rCfg().scan!==false;$('rMus').disabled=!ok;$('rMus').value=rCfg().mus||'techno';
   ed.replaceChildren();$('rNom').textContent=$('curName').textContent;if(!ok)return;
   const ks=new Set();let suelo=false;S.data.pieces.forEach(pc=>{const t=rTipo(pc,bbx(pc));if(!t.st)ks.add(rKey(pc,t));});
   [...ks,'Suelo','Paredes'].forEach(k=>{const l=document.createElement('label'),i=document.createElement('input');i.type='color';i.value=rColor(k).c;
