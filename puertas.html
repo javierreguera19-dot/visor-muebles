@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Puertas de paso</title>
-<meta name="claude:search" content="Configurador de puertas de paso para carpintería. Se eligen medidas, bisagra, cierre y manilla; se ve la puerta en 3D con sus fresados y sale una hoja de taller con posiciones y medidas para hoja y cerco. Admite varias puertas por obra, resumen de herrajes, despiece y envío por WhatsApp con un enlace. Página clara, con un visor 3D grande y planos acotados.">
+<meta name="claude:search" content="Configurador de puertas de paso para carpintería. Se eligen medidas, bisagra, cierre y manilla; se ve la puerta en 3D con sus fresados y sale una hoja de taller con posiciones y medidas para hoja y marco. Admite varias puertas por obra, resumen de herrajes, despiece y envío por WhatsApp con un enlace. Página clara, con un visor 3D grande y planos acotados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -106,13 +106,12 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
   <label class="t">Margen sin rayar en los cantos<input id="rm" inputmode="decimal"></label></div>
   <button type="button" id="igualA" style="grid-column:1/-1">Poner este acabado y estas rayas en todas</button>
  </fieldset>
- <fieldset><legend>Cerco y guarnición</legend>
-  <label>Grueso del cerco<input id="cg" inputmode="decimal"></label><label>Ancho del cerco<input id="cf" inputmode="decimal"></label>
+ <fieldset><legend>Guarnición</legend>
   <label class="ck" style="grid-column:1/-1"><input type="checkbox" id="gu">Con guarnición en las dos caras</label>
   <div id="dG" style="display:contents"><label>Grueso a los lados<input id="gl" inputmode="decimal"></label><label>Grueso arriba<input id="ga" inputmode="decimal"></label>
   <label>Ancho<input id="gw" inputmode="decimal"></label><label>Largo de más para cortar<input id="gm" inputmode="decimal"></label></div>
   <p class="note" id="gT"></p>
-  <button type="button" id="igualG" style="grid-column:1/-1">Poner este cerco y guarnición en todas</button>
+  <button type="button" id="igualG" style="grid-column:1/-1">Poner esta guarnición en todas</button>
  </fieldset>
  <fieldset><legend>Bisagras</legend>
   <label class="t">Modelo<select id="bis"></select></label>
@@ -129,16 +128,16 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
 </form>
 </div>
 <section id="sum"><div class="cab"><div><h2 id="sT"></h2><p id="sN" style="margin:0"></p></div><button type="button" class="nopr" id="imp">Imprimir todas</button></div>
- <table id="tS"><thead><tr><th>Puerta</th><th>Hoja</th><th>Acabado</th><th>Bisagras</th><th>Unidades</th><th>Hueco del cerco</th></tr></thead><tbody></tbody></table>
+ <table id="tS"><thead><tr><th>Puerta</th><th>Hoja</th><th>Acabado</th><th>Bisagras</th><th>Unidades</th><th>Hueco del marco</th></tr></thead><tbody></tbody></table>
  <h3>Herrajes que hacen falta</h3><ul id="tot"></ul>
  <h3>Despiece</h3><table id="tD"><thead><tr><th>Pieza</th><th>Unidades</th><th>Largo</th><th>Ancho</th><th>Grueso</th><th>Acabado</th></tr></thead><tbody></tbody></table>
- <p class="note" id="nD" style="margin-top:8px">La guarnición ya lleva el largo de más para cortar en obra. Hoja y cerco van a medida exacta, sin la tira de tope.</p></section>
+ <p class="note" id="nD" style="margin-top:8px">La guarnición ya lleva el largo de más para cortar en obra. La hoja va a medida exacta.</p></section>
 <section id="hoja">
  <div class="cab"><div><h2 id="tit">Hoja de taller</h2><p id="res" style="margin:0"></p></div></div>
  <div class="pl"><figure><figcaption>Hoja, vista desde el lado al que abre</figcaption><div id="alz"></div></figure><div id="dets"></div></div>
  <h3>Fresados en la hoja</h3><table id="tH"><thead><tr><th>Fresado</th><th>Alto × ancho × fondo</th><th>Situación</th><th>Centro desde arriba</th><th>Desde abajo</th></tr></thead><tbody></tbody></table>
  <h3 id="hR">Rayas</h3><table id="tR"><thead><tr><th>Rayas</th><th>Largo × ancho × fondo</th><th>Ejes</th><th>Van</th><th>Caras</th></tr></thead><tbody></tbody></table>
- <h3>Fresados en el cerco</h3><table id="tC"><thead><tr><th>Fresado</th><th>Alto × ancho × fondo</th><th>Situación</th><th>Centro desde el cabezal</th><th>Desde el suelo</th></tr></thead><tbody></tbody></table>
+ <h3>Fresados en el marco</h3><table id="tC"><thead><tr><th>Fresado</th><th>Alto × ancho × fondo</th><th>Situación</th><th>Centro desde el cabezal</th><th>Desde el suelo</th></tr></thead><tbody></tbody></table>
  <p class="note" style="margin-top:14px;max-width:80ch">Medidas en mm. El fondo se mide desde la superficie, con el rebaje de la pletina incluido. Las cotas con ≈ no salen en el catálogo: mide el herraje antes de cortar.</p>
 </section>
 <div id="todas"></div>
@@ -161,6 +160,7 @@ const CIE={
  touch:{n:'Retención magnética AGB Touch',fr:{h:196,a:18,f:3,r:9,z:0},ca:{h:131,a:16,f:26,r:8,z:0},cdo:{z:0,j:[{n:'pletina',h:112,a:22,f:2.5,r:11,ap:1},{n:'caja',h:98,a:16,f:18.5,r:8,ap:1}]},man:['tirador','zero']}};
 const MAN={flat:{n:'Tesa Flat, roseta Ø52',ros:1},plane:{n:'Tesa Plane, roseta Ø52',ros:1},sena:{n:'Tesa Sena, roseta Ø52',ros:1},wave:{n:'Oculta AGB Wave',t:[38,60],E:[50,60]},zero:{n:'Oculta AGB Zero',t:[36,60]},tirador:{n:'Tirador fijo Tesa Ø30'}};
 const LIM={W:[400,1200],H:[1500,2800],T:[30,60],bA:[80,600],bB:[80,600],alt:[700,1300],hs:[0,30],ud:[1,99],rv:[0,20],rh:[0,20],rvp:[1,1200],rvs:[2,1200],rhp:[1,2800],rhs:[2,2800],ra:[1,60],rf:[1,15],rm:[0,500],gl:[5,40],ga:[5,40],gw:[30,200],gm:[0,500],cg:[15,80],cf:[50,500]},INT=['ud','rv','rh'];
+// cg y cf ya no se usan: siguen aquí porque van en los enlaces enviados
 const BASE={nom:'',ud:1,W:725,H:2030,T:40,mano:'izq',int:'620',aca:'roble',bis:'eclipse',nb:'0',bA:200,bB:200,cie:'polaris',man:'flat',E:'50',L:'300',con:false,alt:1050,hs:7,acb:'',acc:'',acr:'',rv:0,rh:0,rvr:'igual',rhr:'igual',rvp:100,rvs:100,rhp:300,rhs:300,rx:'enteras',ra:8,rf:3,rp:'v',rc:'dos',rm:0,gu:true,gl:12,ga:10,gw:70,gm:100,cg:30,cf:90},TOPE=60;
 const VAL={mano:['izq','der'],int:['300','620','730','700'],rvr:['igual','medida'],rhr:['igual','medida'],rx:['enteras','entre','bis','cer'],rp:['v','u'],rc:['dos','una'],bis:Object.keys(BIS),nb:['0','2','3','4'],cie:Object.keys(CIE),man:Object.keys(MAN),E:['35','50','60'],L:['300','350','400','450']};
 // acabados: maderas [fondo, veta] y lacados; un color propio se guarda como «#rrggbb referencia»
@@ -168,9 +168,9 @@ const MADERA={roble:['Roble','#cfae80','#7c5a31'],robleb:['Roble blanqueado','#d
 const LACA={9010:['blanco puro','#f1ede1'],9016:['blanco tráfico','#f1f0ea'],9003:['blanco señales','#ecece7'],9001:['blanco crema','#e9e0d2'],1013:['blanco perla','#e3d9c6'],1015:['marfil claro','#e6d2b5'],1019:['beige grisáceo','#a48f7a'],7035:['gris luminoso','#cbd0cc'],7047:['telegris 4','#c8c8c7'],7044:['gris seda','#b7b3a8'],7030:['gris piedra','#928e85'],7037:['gris polvo','#7a7b7a'],7016:['gris antracita','#373f43'],9005:['negro intenso','#0e0e10'],6021:['verde pálido','#8a9977'],6003:['verde oliva','#50533c'],5014:['azul colombino','#637d96'],5003:['azul zafiro','#1f3855'],3012:['rojo beige','#c6846d'],3005:['rojo vino','#5e2028'],8017:['marrón chocolate','#442f29']};
 const PROPIO=/^(#[0-9a-f]{6})(?: ([^\n]{1,30}))?$/i,esAca=v=>v in MADERA||/^ral\d{4}$/.test(v)&&v.slice(3) in LACA||PROPIO.test(v),VIEJO={blanco:'ral9010',gris:'ral7037'};
 const acaN=v=>MADERA[v]?MADERA[v][0]:v.startsWith('ral')?`RAL ${v.slice(3)} ${LACA[v.slice(3)][0]}`:PROPIO.exec(v)[2]||'color '+v.slice(0,7),acaC=v=>MADERA[v]?MADERA[v][1]:v.startsWith('ral')?LACA[v.slice(3)][1]:v.slice(0,7);
-const acabados=d=>{const l=[acaN(d.aca)];if(d.acb&&d.acb!==d.aca)l.push('otra cara '+acaN(d.acb));if(d.acc&&d.acc!==d.aca)l.push('cerco '+acaN(d.acc));if((d.rv||d.rh)&&d.acr&&d.acr!==d.aca)l.push('rayas '+acaN(d.acr));return l.join(', ');};
+const acabados=d=>{const l=[acaN(d.aca)];if(d.acb&&d.acb!==d.aca)l.push('otra cara '+acaN(d.acb));if(d.acc&&d.acc!==d.aca)l.push((d.gu?'guarnición ':'marco ')+acaN(d.acc));if((d.rv||d.rh)&&d.acr&&d.acr!==d.aca)l.push('rayas '+acaN(d.acr));return l.join(', ');};
 const rayasT=d=>[[d.rv,'vertical'],[d.rh,'horizontal']].filter(x=>x[0]).map(([n,t])=>`${n} ${n===1?'raya':'rayas'} ${t}${n===1?'':'es'}`).join(' y ');
-// guarnición: los laterales suben enteros y la de arriba va entre ellos; RG = lo que se deja ver del cerco en cada cara
+// guarnición: los laterales suben enteros y la de arriba va entre ellos; RG = lo que se deja ver del marco en cada cara
 const RG=[8,5],guar=d=>d.gu?[{n:4,h:d.H+d.gm,g:d.gl},{n:2,h:d.W+d.gm,g:d.ga}]:[];
 const guarT=d=>{const [l,a]=guar(d),c=x=>`${co(x.h)} × ${co(d.gw)} × ${co(x.g)}`;return l?`4 laterales de ${c(l)} y 2 de arriba de ${c(a)}`:'';};
 // una puerta guardada o recibida: solo entra lo que tiene sentido
@@ -227,7 +227,6 @@ function calc(){
     const uE=W-(E||(ze?85:70)),mu=(ze?33:m.ros?26:S.man==='wave'?35:15)+S.ra/2,mv=(ze?70:m.ros?26:S.man==='wave'?66:0)+S.ra/2;
     if(ry.some(q=>q.o==='v'?Math.abs(q.c-uE)<mu:q.b>uE-mu&&(S.man==='tirador'?[-S.L/2,S.L/2]:[S.man==='wave'?-8.5:0]).some(z=>Math.abs(q.c-v-z)<Math.max(mv,15+S.ra/2))))av.push('Una raya pasa por debajo de la manilla.');
   }
-  if(S.cf<T+15)av.push(`El cerco de ${co(S.cf)} de ancho no deja sitio para el tope detrás de la hoja.`);
   if(S.gu){const pide=S.hs+J+RG[0]+S.gw;if(S.gm<pide)av.push(`La guarnición lateral se queda corta: hacen falta ${co(H+pide)} y sale de ${co(H+S.gm)}.`);if(S.gm<2*(J+RG[0]))av.push('La guarnición de arriba se queda corta: pon más largo de más.');}
   return {n,bv,v,h,k,av,kg,b,c,m,E,con,fr,ca,ry};
 }
@@ -244,7 +243,7 @@ function ajusta(){
   colores();for(const k in S){const e=$(k);if(!e)continue;if(e.type==='checkbox')e.checked=S[k];else if(document.activeElement!==e||e.tagName==='SELECT')e.value=LIM[k]?co(S[k]):S[k];}
 }
 // ---------- colores ----------
-const DONDE={aca:'Hoja',acb:'Otra cara',acc:'Cerco',acr:'Rayas'};let don='aca';
+const DONDE={aca:'Hoja',acb:'Otra cara',acc:'Guarnición',acr:'Rayas'};let don='aca';
 const LISTA=[...Object.keys(MADERA),...Object.keys(LACA).sort((a,b)=>[...'9173568'].indexOf(a[0])-[...'9173568'].indexOf(b[0])).map(k=>'ral'+k)];
 function colores(){
   const v=S[don]||S.aca,h=S.rv||S.rh;if(don==='acr'&&!h)don='aca';
@@ -282,9 +281,9 @@ function totales(){const m=new Map(),s=(t,n)=>m.set(t,(m.get(t)||0)+n);
   P.forEach(d=>con(d,D=>{s(D.b.n,D.n*d.ud);s(D.c.n+(D.c.con?`, entrada ${d.E}${d.con?', con condena':''}`:''),d.ud);s((d.man==='tirador'?`${D.m.n}, ${d.L} entre centros`:D.m.n+(D.m.ros?', juego':', 2 caras')),d.ud);if(D.con)s('Condena de roseta Ø52, juego',d.ud);}));return [...m].map(([t,n])=>`${n} × ${t}`);}
 // despiece: piezas iguales juntas, de todas las puertas
 function despiece(){const m=new Map(),s=(n,t,h,a,g,c)=>{const k=[t,co(h),co(a),co(g),c].join('|');const q=m.get(k)||{n:0,t,h,a,g,c};q.n+=n;m.set(k,q);};
-  P.forEach(d=>{const c=acaN(d.acc||d.aca),u=d.ud;s(u,'Hoja',d.H,d.W,d.T,acaN(d.aca)+(d.acb&&d.acb!==d.aca?' / '+acaN(d.acb):''));s(2*u,'Cerco, larguero',d.H+d.hs+J+d.cg,d.cf,d.cg,c);s(u,'Cerco, cabezal',d.W+2*J,d.cf,d.cg,c);
+  P.forEach(d=>{const c=acaN(d.acc||d.aca),u=d.ud;s(u,'Hoja',d.H,d.W,d.T,acaN(d.aca)+(d.acb&&d.acb!==d.aca?' / '+acaN(d.acb):''));
     guar(d).forEach((x,i)=>s(x.n*u,i?'Guarnición, arriba':'Guarnición, lateral',x.h,d.gw,x.g,c));});
-  const o=['Hoja','Cerco, larguero','Cerco, cabezal','Guarnición, lateral','Guarnición, arriba'];return [...m.values()].sort((a,b)=>o.indexOf(a.t)-o.indexOf(b.t)||b.h-a.h);}
+  const o=['Hoja','Guarnición, lateral','Guarnición, arriba'];return [...m.values()].sort((a,b)=>o.indexOf(a.t)-o.indexOf(b.t)||b.h-a.h);}
 const enlace=()=>(/github\.io$|^localhost$/.test(location.hostname)?location.href.split('#')[0]:'https://javierreguera19-dot.github.io/visor-muebles/puertas.html')+'#p='+empaqueta();
 function listas(){
   guarda();const n=P.reduce((a,d)=>a+d.ud,0),tot=totales(),ds=despiece(),cu=n===1?'1 puerta':n+' puertas',un=d=>d.ud===1?'1 ud':d.ud+' uds';
@@ -306,7 +305,7 @@ function quita(i){const [d]=P.splice(i,1);elige(Math.min(k0>i?k0-1:k0,P.length-1
 const aTodas=(ks,t)=>()=>{const v=P.map(d=>({...d}));P.forEach(d=>{for(const k of ks)d[k]=S[k];});todo();avisa(t,'Deshacer',()=>{P=v;elige(Math.min(k0,P.length-1));avisa('');});$('msg').scrollIntoView({block:'nearest'});};
 $('igual').onclick=aTodas(['bis','nb','bA','bB','cie','man','E','L','alt','hs'],'Herrajes puestos en todas. La condena se queda como estaba en cada una.');
 $('igualA').onclick=aTodas(KS.filter(k=>/^(ac[abcr]|r[a-z]+)$/.test(k)),'Acabado y rayas puestos en todas.');
-$('igualG').onclick=aTodas(['cg','cf','gu','gl','ga','gw','gm'],'Cerco y guarnición puestos en todas.');
+$('igualG').onclick=aTodas(['gu','gl','ga','gw','gm'],'Guarnición puesta en todas.');
 $('cop').onclick=()=>navigator.clipboard.writeText(enlace()).then(()=>avisa('Enlace copiado.'),()=>avisa('No se ha podido copiar. Usa Enviar por WhatsApp.'));
 $('rec').hidden=!recibido;
 $('guarda').onclick=()=>{const [o,m]=mias();recibido=false;const p=m.length;if(!obra.trim()||(p&&o))obra=o||obra;P=[...m,...P];const so=P.length-TOPE;P=P.slice(0,TOPE);history.replaceState(null,'',location.pathname+location.search);$('rec').hidden=true;$('obra').value=obra;elige(Math.min(p,P.length-1));avisa(so>0?`Guardadas, menos ${so}: caben ${TOPE}.`:p?'Guardadas, detrás de las que ya tenías.':'Guardadas en este aparato.');};
@@ -371,15 +370,15 @@ function tRayas(){
 function papel(){
   const g=(l,x)=>l.filter(q=>q.g===x),b=g(D.h,'bis'),bc=g(D.k,'bis'),ce=g(D.h,'cer'),cd=g(D.k,'cdo'),{W,H,T,hs}=S;
   $('tit').textContent=nombre(S,P.indexOf(S));
-  $('res').textContent=`${S.ud===1?'1 unidad':S.ud+' unidades'} · hoja ${co(W)} × ${co(H)} × ${co(T)} · bisagras a la ${S.mano==='izq'?'izquierda':'derecha'}, vistas desde el lado al que abre · ≈ ${Math.round(D.kg)} kg · hueco del cerco ${co(W+2*J)} × ${co(H+hs+J)}, con ${J} de junta y ${co(hs)} de holgura al suelo. ${D.n} × ${D.b.n}. ${D.c.n}${D.c.con?', entrada '+S.E:''}. ${D.m.n}${S.man==='tirador'?', '+S.L+' entre centros':''}. Acabado: ${acabados(S)}.${S.gu?` Guarnición: ${guarT(S)}, con ${co(S.gm)} de más para cortar.`:''}`;
+  $('res').textContent=`${S.ud===1?'1 unidad':S.ud+' unidades'} · hoja ${co(W)} × ${co(H)} × ${co(T)} · bisagras a la ${S.mano==='izq'?'izquierda':'derecha'}, vistas desde el lado al que abre · ≈ ${Math.round(D.kg)} kg · hueco del marco ${co(W+2*J)} × ${co(H+hs+J)}, con ${J} de junta y ${co(hs)} de holgura al suelo. ${D.n} × ${D.b.n}. ${D.c.n}${D.c.con?', entrada '+S.E:''}. ${D.m.n}${S.man==='tirador'?', '+S.L+' entre centros':''}. Acabado: ${acabados(S)}.${S.gu?` Guarnición: ${guarT(S)}, con ${co(S.gm)} de más para cortar.`:''}`;
   tRayas();
   $('alz').innerHTML=alzado();
   const fig=(t,s,x)=>`<figure><figcaption>${esc(t)}<small>${esc(s)}</small></figcaption>${x}</figure>`,cero=b.map(()=>0);
   const igual=b.every((q,i)=>q.f===bc[i].f);
-  $('dets').innerHTML=fig('Bisagra',igual?'Igual en hoja y cerco':`Hoja. En el cerco, ${co(bc[1].f)} de fondo en vez de ${co(b[1].f)}`,canto(b,cero,T,false,'Fresado de la bisagra'))
+  $('dets').innerHTML=fig('Bisagra',igual?'Igual en hoja y marco':`Hoja. En el marco, ${co(bc[1].f)} de fondo en vez de ${co(b[1].f)}`,canto(b,cero,T,false,'Fresado de la bisagra'))
    +fig('Cerradura, canto de la hoja',D.c.con?'La línea de trazos es el eje de la nueca':'Centrada a la altura de la manilla',canto(ce,ce.map(q=>q.vs[0]-D.v),T,true,'Fresado de la cerradura'))
    +fig('Cerradura, cara de la hoja','Vista desde el lado al que abre',cara())
-   +fig('Cerradero, cerco',D.c.cdo.z?`Centro ≈ ${co(-D.c.cdo.z)} por debajo de la nueca`:D.c.con?'Centro ≈ a la altura de la nueca':'Centro a la altura de la manilla',canto(cd,cd.map(()=>0),T,false,'Fresado del cerradero').replace(/<line[^>]*><text[^>]*>[^<]*a la cara<\/text>/,''));
+   +fig('Cerradero, marco',D.c.cdo.z?`Centro ≈ ${co(-D.c.cdo.z)} por debajo de la nueca`:D.c.con?'Centro ≈ a la altura de la nueca':'Centro a la altura de la manilla',canto(cd,cd.map(()=>0),T,false,'Fresado del cerradero').replace(/<line[^>]*><text[^>]*>[^<]*a la cara<\/text>/,''));
   const fila=(q,alto,dv)=>{const r=document.createElement('tr'),c=[q.n,dim(q),q.wt,q.vs.map(v=>co(alto-v-dv)).join(' · '),q.vs.map(v=>co(v+dv)).join(' · ')];if(q.apV){c[3]='≈ '+c[3];c[4]='≈ '+c[4];}
     c.forEach((t,i)=>{const e=document.createElement(i?'td':'th');if(!i)e.scope='row';e.textContent=t;if(i>1)e.dataset.l=['','','','Desde arriba:','Desde abajo:'][i];r.append(e);});return r;};
   $('tH').tBodies[0].replaceChildren(...D.h.map(q=>fila(q,H,0)));$('tC').tBodies[0].replaceChildren(...D.k.map(q=>fila(q,H+hs+J,hs)));
@@ -483,8 +482,8 @@ function arranca(){
     const ho=new THREE.Group();ho.position.set(-ej[0],0,ej[1]);eje.add(ho);
     if(F){cj(ho,mh,0,W,0,H,0,T,true);for(const q of D.ry)for(const w of S.rc==='dos'?[0,T-S.rf]:[0])q.o==='v'?cj(ho,M.rojo,q.c-S.ra/2,q.c+S.ra/2,q.a,q.b,w,w+S.rf):cj(ho,M.rojo,q.a,q.b,q.c-S.ra/2,q.c+S.ra/2,w,w+S.rf);}
     else tabla(ho,mad,mad2,acab(S.acr||S.aca));
-    // cerco: largueros, cabezal, galce y tapetas
-    const g=S.cg,pr=Math.max(S.cf,T),a=-J,z=W+J,t=H+J;
+    // marco: largueros, cabezal, galce y tapetas
+    const g=30,pr=Math.max(90,T+35),a=-J,z=W+J,t=H+J;
     cj(ce,mc,a-g,a,-hs,t+g,0,pr,F);cj(ce,mc,z,z+g,-hs,t+g,0,pr,F);cj(ce,mc,a,z,t,t+g,0,pr,F);
     if(!F){const w0=T+1,w1=pr;if(w1-w0>1){cj(ce,mc,a,a+12,-hs,t,w0,w1);cj(ce,mc,z-12,z,-hs,t,w0,w1);cj(ce,mc,a+12,z-12,t-12,t,w0,w1);}
       if(S.gu)for(const [i,w] of[[0,0],[1,pr]]){const r=RG[i],b=S.gw,G=x=>i?[w,w+x]:[-x,0],y=t+r+b;cj(ce,mc,a-r-b,a-r,-hs,y,...G(S.gl));cj(ce,mc,z+r,z+r+b,-hs,y,...G(S.gl));cj(ce,mc,a-r,z+r,t+r,y,...G(S.ga));}}
