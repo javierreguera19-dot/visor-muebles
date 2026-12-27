@@ -23,7 +23,7 @@ button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #pags{display:flex;gap:4px 14px;margin-left:auto}#pags a{color:inherit;padding:8px 0}
-@media (max-width:600px){#pags{flex:1 0 100%;margin:0;justify-content:space-between}}
+@media (max-width:600px){#pags{flex:1 0 100%;margin:0;justify-content:space-between;gap:4px 8px}}
 #stage.wire{background:#34342f}#stage.wire #hint{color:#e6e6e1;background:none}
 #stage{flex:1;min-height:0;overflow:hidden;position:relative;background:var(--plane);touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -192,7 +192,7 @@ body:not(.ed) #galG .dl{display:none}
   <button id="scan" class="red">Escanear</button>
   <button id="galB">Renders</button>
   <button id="manage" hidden>Gestionar</button>
-  <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html">Etiquetas</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
+  <nav id="pags" aria-label="Otras páginas"><a href="etiquetas.html">Etiquetas</a><a href="stock.html">Stock</a><a href="herrajes.html">Herrajes</a><a href="puertas.html">Puertas</a><a href="taller.html">Taller</a><a href="guia.html" aria-label="Guía: cómo funciona el visor">Guía</a></nav>
 </header>
 <main id="stage">
   <div id="bar" role="toolbar" aria-label="Vistas">
@@ -671,7 +671,7 @@ $('zip').addEventListener('click',async()=>{
   const z=new JSZip(),note=$('zipNote');note.textContent='Preparando…';
   try{
     const clean=t=>t.replace(new RegExp('\\n?<!-- '+'This site is hosted on Netlify[\\s\\S]*?-->','g'),'').replace(/\n?<script async src="\/\.netlify\/scripts\/hud[^>]*><\/script>/g,'');
-    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html','guia.html','herrajes.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
+    for(const pg of ['index.html','etiquetas.html','stock.html','cliente.html','obra.html','guia.html','herrajes.html','puertas.html']){const r=await fetch(pg,{cache:'no-store'});if(!r.ok)throw new Error('No encuentro '+pg);z.file(pg,clean(await r.text()));}
     const hj=await hwLista();if(!hj)throw new Error('No encuentro los herrajes');const fh=z.folder('herrajes');fh.file('lista.json',JSON.stringify(hj,null,1));
     await Promise.all(hj.flatMap(h=>[...[0,...h.pasos.map((_,i)=>i+1)].map(i=>i+'.webp'),...(h.anim||[]).map(i=>i+'.mp4')].map(async i=>{const n=h.id+'-'+i,q=await fetch('herrajes/'+n);if(!q.ok)throw new Error('No encuentro '+n);fh.file(n,await q.blob());})));
     const f=z.folder('muebles');
