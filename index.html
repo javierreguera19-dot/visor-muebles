@@ -1133,15 +1133,15 @@ $('dlX').addEventListener('click',dlFin);
 $('dlbox').addEventListener('click',e=>{if(e.target.id==='dlbox')dlFin();});
 $('rDl').addEventListener('click',()=>S.cur&&S.cur!=='demo'&&descargar(S.cur));
 $('galB').addEventListener('click',galeria);
-// Canción con el reproductor oficial de YouTube: el audio no está en esta web. Para cambiarla: id del vídeo y título.
-const CANCION={id:'XVvaBNIqMpM',t:'We Do What We Want, Alan Fitzpatrick'};
+// Canción con el reproductor oficial de YouTube: el audio no está en esta web. Para cambiarla: id del vídeo, título y segundo de inicio.
+const CANCION={id:'XVvaBNIqMpM',t:'We Do What We Want, Alan Fitzpatrick',s:129};
 function cancion(abrir){
   const c=$('can'),f=c.querySelector('iframe');$('canB').setAttribute('aria-expanded',abrir);c.hidden=!abrir;
   if(!abrir){if(f)f.remove();return;}
   if(f)return;
-  $('canA').textContent=CANCION.t;$('canA').href='https://www.youtube.com/watch?v='+CANCION.id;
+  $('canA').textContent=CANCION.t;$('canA').href='https://www.youtube.com/watch?v='+CANCION.id+'&t='+CANCION.s+'s';
   const n=document.createElement('iframe');n.title=CANCION.t;n.allow='autoplay; encrypted-media; picture-in-picture';n.referrerPolicy='strict-origin-when-cross-origin';
-  n.src='https://www.youtube.com/embed/'+CANCION.id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&loop=1&playlist='+CANCION.id+'&origin='+encodeURIComponent(location.origin);c.prepend(n);
+  n.src='https://www.youtube.com/embed/'+CANCION.id+'?start='+CANCION.s+'&autoplay=1&playsinline=1&rel=0&enablejsapi=1&loop=1&playlist='+CANCION.id+'&origin='+encodeURIComponent(location.origin);c.prepend(n);
 }
 function cancionPausa(){const f=$('can').querySelector('iframe');if(f)f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}','https://www.youtube.com');}
 $('canB').addEventListener('click',()=>cancion($('can').hidden));$('canX').addEventListener('click',()=>{cancion(false);$('canB').focus();});
