@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Puertas de paso</title>
-<meta name="claude:search" content="Configurador de puertas de paso para carpintería. Se eligen medidas, bisagra, cierre y manilla; se ve la puerta en 3D con sus fresados y sale una hoja de taller con posiciones y medidas para hoja y cerco. Página clara, con un visor 3D grande y planos acotados.">
+<meta name="claude:search" content="Configurador de puertas de paso para carpintería. Se eligen medidas, bisagra, cierre y manilla; se ve la puerta en 3D con sus fresados y sale una hoja de taller con posiciones y medidas para hoja y cerco. Admite varias puertas por obra, resumen de herrajes y envío por WhatsApp con un enlace. Página clara, con un visor 3D grande y planos acotados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -34,32 +34,49 @@ input[aria-invalid=true]{border:2px solid var(--acc)}
 .er{display:block;color:var(--acc);font-size:13px}
 .note{color:var(--mute);font-size:14px;margin:0}fieldset .note{grid-column:1/-1}
 #av{list-style:none;margin:0;padding:0;display:grid;gap:8px}#av li{background:#fbe9e8;border-radius:8px;padding:10px 12px;font-size:15px}
+#lis{list-style:none;margin:0;padding:0;grid-column:1/-1;border-top:1px solid var(--line)}#lis li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+#lis .ir{flex:1;justify-items:start;text-align:left;border-color:transparent;padding:6px 10px;line-height:1.25}#lis .ir span{display:block;font-weight:400;font-size:14px;color:var(--mute)}#lis .ir[aria-pressed=true] span{color:#fff}#lis .ir b{overflow-wrap:anywhere}
+.fila{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:end}.fila label{flex:0 0 84px}.fila>button,.fila>.bt{flex:1 1 auto}
+#rec{background:#f1efe9;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}#rec p{margin:0;flex:1 1 260px}
+#sum{padding-bottom:6px}#sum table{margin-top:16px}#sum ul{margin:6px 0 0;padding-left:20px}
+#todas{display:none}
+#hoja,#sum{max-width:1240px;margin:0 auto}#sum{border-top:2px solid var(--ink);padding:26px max(4vw,16px) 26px}
 #hoja{border-top:2px solid var(--ink);padding:26px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
 .cab{display:flex;gap:12px;align-items:start;flex-wrap:wrap}.cab>div{flex:1 1 300px}
 h2{font-size:28px;line-height:1.1;margin:0 0 4px;overflow-wrap:anywhere}h3{font-size:18px;line-height:1.2;margin:26px 0 8px}
 .pl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px 36px;margin-top:18px;align-items:start}
-#dets{display:grid;grid-template-columns:1fr 1fr;gap:26px 24px}figure{margin:0}figcaption{font-weight:700;margin-bottom:4px}figcaption small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+#dets,.dets{display:grid;grid-template-columns:1fr 1fr;gap:26px 24px}figure{margin:0}figcaption{font-weight:700;margin-bottom:4px}figcaption small{display:block;font-weight:400;color:var(--mute);font-size:14px}
 svg{display:block;width:100%;height:auto;font-family:"Hanken Grotesk",system-ui,sans-serif}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.35}th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-top:1px solid var(--line)}thead th{font-weight:500;color:var(--mute);font-size:13px;border:0}tbody th{font-weight:500}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#v3{position:relative;height:62vh;height:62svh}}
-@media(max-width:700px){.pl,#dets{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.pl,#dets,.dets{grid-template-columns:minmax(0,1fr)}
  button,.bt{padding:0 10px;font-size:15px}
  thead{display:none}tr{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line);padding:8px 0}th,td{border:0;padding:1px 0}td:not(:empty)::before{content:attr(data-l) ' ';color:var(--mute)}td:empty{display:none}}
-@media print{@page{size:A4;margin:10mm}header,#app,.nopr{display:none!important}#hoja{border:0;padding:0;max-width:none}body{font-size:11px}h2{font-size:20px}h3{font-size:13px;margin:12px 0 4px;break-after:avoid}
- .pl{grid-template-columns:5fr 8fr;gap:10px 18px;margin-top:8px}#dets{grid-template-columns:1fr 1fr;gap:8px 14px}figure,tr{break-inside:avoid}figcaption small{font-size:10px}
- table{font-size:10.5px}thead{display:table-header-group}tr{display:table-row}th,td{display:table-cell;padding:4px 8px 4px 0;border-top:1px solid var(--line)}td::before{content:none!important}td:empty{display:table-cell!important}.note{font-size:10px}}
+@media print{@page{size:A4;margin:10mm}header,#app,#rec,#sum,#hoja,.nopr{display:none!important}#todas{display:block}#todas>section{break-after:page}#todas>section:last-child{break-after:auto}#todas ul{margin:6px 0 0;padding-left:18px}body{font-size:11px}h2{font-size:20px}h3{font-size:13px;margin:12px 0 4px;break-after:avoid}
+ .pl{grid-template-columns:5fr 8fr;gap:10px 18px;margin-top:8px}#dets,.dets{grid-template-columns:1fr 1fr;gap:8px 14px}figure,tr{break-inside:avoid}figcaption small{font-size:10px}
+ table{font-size:10.5px}thead th{font-size:10px}#todas svg{max-height:235px}#todas .pl>figure svg{max-height:430px}#todas .dets svg{max-height:200px}thead{display:table-header-group}tr{display:table-row}th,td{display:table-cell;padding:4px 8px 4px 0;border-top:1px solid var(--line)}td::before{content:none!important}td:empty{display:table-cell!important}.note{font-size:10px}}
 </style>
 </head>
 <body>
 <header><h1>Puertas de paso</h1><a class="bt red" id="alvisor" href="index.html">Abrir visor</a></header>
+<div id="rec" hidden><p>Puertas recibidas por enlace. Lo que cambies aquí no se guarda.</p><button type="button" id="guarda">Guardar en este aparato</button></div>
 <div id="app">
 <div id="v3"><p id="carga" role="status">Cargando el 3D…</p>
  <div class="bar" id="modo"><button type="button" id="mP" aria-pressed="true">Puerta</button><button type="button" id="mF" aria-pressed="false">Fresados</button><button type="button" id="abre">Abrir</button></div>
  <div class="bar" id="cam"><button type="button" data-c="toda">Entera</button><button type="button" data-c="bis">Bisagra</button><button type="button" data-c="cer">Cerradura</button><button type="button" data-c="cdo">Cerradero</button></div>
 </div>
 <form id="f" autocomplete="off">
+ <fieldset><legend>Puertas</legend>
+  <label class="t">Obra o cliente<input id="obra" maxlength="60"></label>
+  <ul id="lis"></ul>
+  <div class="fila"><label>Cuántas<input id="cuantas" inputmode="numeric" value="1"></label><button type="button" id="mas">Añadir puertas iguales</button></div>
+  <button type="button" class="t" id="igual" style="grid-column:1/-1">Poner estos herrajes en todas</button>
+  <div class="fila"><a class="bt red" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" id="cop">Copiar enlace</button></div>
+  <p class="note" id="msg" role="status"></p>
+ </fieldset>
  <ul id="av" role="status" hidden></ul>
  <fieldset class="tres"><legend>Hoja</legend>
+  <label style="grid-column:span 2">Nombre<input id="nom" maxlength="60"></label><label>Unidades<input id="ud" inputmode="numeric"></label>
   <label>Ancho<input id="W" inputmode="decimal"></label><label>Alto<input id="H" inputmode="decimal"></label><label>Grueso<input id="T" inputmode="decimal"></label>
   <label class="t">Bisagras, vistas desde el lado al que abre<select id="mano"><option value="izq">A la izquierda</option><option value="der">A la derecha</option></select></label>
   <label class="t">Interior de la hoja<select id="int"><option value="300">Alveolar</option><option value="620">Aglomerado</option><option value="730">DM</option><option value="700">Roble macizo</option></select></label>
@@ -80,14 +97,17 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
  </fieldset>
 </form>
 </div>
+<section id="sum"><div class="cab"><div><h2 id="sT"></h2><p id="sN" style="margin:0"></p></div><button type="button" class="nopr" id="imp">Imprimir todas</button></div>
+ <table id="tS"><thead><tr><th>Puerta</th><th>Hoja</th><th>Bisagras</th><th>Unidades</th><th>Hueco del cerco</th></tr></thead><tbody></tbody></table>
+ <h3>Herrajes que hacen falta</h3><ul id="tot"></ul></section>
 <section id="hoja">
- <div class="cab"><div><h2 id="tit">Hoja de taller</h2><p id="res" style="margin:0"></p></div><button type="button" class="nopr" id="imp">Imprimir</button></div>
- <label class="nopr" style="max-width:420px;margin-top:14px">Nombre de la puerta<input id="nom" maxlength="60" placeholder="Dormitorio 1"></label>
+ <div class="cab"><div><h2 id="tit">Hoja de taller</h2><p id="res" style="margin:0"></p></div></div>
  <div class="pl"><figure><figcaption>Hoja, vista desde el lado al que abre</figcaption><div id="alz"></div></figure><div id="dets"></div></div>
  <h3>Fresados en la hoja</h3><table id="tH"><thead><tr><th>Fresado</th><th>Alto × ancho × fondo</th><th>Situación</th><th>Centro desde arriba</th><th>Desde abajo</th></tr></thead><tbody></tbody></table>
  <h3>Fresados en el cerco</h3><table id="tC"><thead><tr><th>Fresado</th><th>Alto × ancho × fondo</th><th>Situación</th><th>Centro desde el cabezal</th><th>Desde el suelo</th></tr></thead><tbody></tbody></table>
  <p class="note" style="margin-top:14px;max-width:80ch">Medidas en mm. El fondo se mide desde la superficie, con el rebaje de la pletina incluido. Las cotas con ≈ no salen en el catálogo: mide el herraje antes de cortar.</p>
 </section>
+<div id="todas"></div>
 <script>
 {
 const $=i=>document.getElementById(i),J=3,co=(v,ap)=>(ap?'≈ ':'')+String(Math.round(v*10)/10).replace('.',',');
@@ -106,11 +126,23 @@ const CIE={
  tesa_134u:{n:'Picaporte Tesa 134U',fr:{h:165,a:20,f:2.5,r:3,z:-33.5},ca:{h:100,a:16,r:8,z:-33.5},con:70,E:[50],fE:27,cdo:{z:-46.5,apZ:1,j:[{n:'pletina',h:72,a:20,f:3,r:4,apA:1,apF:1},{n:'hueco',h:30,a:13,f:12.5,r:2,apF:1}]},man:['flat','plane','sena']},
  touch:{n:'Retención magnética AGB Touch',fr:{h:196,a:18,f:3,r:9,z:0},ca:{h:131,a:16,f:26,r:8,z:0},cdo:{z:0,j:[{n:'pletina',h:112,a:22,f:2.5,r:11,ap:1},{n:'caja',h:98,a:16,f:18.5,r:8,ap:1}]},man:['tirador','zero']}};
 const MAN={flat:{n:'Tesa Flat, roseta Ø52',ros:1},plane:{n:'Tesa Plane, roseta Ø52',ros:1},sena:{n:'Tesa Sena, roseta Ø52',ros:1},wave:{n:'Oculta AGB Wave',t:[38,60],E:[50,60]},zero:{n:'Oculta AGB Zero',t:[36,60]},tirador:{n:'Tirador fijo Tesa Ø30'}};
-const LIM={W:[400,1200],H:[1500,2800],T:[30,60],bA:[80,600],bB:[80,600],alt:[700,1300],hs:[0,30]};
-const S={W:725,H:2030,T:40,mano:'izq',int:'620',aca:'roble',bis:'eclipse',nb:'0',bA:200,bB:200,cie:'polaris',man:'flat',E:'50',L:'300',con:false,alt:1050,hs:7,nom:''};
-try{const g=JSON.parse(localStorage.getItem('puertaPaso')||'{}');for(const k in S)if(typeof g[k]===typeof S[k])S[k]=g[k];}catch(e){}
-for(const k in LIM)if(!(S[k]>=LIM[k][0]&&S[k]<=LIM[k][1]))S[k]={W:725,H:2030,T:40,bA:200,bB:200,alt:1050,hs:7}[k];
-if(!BIS[S.bis])S.bis='eclipse';if(!CIE[S.cie])S.cie='polaris';
+const LIM={W:[400,1200],H:[1500,2800],T:[30,60],bA:[80,600],bB:[80,600],alt:[700,1300],hs:[0,30],ud:[1,99]};
+const BASE={nom:'',ud:1,W:725,H:2030,T:40,mano:'izq',int:'620',aca:'roble',bis:'eclipse',nb:'0',bA:200,bB:200,cie:'polaris',man:'flat',E:'50',L:'300',con:false,alt:1050,hs:7},TOPE=60;
+const VAL={mano:['izq','der'],int:['300','620','730','700'],aca:['roble','nogal','blanco','gris'],bis:Object.keys(BIS),nb:['0','2','3','4'],cie:Object.keys(CIE),man:Object.keys(MAN),E:['35','50','60'],L:['300','350','400','450']};
+// una puerta guardada o recibida: solo entra lo que tiene sentido
+function limpia(g,i){const d={...BASE};if(g&&typeof g==='object')for(const k in BASE){const v=g[k];if(typeof v!==typeof BASE[k])continue;if(LIM[k]?v>=LIM[k][0]&&v<=LIM[k][1]&&(k!=='ud'||Number.isInteger(v)):VAL[k]?VAL[k].includes(v):true)d[k]=k==='nom'?v.slice(0,60):v;}
+  if(!d.nom.trim())d.nom='Puerta '+(i+1);casa(d);return d;}
+function casa(d){const c=CIE[d.cie];if(!c.man.includes(d.man))d.man=c.man[0];const E=MAN[d.man].E||c.E||[];if(E.length&&!E.includes(+d.E))d.E=String(E.includes(50)?50:E[0]);return E;} // solo lo que casa entre sí
+// enlace: cada puerta lleva solo lo que cambia respecto a la anterior
+const KS=Object.keys(BASE);
+const empaqueta=()=>{let a=BASE;const l=P.map(d=>{const o={};KS.forEach((k,i)=>{if(d[k]!==a[k])o[i.toString(36)]=d[k];});a=d;return o;});return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([obra,...l])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const abrePaquete=t=>{const [o,...l]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));let a=BASE;return [String(o||'').slice(0,60),l.slice(0,TOPE).map((x,i)=>{const d={...a};KS.forEach((k,j)=>{const q=j.toString(36);if(x&&q in x)d[k]=x[q];});a=d;return limpia(d,i);})];};
+let P=[],k0=0,obra='',recibido=false,roto=false,S;
+const lee=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const mias=()=>{const g=lee('puertasPaso'),u=lee('puertaPaso');return g&&Array.isArray(g.p)&&g.p.length?[String(g.obra||'').slice(0,60),g.p.slice(0,TOPE).map(limpia)]:['',u?[limpia(u,0)]:[]];}; // «puertaPaso» es de cuando solo había una
+if(location.hash.startsWith('#p=')){try{[obra,P]=abrePaquete(location.hash.slice(3));recibido=P.length>0;}catch(e){}roto=!recibido;}
+if(!recibido)[obra,P]=mias();if(!P.length)P=[limpia(null,0)];S=P[0];
+const guarda=()=>{if(!recibido)try{localStorage.setItem('puertasPaso',JSON.stringify({obra,p:P}));}catch(e){}};
 
 // ---------- cálculo: todo sale de aquí (3D, planos y tablas) ----------
 // u = desde el canto de bisagras, v = desde abajo de la hoja, w = desde la cara del lado al que abre
@@ -145,27 +177,56 @@ const dim=(q,s)=>q.d?`${q.ap?'≈ ':''}Ø${co(q.d)} ${q.pas?'pasante':'× '+co(q
 // ---------- formulario ----------
 const ops=(s,l)=>$(s).replaceChildren(...l.map(([v,t])=>new Option(t,v)));
 ops('bis',Object.entries(BIS).map(([k,b])=>[k,b.n]));ops('cie',Object.entries(CIE).map(([k,b])=>[k,b.n]));
-function ajusta(){ // solo lo que casa entre sí
-  const c=CIE[S.cie];if(!c.man.includes(S.man))S.man=c.man[0];ops('man',c.man.map(k=>[k,MAN[k].n]));
-  const E=MAN[S.man].E||c.E||[];if(E.length&&!E.includes(+S.E))S.E=String(E.includes(50)?50:E[0]);ops('E',E.map(e=>[e,e+' mm']));
+function ajusta(){
+  const E=casa(S),c=CIE[S.cie];ops('man',c.man.map(k=>[k,MAN[k].n]));ops('E',E.map(e=>[e,e+' mm']));
   $('lE').hidden=!E.length;$('lC').hidden=!c.con;$('lL').hidden=S.man!=='tirador';
   for(const k in S){const e=$(k);if(e.type==='checkbox')e.checked=S[k];else if(document.activeElement!==e||e.tagName==='SELECT')e.value=LIM[k]?co(S[k]):S[k];}
 }
 function cambia(e){
-  const t=e.target,k=t.id;if(!(k in S))return;
-  if(LIM[k]){const n=parseFloat(t.value.replace(',','.')),[a,b]=LIM[k],ok=n>=a&&n<=b;t.setAttribute('aria-invalid',!ok);let m=t.parentNode.querySelector('.er');
+  const t=e.target,k=t.id;if(k==='obra'){obra=t.value;return listas();}if(!(k in S))return;
+  if(LIM[k]){const n=parseFloat(t.value.replace(',','.')),[a,b]=LIM[k],ok=n>=a&&n<=b&&(k!=='ud'||Number.isInteger(n));t.setAttribute('aria-invalid',!ok);let m=t.parentNode.querySelector('.er');
     if(!ok){if(!m){m=document.createElement('span');m.className='er';t.after(m);}m.textContent=`De ${a} a ${b}`;return;}
     m&&m.remove();S[k]=n;}
   else S[k]=t.type==='checkbox'?t.checked:t.value;
   todo();
 }
-$('f').addEventListener('input',cambia);$('nom').addEventListener('input',cambia);$('f').onsubmit=e=>e.preventDefault();
+$('f').addEventListener('input',cambia);$('f').onsubmit=e=>e.preventDefault();
 function todo(){
-  ajusta();D=calc();try{localStorage.setItem('puertaPaso',JSON.stringify(S));}catch(e){}
+  ajusta();D=calc();listas();
   $('peso').textContent=`Peso ≈ ${Math.round(D.kg)} kg · ${D.n} bisagras`;
   $('av').hidden=!D.av.length;$('av').replaceChildren(...D.av.map(x=>{const l=document.createElement('li');l.textContent=x;return l;}));
   papel();if(tres)tres.monta();
 }
+// ---------- varias puertas ----------
+const MANO={izq:'izquierda',der:'derecha'},nombre=(d,i)=>d.nom.trim()||'Puerta '+(i+1),med=d=>`${co(d.W)} × ${co(d.H)} × ${co(d.T)}`;
+const con=(d,f)=>{const s=S,q=D;S=d;D=calc();try{return f(D);}finally{S=s;D=q;}}; // calcula otra puerta sin tocar la que se ve
+const el=(t,x,a)=>Object.assign(document.createElement(t),x==null?{}:{textContent:x},a);
+function totales(){const m=new Map(),s=(t,n)=>m.set(t,(m.get(t)||0)+n);
+  P.forEach(d=>con(d,D=>{s(D.b.n,D.n*d.ud);s(D.c.n+(D.c.con?`, entrada ${d.E}${d.con?', con condena':''}`:''),d.ud);s((d.man==='tirador'?`${D.m.n}, ${d.L} entre centros`:D.m.n+(D.m.ros?', juego':', 2 caras')),d.ud);if(D.con)s('Condena de roseta Ø52, juego',d.ud);}));return [...m].map(([t,n])=>`${n} × ${t}`);}
+const enlace=()=>(/github\.io$|^localhost$/.test(location.hostname)?location.href.split('#')[0]:'https://javierreguera19-dot.github.io/visor-muebles/puertas.html')+'#p='+empaqueta();
+function listas(){
+  guarda();const n=P.reduce((a,d)=>a+d.ud,0),tot=totales(),cu=n===1?'1 puerta':n+' puertas',un=d=>d.ud===1?'1 ud':d.ud+' uds';
+  $('lis').replaceChildren(...P.map((d,i)=>{const l=el('li'),b=el('button',null,{type:'button',className:'ir',onclick:()=>elige(i)});b.setAttribute('aria-pressed',i===k0);b.append(el('b',nombre(d,i)),el('span',`${med(d)} · ${MANO[d.mano]} · ${un(d)}`));l.append(b);
+    if(P.length>1){const q=el('button','Quitar',{type:'button',onclick:()=>quita(i)});q.setAttribute('aria-label','Quitar '+nombre(d,i));l.append(q);}return l;}));
+  $('igual').hidden=P.length<2;$('imp').textContent=P.length<2?'Imprimir':'Imprimir todas';
+  $('sT').textContent=obra.trim()||'Puertas';$('sN').textContent=cu+(n===P.length?'':`, de ${P.length} ${P.length===1?'tipo':'tipos'}`);
+  $('tS').tBodies[0].replaceChildren(...P.map((d,i)=>{const r=el('tr'),h=el('th',nombre(d,i));h.scope='row';r.append(h,...[['Hoja:',med(d)],['Bisagras:',MANO[d.mano]],['Unidades:',d.ud],['Hueco:',`${co(d.W+2*J)} × ${co(d.H+d.hs+J)}`]].map(([t,x])=>{const c=el('td',x);c.dataset.l=t;return c;}));return r;}));
+  $('tot').replaceChildren(...tot.map(t=>el('li',t)));
+  const li=P.map((d,i)=>`${i+1}. ${nombre(d,i)}: ${med(d)}, bisagras a la ${MANO[d.mano]}, ${un(d)}`);
+  $('wa').href='https://wa.me/?text='+encodeURIComponent([`*${obra.trim()?obra.trim()+': ':''}${cu}*`,...li,'','Herrajes:',...tot,'','3D y hojas de taller:',enlace()].join('\n'));
+}
+function elige(i){k0=i;S=P[i];for(const e of $('f').querySelectorAll('.er'))e.remove();for(const e of $('f').querySelectorAll('[aria-invalid]'))e.removeAttribute('aria-invalid');if(document.activeElement)document.activeElement.blur();todo();}
+const avisa=(t,b,f)=>{$('msg').replaceChildren(t,...(b?[' ',el('button',b,{type:'button',onclick:f})]:[]));};
+$('mas').onclick=()=>{const q=+$('cuantas').value,n=Math.min(q,TOPE-P.length);if(!(q>=1&&Number.isInteger(q)))return avisa('Pon cuántas, desde 1.');if(n<1)return avisa(`Hasta ${TOPE} puertas por lista.`);
+  const p=P.length;for(let i=0;i<n;i++){let j=P.length+1;while(P.some(d=>d.nom==='Puerta '+j))j++;P.push({...S,nom:'Puerta '+j,ud:1});}
+  elige(p);avisa(`${n===1?'Añadida 1 puerta':`Añadidas ${n} puertas`} con las medidas y herrajes de la que tenías. Toca cada una para cambiarla.`);};
+function quita(i){const [d]=P.splice(i,1);elige(Math.min(k0>i?k0-1:k0,P.length-1));avisa(`Quitada ${nombre(d,i)}.`,'Deshacer',()=>{P.splice(i,0,d);elige(i);avisa('');});}
+$('igual').onclick=()=>{const v=P.map(d=>({...d}));P.forEach(d=>{for(const k of['bis','nb','bA','bB','cie','man','E','L','alt','hs'])d[k]=S[k];});todo();avisa('Puestos en todas. La condena se queda como estaba en cada una.','Deshacer',()=>{P=v;elige(Math.min(k0,P.length-1));avisa('');});};
+$('cop').onclick=()=>navigator.clipboard.writeText(enlace()).then(()=>avisa('Enlace copiado.'),()=>avisa('No se ha podido copiar. Usa Enviar por WhatsApp.'));
+$('rec').hidden=!recibido;
+$('guarda').onclick=()=>{const [o,m]=mias();recibido=false;const p=m.length;if(!obra.trim()||(p&&o))obra=o||obra;P=[...m,...P];const so=P.length-TOPE;P=P.slice(0,TOPE);history.replaceState(null,'',location.pathname+location.search);$('rec').hidden=true;$('obra').value=obra;elige(Math.min(p,P.length-1));avisa(so>0?`Guardadas, menos ${so}: caben ${TOPE}.`:p?'Guardadas, detrás de las que ya tenías.':'Guardadas en este aparato.');};
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#p='))location.reload();});
+$('obra').value=obra;if(roto)avisa('El enlace está incompleto. Pide que te lo manden otra vez.');
 
 // ---------- hoja de taller ----------
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -218,8 +279,8 @@ function cara(){
 }
 function papel(){
   const g=(l,x)=>l.filter(q=>q.g===x),b=g(D.h,'bis'),bc=g(D.k,'bis'),ce=g(D.h,'cer'),cd=g(D.k,'cdo'),{W,H,T,hs}=S;
-  $('tit').textContent=S.nom.trim()||'Hoja de taller';
-  $('res').textContent=`Hoja ${co(W)} × ${co(H)} × ${co(T)} · bisagras a la ${S.mano==='izq'?'izquierda':'derecha'}, vistas desde el lado al que abre · ≈ ${Math.round(D.kg)} kg · hueco del cerco ${co(W+2*J)} × ${co(H+hs+J)}, con ${J} de junta y ${co(hs)} de holgura al suelo. ${D.n} × ${D.b.n}. ${D.c.n}${D.c.con?', entrada '+S.E:''}. ${D.m.n}${S.man==='tirador'?', '+S.L+' entre centros':''}.`;
+  $('tit').textContent=nombre(S,P.indexOf(S));
+  $('res').textContent=`${S.ud===1?'1 unidad':S.ud+' unidades'} · hoja ${co(W)} × ${co(H)} × ${co(T)} · bisagras a la ${S.mano==='izq'?'izquierda':'derecha'}, vistas desde el lado al que abre · ≈ ${Math.round(D.kg)} kg · hueco del cerco ${co(W+2*J)} × ${co(H+hs+J)}, con ${J} de junta y ${co(hs)} de holgura al suelo. ${D.n} × ${D.b.n}. ${D.c.n}${D.c.con?', entrada '+S.E:''}. ${D.m.n}${S.man==='tirador'?', '+S.L+' entre centros':''}.`;
   $('alz').innerHTML=alzado();
   const fig=(t,s,x)=>`<figure><figcaption>${esc(t)}<small>${esc(s)}</small></figcaption>${x}</figure>`,cero=b.map(()=>0);
   const igual=b.every((q,i)=>q.f===bc[i].f);
@@ -231,6 +292,10 @@ function papel(){
     c.forEach((t,i)=>{const e=document.createElement(i?'td':'th');if(!i)e.scope='row';e.textContent=t;if(i>1)e.dataset.l=['','','','Desde arriba:','Desde abajo:'][i];r.append(e);});return r;};
   $('tH').tBodies[0].replaceChildren(...D.h.map(q=>fila(q,H,0)));$('tC').tBodies[0].replaceChildren(...D.k.map(q=>fila(q,H+hs+J,hs)));
 }
+// imprimir: resumen y una hoja por puerta
+const copia=i=>{const c=$(i).cloneNode(true);c.removeAttribute('id');for(const e of c.querySelectorAll('.nopr'))e.remove();for(const e of c.querySelectorAll('[id]'))if(!/^dets$/.test(e.id))e.removeAttribute('id');for(const e of c.querySelectorAll('#dets')){e.removeAttribute('id');e.className='dets';}return c;};
+addEventListener('beforeprint',()=>{const h=[copia('sum')];for(const d of P)con(d,()=>{papel();h.push(copia('hoja'));});papel();$('todas').replaceChildren(...h);});
+addEventListener('afterprint',()=>$('todas').replaceChildren());
 $('imp').onclick=()=>print();
 if(window.top!==window.self){$('imp').hidden=true;$('alvisor').hidden=true;} // dentro de otra página no se puede imprimir ni navegar
 
