@@ -81,12 +81,15 @@ button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 #info .ficha span{color:var(--mute)}#info .ficha svg{grid-row:1/5;grid-column:2;align-self:center}
 /* despiece del mueble entero, debajo de la ficha de la pieza elegida */
 .pz:not(.det) #desp{display:none}.det #info{max-height:75dvh;overflow:auto}
-#desp{grid-column:1/-1;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+#desp{max-width:760px;width:100%;grid-column:1/-1;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
 #desp h3{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}#desp h3 small{font-weight:400}
 #despL{max-height:27dvh;overflow:auto;position:relative;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px}
-#despL h4{margin:0;padding:6px 8px;font-size:13px;font-weight:600;position:sticky;top:0;background:var(--sheet);border-bottom:1px solid var(--line)}
-#despL button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:0 8px;align-items:center;width:100%;min-height:44px;padding:4px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:14px;line-height:1.2;font-weight:400}
-#despL button>*{min-width:0;overflow-wrap:anywhere}#despL button small{display:block;font-size:12px}#despL .md{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#despL h4{display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 8px;font-size:13px;font-weight:600;position:sticky;top:28px;background:light-dark(#ecece8,#3a3a37);border-bottom:1px solid var(--line)}
+#despH{position:sticky;top:0;z-index:1;height:28px;background:var(--sheet);border-bottom:1px solid var(--line);color:var(--mute);font-size:12px}
+#despH,#despL button{display:grid;grid-template-columns:minmax(0,1fr) 34px 50px 50px 34px;gap:0 6px;align-items:center;padding:0 8px}#despL :is(#despH,button)>:not(:first-child){text-align:right;white-space:nowrap}
+#despL h4 small{flex:none;font-weight:400;font-size:13px}
+#despL button{width:100%;min-height:44px;padding-block:4px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:14px;line-height:1.2;font-weight:400}
+#despL button>*{min-width:0;overflow-wrap:anywhere}#despL button small{display:block;font-size:12px}#despL button b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 #despL button:focus-visible{outline-offset:-3px}#despL button[aria-pressed=true]{background:var(--acc);color:#fff}#despL button[aria-pressed=true] small{color:inherit}
 @media (max-height:500px){#despL{max-height:none}}
 #admin{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5}
@@ -247,7 +250,7 @@ body:not(.ed) #galG .dl{display:none}
   <p id="pFal" role="status" hidden></p>
   <div class="ficha" id="ficha" hidden></div>
   <div class="est" id="est" hidden></div>
-  <div id="desp"><h3><span id="despT"></span><small>Largo × ancho × grueso, mm</small></h3><div id="despL"></div></div>
+  <div id="desp"><h3><span id="despT"></span><small>Medidas en mm</small></h3><div id="despL"><div id="despH" aria-hidden="true"><span>Referencia</span><span>Cant.</span><span>Altura</span><span>Anchura</span><span>Esp.</span></div></div></div>
 </section>
 
 <section id="admin" hidden>
@@ -1760,26 +1763,27 @@ function ficha(pc){
   box.hidden=false;
 }
 // ---------- despiece del mueble entero ----------
-// Las piezas iguales (mismo módulo, nombre, medida y material) van en una fila con su cantidad. La medida es la de la lista de corte; si no hay, la del 3D. La sala no cuenta.
+// Como la Lista de Corte de PolyBoard: referencia, cantidad, altura, anchura y espesor, separado por material y espesor. Las piezas iguales (mismo módulo, nombre y medida) van en una fila con su cantidad. La medida es la de la lista de corte; si no hay, la del 3D. La sala no cuenta.
 let despD=null,despF=[];
 function despFilas(){
   const f=v=>(Math.round(v*10)/10).toLocaleString('es-ES',{useGrouping:false}),M=new Map();
   S.data.pieces.forEach((pc,k)=>{if(!mDatos().P[k].c)return;
     const m=/^(\d+[a-z]? [^.]+)\.(.+)$/i.exec(pc.n),mod=m?m[1]:'',c=pc.cut,mat=(c&&c.mat)||pc.mat||'';
     const n=(m?m[2]:pc.n.replace(/(\S)\s+\d+$/,'$1')).replace(/\s*\[\d+\](_\d+)?(\s+\d+$)?|\s*\(\w+\)|_\d+$/g,'').trim()||pc.n;
-    const md=(c?[c.L,c.W,nnum(c.th)||dims(pc)[2]]:dims(pc)).map(f).join(' × '),id=[mod,n,md,mat].join('|');
-    if(!M.has(id))M.set(id,{mod,n,md,mat,ks:[]});M.get(id).ks.push(k);});
-  return [...M.values()].map((x,i)=>[x,i]).sort(([a,i],[b,j])=>a.mod.localeCompare(b.mod,'es',{numeric:true})||i-j).map(x=>x[0]);
+    const d=c?[c.L,c.W,nnum(c.th)||dims(pc)[2]]:dims(pc),md=d.map(f),id=[mod,n,md.join('x'),mat].join('|');
+    if(!M.has(id))M.set(id,{mod,n,md,mat,g:d[2],gr:(mat||'Sin material')+' · '+f(d[2])+' mm',ks:[]});M.get(id).ks.push(k);});
+  const o=(a,b)=>a.localeCompare(b,'es',{numeric:true});
+  return [...M.values()].map((x,i)=>[x,i]).sort(([a,i],[b,j])=>!a.mat-!b.mat||o(a.mat,b.mat)||b.g-a.g||o(a.mod,b.mod)||i-j).map(x=>x[0]);
 }
 function despiece(){
-  if(despD!==S.data){despD=S.data;despF=despFilas();const L=[],el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e;};let mod='';
-    despF.forEach(x=>{if(x.mod!==mod)L.push(el('h4',mod=x.mod));
-      const b=x.b=document.createElement('button'),n=el('span',x.n),q=el('span',x.ks.length+' ×'),md=el('span',x.md);md.className='md';if(x.mat)n.append(el('small',x.mat));b.append(q,n,md);
+  if(despD!==S.data){despD=S.data;despF=despFilas();const L=[$('despH')],el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e;};let gr='';
+    despF.forEach(x=>{if(x.gr!==gr){gr=x.gr;const q=despF.reduce((t,y)=>t+(y.gr===gr?y.ks.length:0),0),h=el('h4',gr);h.append(el('small',q+(q===1?' pieza':' piezas')));L.push(h);}
+      const b=x.b=document.createElement('button'),n=el('span',x.n);if(x.mod)n.append(el('small',x.mod));b.append(n,el('span',x.ks.length),...x.md.map(v=>el('b',v)));b.setAttribute('aria-label',x.n+(x.mod?', '+x.mod:'')+', cantidad '+x.ks.length+', '+x.md.join(' × ')+' mm');
       b.onclick=()=>select(x.ks[(x.ks.indexOf(S.sel)+1)%x.ks.length]);L.push(b);}); // si hay varias iguales, cada toque pasa a la siguiente
     $('despT').textContent='Despiece completo · '+despF.reduce((t,x)=>t+x.ks.length,0)+' piezas';$('despL').replaceChildren(...L);$('despL').scrollTop=0;}
   despF.forEach(x=>x.b.setAttribute('aria-pressed',x.ks.includes(S.sel)));despVe();
 }
-function despVe(){const x=despF.find(x=>x.ks.includes(S.sel)),L=$('despL');if(!x||!L.clientHeight)return;const a=x.b.offsetTop,h=x.b.offsetHeight,t=x.mod?34:0;
+function despVe(){const x=despF.find(x=>x.ks.includes(S.sel)),L=$('despL');if(!x||!L.clientHeight)return;const a=x.b.offsetTop,h=x.b.offsetHeight,t=$('despH').offsetHeight+L.querySelector('h4').offsetHeight;
   if(a-t<L.scrollTop)L.scrollTop=a-t;else if(a+h>L.scrollTop+L.clientHeight)L.scrollTop=a+h-L.clientHeight;}
 $('cutfile').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
